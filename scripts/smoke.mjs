@@ -13,3 +13,4 @@ await browser.close();
 await server.close();
 if (errors.length) { console.error(errors); process.exit(1); }
 console.log('smoke ok');
+process.exit(0);

@@ -12,10 +12,12 @@ export const BALANCE = {
     set: { perfect: 0.1, good: 0.45, ok: 1.2 },
     spike: { perfect: 0.25, good: 0.65, ok: 1.5 },
   },
-  spike: { base: 13.5, perPower: 0.45, qual: { perfect: 1.15, good: 1, ok: 0.82 }, netFaultOk: 0.3 },
+  spike: { base: 13.5, perPower: 0.52, qual: { perfect: 1.15, good: 1, ok: 0.82 }, netFaultOk: 0.3 },
   serve: { chargeTicks: 66, sweet: 0.75, base: 11.5, perPower: 7.5, jumpBonus: 3, autoTicks: 480 },
   /** Ab dieser Ballgeschwindigkeit wird die Annahme eines Angriffs wackelig */
-  receive: { threshold: 11.5, perReception: 0.42, qual: { perfect: 7, good: 2.8, ok: -1 }, shank: 0.5 },
+  receive: { threshold: 11.6, perReception: 0.32, qual: { perfect: 6.5, good: 2.6, ok: -1 }, shank: 0.55 },
+  /** Ermüdung: ab dieser Kontaktzahl wird die Annahme je Kontakt schwerer (m/s) */
+  fatigue: { after: 6, perContact: 0.6, lapse: 0.012 },
   /** Chance, einen Fähigkeiten-Angriff ohne Abwehr-Fähigkeit mit PERFECT zu halten (Index = Tier) */
   abilityDefense: [1, 0.95, 0.8, 0.65, 0.45, 0],
   spirit: { perfect: 9, point: 7, defense: 10 },

@@ -10,13 +10,13 @@ Arbeitsweise siehe `CLAUDE.md`: jeder Meilenstein → typecheck/test/build/smoke
 ## Phase 1 – Simulation (ohne Grafik)
 - [x] **M1.1 Ballphysik + BallPredictor** (§4) – Tests: Vorhersage = tatsächliche Flugbahn, Netz/Antenne/Aus.
 - [x] **M1.2 Regeln + MatchState** (§3) – 3 Berührungen, Doppelberührung, Punkte, Satz/Match, Aufschlag-Rotation. Tests.
-- [ ] **M1.3 Spieler, Rollen, Formationen** (§3.1) – Bewegung, Laufwege, Kontakt-Hitboxen, Commands.
-- [ ] **M1.4 Kontakte + Timing-System** (§5.2, §5.3) – Annahme, Zuspiel, Angriff, Block, Aufschlag mit Timing-Qualität.
+- [x] **M1.3 Spieler, Rollen, Formationen** (§3.1) – Bewegung, Laufwege, Kontakt-Hitboxen, Commands.
+- [x] **M1.4 Kontakte + Timing-System** (§5.2, §5.3) – Annahme, Zuspiel, Angriff, Block, Aufschlag mit Timing-Qualität.
 
 ## Phase 2 – KI
-- [ ] **M2.1 TeamBrain + PlayerBrain** (§6.1, §6.2) – Aufgabenverteilung, Annahme, Zuspiel-Wahl, Angriffsziel (TargetPicker), Block, Abwehrstellung.
-- [ ] **M2.2 Schwierigkeits-Parameter** (§6.3, §6.4) – menschliche Fehler, Variation.
-- [ ] **M2.3 Headless-Simulation** (§9.6) – `npm run sim`, Kennzahlen prüfen, KI tunen bis Ziele erreicht.
+- [x] **M2.1 TeamBrain + PlayerBrain** (§6.1, §6.2) – Aufgabenverteilung, Annahme, Zuspiel-Wahl, Angriffsziel (TargetPicker), Block, Abwehrstellung.
+- [x] **M2.2 Schwierigkeits-Parameter** (§6.3, §6.4) – menschliche Fehler, Variation.
+- [x] **M2.3 Headless-Simulation** (§9.6) – `npm run sim`, Kennzahlen prüfen, KI tunen bis Ziele erreicht.
 
 ## Phase 3 – Darstellung
 - [ ] **M3.1 Renderer, Halle School Gym, Kamera Broadcast** (§11, §12).
@@ -32,7 +32,7 @@ Arbeitsweise siehe `CLAUDE.md`: jeder Meilenstein → typecheck/test/build/smoke
 - [ ] **M4.5 Audio-Grundlage** (§14).
 
 ## Phase 5 – Fähigkeiten-Fundament
-- [ ] **M5.1 AbilitySystem** (§7.1) – Slots, Cooldowns in Ballwechseln, Spirit-Leiste, Tier-Konter, KI-Einsatz. Tests.
+- [x] **M5.1 AbilitySystem** (§7.1) – Slots, Cooldowns in Ballwechseln, Spirit-Leiste, Tier-Konter, KI-Einsatz. Tests.
 - [ ] **M5.2 CinematicPlayer + Effekt-Bausteine** (§7.3) – Phasen, TimeScale, CameraDirector, SpeedLines, ImpactFrame, Aura, Shockwave, Trail, Particles, Lightning, Afterimage, ColorGrade, Letterbox, Fähigkeiten-Schriftzug.
 - [ ] **M5.3 Tier-1-Fähigkeiten** (5) mit Inszenierung.
 
