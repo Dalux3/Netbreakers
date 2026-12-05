@@ -6,6 +6,9 @@ export type Special =
 
 export type ParticleStyle = 'fire' | 'spark' | 'dust' | 'shard' | 'mist' | 'light';
 
+/** Haltung während des Ausholens: Kraft sammeln, lässig, reglos starren */
+export type PoseStyle = 'charge' | 'cool' | 'stare';
+
 /** Inszenierung einer Fähigkeit als Daten (§7.3). Zeiten in echten Sekunden. */
 export interface Preset {
   color: string;
@@ -15,6 +18,7 @@ export interface Preset {
   /** Nachklang nach dem Schlag, in dem die Kamera noch bleibt */
   after: number;
   camera: Shot;
+  pose?: PoseStyle;
   /** Kamera beim Flug */
   travel?: Shot;
   letterbox?: boolean;

@@ -31,7 +31,7 @@ export class Renderer {
     if (q === 'high') {
       this.composer = new EffectComposer(this.gl, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
       this.composer.addPass(new RenderPass(this.scene, this.camera));
-      this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.4, 0.35, 1.02));
+      this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.18, 1.02));
       this.composer.addPass(new OutputPass());
     }
     this.resize();

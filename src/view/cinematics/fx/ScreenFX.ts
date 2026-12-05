@@ -1,19 +1,25 @@
-/** Bildschirm-Effekte als DOM/CSS: Impact-Frame, Speedlines, Letterbox, Tönung, Vignette, Schriftzug */
+import { drawCutIn } from './CutIn';
+
+/** Bildschirm-Effekte als DOM/CSS: Impact-Frame, Speedlines, Schnitte, Augen-Einblendung, Letterbox, Tönung, Schriftzug */
 export class ScreenFX {
   private root: HTMLElement;
   private lines: HTMLCanvasElement;
   private flashEl: HTMLElement;
   private vignette: HTMLElement;
   private bars: HTMLElement;
+  private cutEl: HTMLCanvasElement;
   private titleEl: HTMLElement;
   private linesLeft = 0;
   private linesColor = '#ffffff';
+  private lineClock = 0;
   private filterLeft = 0;
+  private filterTime = 0;
   private gradeLeft = 0;
   private grade = '';
-  private impact = '';
+  private impact: [string, string] = ['', ''];
   private titleLeft = 0;
   private dimLeft = 0;
+  private cutLeft = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.root = document.getElementById('fx')!;
@@ -27,12 +33,14 @@ export class ScreenFX {
     this.lines = el('canvas', 'fx-lines');
     this.flashEl = el('div', 'fx-flash');
     this.bars = el('div', 'fx-bars');
+    this.cutEl = el('canvas', 'fx-cutin');
     this.titleEl = el('div', 'fx-title');
   }
 
   speedLines(color: string, seconds: number): void {
     this.linesColor = color;
     this.linesLeft = seconds;
+    this.lineClock = 0;
   }
 
   flash(color: string, seconds = 0.25): void {
@@ -40,10 +48,12 @@ export class ScreenFX {
     this.flashEl.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: seconds * 1000, easing: 'ease-out' });
   }
 
-  /** 1–3 Frames Inversion oder Schwarz-Weiss */
+  /** Kurzer Doppelschlag aus Inversion und hartem Schwarz-Weiss (einmalig, kein Stroboskop) */
   impactFrame(kind: 'invert' | 'mono', seconds = 0.09): void {
-    this.impact = kind === 'invert' ? 'invert(1) saturate(1.6)' : 'grayscale(1) contrast(3.2) brightness(1.15)';
-    this.filterLeft = seconds;
+    const invert = 'invert(1) saturate(2) contrast(1.5)';
+    const mono = 'grayscale(1) contrast(4) brightness(1.15)';
+    this.impact = kind === 'invert' ? [invert, mono] : [mono, invert];
+    this.filterLeft = this.filterTime = seconds;
   }
 
   colorGrade(filter: string, seconds: number): void {
@@ -57,6 +67,33 @@ export class ScreenFX {
 
   letterbox(on: boolean): void {
     this.bars.classList.toggle('on', on);
+  }
+
+  /** Rasiermesser-Schnitt quer über das Bild */
+  slash(color: string, count = 1): void {
+    for (let i = 0; i < count; i++) {
+      const cut = document.createElement('div');
+      cut.className = 'fx-slash';
+      cut.style.setProperty('--c', color);
+      const angle = (i % 2 ? 1 : -1) * (12 + Math.random() * 20);
+      this.root.append(cut);
+      const at = (x: number, y: number): string => `rotate(${angle}deg) scale(${x}, ${y})`;
+      cut.animate(
+        [{ transform: at(0, 1), opacity: 1 }, { transform: at(1, 1), opacity: 1, offset: 0.3 }, { transform: at(1.1, 0.05), opacity: 0 }],
+        { duration: 340, delay: i * 70, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' },
+      ).onfinish = () => cut.remove();
+    }
+  }
+
+  /** Augen-Einblendung während des Ausholens */
+  cutIn(color: string, seconds: number, enemy: boolean): void {
+    drawCutIn(this.cutEl, color);
+    this.cutEl.style.setProperty('--c', color);
+    this.cutEl.classList.toggle('enemy', enemy);
+    this.cutEl.classList.remove('on');
+    void this.cutEl.offsetWidth;
+    this.cutEl.classList.add('on');
+    this.cutLeft = seconds;
   }
 
   title(text: string, color: string, seconds: number, enemy: boolean): void {
@@ -73,8 +110,9 @@ export class ScreenFX {
   }
 
   clear(): void {
-    this.linesLeft = this.filterLeft = this.gradeLeft = this.titleLeft = this.dimLeft = 0;
+    this.linesLeft = this.filterLeft = this.gradeLeft = this.titleLeft = this.dimLeft = this.cutLeft = 0;
     this.letterbox(false);
+    for (const e of this.root.querySelectorAll('.fx-slash')) e.remove();
     this.update(0);
   }
 
@@ -83,9 +121,12 @@ export class ScreenFX {
     this.gradeLeft -= dt;
     this.titleLeft -= dt;
     this.dimLeft -= dt;
-    const filter = this.filterLeft > 0 ? this.impact : this.gradeLeft > 0 ? this.grade : '';
+    this.cutLeft -= dt;
+    const hit = this.impact[this.filterLeft > this.filterTime * 0.45 ? 0 : 1];
+    const filter = this.filterLeft > 0 ? hit : this.gradeLeft > 0 ? this.grade : '';
     if (this.canvas.style.filter !== filter) this.canvas.style.filter = filter;
     if (this.titleLeft <= 0) this.titleEl.classList.remove('on');
+    if (this.cutLeft <= 0) this.cutEl.classList.remove('on');
     this.vignette.classList.toggle('on', this.dimLeft > 0);
     this.drawLines(dt);
   }
@@ -97,20 +138,25 @@ export class ScreenFX {
       return;
     }
     this.linesLeft -= dt;
-    const w = (c.width = Math.round(window.innerWidth / 2));
-    const h = (c.height = Math.round(window.innerHeight / 2));
+    // Anime-Takt: Striche nur 14-mal pro Sekunde neu zeichnen
+    this.lineClock -= dt;
+    if (this.lineClock > 0) return;
+    this.lineClock = 1 / 14;
+    const w = (c.width = Math.round(window.innerWidth / 1.5));
+    const h = (c.height = Math.round(window.innerHeight / 1.5));
     const g = c.getContext('2d')!;
-    g.fillStyle = this.linesColor;
-    g.globalAlpha = Math.min(0.75, this.linesLeft * 4);
+    g.globalAlpha = Math.min(0.9, this.linesLeft * 5);
     const R = Math.hypot(w, h) / 2;
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 110; i++) {
+      const ink = i < 40;
+      g.fillStyle = ink ? '#0a0510' : this.linesColor;
       const a = Math.random() * Math.PI * 2;
-      const inner = R * (0.45 + Math.random() * 0.35);
-      const spread = 0.004 + Math.random() * 0.012;
+      const inner = R * ((ink ? 0.68 : 0.46) + Math.random() * 0.32);
+      const spread = (ink ? 0.008 : 0.003) + Math.random() * Math.random() * 0.022;
       g.beginPath();
       g.moveTo(w / 2 + Math.cos(a) * inner, h / 2 + Math.sin(a) * inner);
-      g.lineTo(w / 2 + Math.cos(a - spread) * R * 1.3, h / 2 + Math.sin(a - spread) * R * 1.3);
-      g.lineTo(w / 2 + Math.cos(a + spread) * R * 1.3, h / 2 + Math.sin(a + spread) * R * 1.3);
+      g.lineTo(w / 2 + Math.cos(a - spread) * R * 1.4, h / 2 + Math.sin(a - spread) * R * 1.4);
+      g.lineTo(w / 2 + Math.cos(a + spread) * R * 1.4, h / 2 + Math.sin(a + spread) * R * 1.4);
       g.fill();
     }
   }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { applyPose, poseFor } from './Animations';
+import { poseFor } from './Animations';
+import { applyPose } from './Pose';
 import { buildArena } from './Arena';
 import { BallView } from './BallView';
 import { CharacterBatch, Rig } from './CharacterRig';
@@ -18,6 +19,9 @@ export function showThumbnail(renderer: Renderer): void {
   const rig = new Rig({ skin: '#f2c198', hair: 'flame', hairColor: '#1c1712', jersey: '#1d6fe0', trim: '#ffffff', shorts: '#102f66', number: 1, scale: 1.05 });
   const batch = new CharacterBatch([rig]);
   const { pose } = poseFor({ x: 0, y: 1.5, z: 0, vx: 0, vy: 0, vz: 0, anim: 'spike', animT: 1 }, { time: 0, id: 0, blocking: false, power: 1 });
+  // Gegenarm zur Seite, damit die Faust das Gesicht nicht verdeckt
+  pose.aLx = -1.7;
+  pose.aLz = 0.95;
   applyPose(rig, pose, 1);
   rig.setExpression('serious');
   rig.root.position.set(0, 1.5, 3);
@@ -30,8 +34,8 @@ export function showThumbnail(renderer: Renderer): void {
   const particles = new Particles();
   const follow = () => rig.root.position;
   const LIFE = 1000;
-  effects.aura(follow, '#ffffff', LIFE, 1.1, 0.35);
-  effects.aura(follow, '#ff7a1f', LIFE, 1.4, 0.9);
+  effects.aura(follow, '#1c0a2e', LIFE, 1.7, 0.85, 0);
+  effects.aura(follow, '#ff7a1f', LIFE, 1.3, 0.95);
   props.clouds(effects, '#ffd9c4', false, LIFE, 7);
   scene.add(arena.group, batch.group, ball.group, effects.group, particles.mesh);
   // Blitze nur vom Ball weg (links oben), damit Gesicht und Ball frei bleiben

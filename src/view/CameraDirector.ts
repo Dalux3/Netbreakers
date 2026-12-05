@@ -9,6 +9,9 @@ interface Focus {
   z: number;
 }
 
+/** Schräglage je Einstellung (Dutch Angle) in Radiant */
+const ROLL: Record<Shot, number> = { none: 0, zoom: -0.09, face: 0.06, orbit: 0.14, low: -0.18, sky: 0.11, wide: -0.07 };
+
 /** Standardkameras und Schnitte für Inszenierungen und Wiederholungen (§12) */
 export class CameraDirector {
   mode: CameraMode = 'broadcast';
@@ -20,6 +23,8 @@ export class CameraDirector {
   private shakeAmount = 0;
   private time = 0;
   private shotT = 0;
+  private roll = 0;
+  private kick = 0;
   private pos = new THREE.Vector3(0, 8, 17);
   private look = new THREE.Vector3(0, 1, -1);
   private wantPos = new THREE.Vector3();
@@ -37,6 +42,7 @@ export class CameraDirector {
       this.compute({ x: 0, y: 1, z: 0 });
       this.pos.copy(this.wantPos);
       this.look.copy(this.wantLook);
+      this.roll = ROLL[shot];
     }
   }
 
@@ -48,8 +54,14 @@ export class CameraDirector {
     this.shakeAmount = Math.min(0.6, Math.max(this.shakeAmount, amount));
   }
 
+  /** Ruckartiger Zoom beim Treffer */
+  punch(amount: number): void {
+    this.kick = Math.min(1, amount * 2.2);
+  }
+
   update(dt: number, ball: Focus): void {
     this.time += dt;
+    this.kick *= Math.exp(-dt * 6);
     this.shotT += dt;
     this.compute(ball);
     const k = 1 - Math.exp(-dt * (this.shot === 'none' ? 4 : 11));
@@ -62,6 +74,8 @@ export class CameraDirector {
       this.shakeAmount *= Math.exp(-dt * 9);
     }
     this.camera.lookAt(this.look);
+    this.roll += (ROLL[this.shot] - this.roll) * (1 - Math.exp(-dt * 14));
+    this.camera.rotateZ(this.roll);
   }
 
   private compute(ball: Focus): void {
@@ -74,19 +88,20 @@ export class CameraDirector {
       const s = this.side;
       const t = this.shotT;
       if (this.shot === 'face') {
-        p.set(f.x + 0.25, f.y + 1.9, f.z - s * (2.2 - Math.min(0.35, t * 0.2)));
-        l.set(f.x, f.y + 1.84, f.z);
+        p.set(f.x + 0.25, f.y + 1.76, f.z - s * (2.2 - Math.min(0.45, t * 0.26)));
+        l.set(f.x, f.y + 1.69, f.z);
         fov = 34;
       } else if (this.shot === 'zoom') {
         p.set(f.x + 2.4, f.y + 2.2, f.z + s * (3.8 - Math.min(0.9, t)));
         l.set(f.x, f.y + 1.6, f.z);
       } else if (this.shot === 'orbit') {
-        const a = t * 1.5 + 0.7;
+        const a = t * 1.5 + 1.9;
         p.set(f.x + Math.sin(a) * 4.2, f.y + 2.1, f.z + Math.cos(a) * 4.2 * s);
         l.set(f.x, f.y + 1.4, f.z);
       } else if (this.shot === 'low') {
-        p.set(f.x - 2, 0.45, f.z + s * 3.4);
-        l.set(f.x, f.y + 2.1, f.z - s * 0.5);
+        // Heldeneinstellung: von vorne unten
+        p.set(f.x - 1.5, 0.3, f.z - s * (3.3 - Math.min(0.6, t * 0.5)));
+        l.set(f.x, f.y + 1.55, f.z);
         fov = 52;
       } else if (this.shot === 'sky') {
         p.set(f.x + 3.5, f.y + 3.2, f.z + s * 6);
@@ -120,6 +135,7 @@ export class CameraDirector {
         l.set(ball.x * 0.4, 0, 0.2);
       }
     }
+    fov -= this.kick * 9;
     if (Math.abs(this.camera.fov - fov) > 0.05) {
       this.camera.fov += (fov - this.camera.fov) * 0.2;
       this.camera.updateProjectionMatrix();

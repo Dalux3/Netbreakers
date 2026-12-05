@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 const N = 26;
+const WHITE = new THREE.Color('#ffffff');
 
 /** Band hinter dem Ball */
 export class Trail {
@@ -9,6 +10,7 @@ export class Trail {
   private pos = new Float32Array(N * 2 * 3);
   private alpha = new Float32Array(N * 2 * 4);
   private color = new THREE.Color('#ffffff');
+  private tint = new THREE.Color();
   private width = 0.07;
   private left = 0;
 
@@ -48,10 +50,13 @@ export class Trail {
     for (let i = 0; i < N; i++) {
       const p = this.pts[Math.min(i, this.pts.length - 1)] ?? head;
       const f = i < this.pts.length ? 1 - i / N : 0;
-      const w = this.width * f;
+      const live = this.left > 0;
+      // aktive Spur: gezackte Kante und weissglühender Kopf
+      const w = this.width * f * (live ? (i % 2 ? 2.1 : 0.75) : 1);
       this.pos.set([p.x, p.y + w, p.z, p.x, p.y - w, p.z], i * 6);
-      const a = f * (this.left > 0 ? 0.95 : 0.35);
-      this.alpha.set([this.color.r, this.color.g, this.color.b, a, this.color.r, this.color.g, this.color.b, a], i * 8);
+      const a = f * (live ? 1 : 0.35);
+      const { r, g, b } = this.tint.copy(this.color).lerp(WHITE, live ? Math.max(0, 1 - i / 7) : 0);
+      this.alpha.set([r, g, b, a, r, g, b, a], i * 8);
     }
     this.mesh.geometry.attributes.position!.needsUpdate = true;
     this.mesh.geometry.attributes.color!.needsUpdate = true;

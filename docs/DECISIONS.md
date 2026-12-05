@@ -21,3 +21,8 @@ Datum, Entscheidung, Grund.
 - **Tier-Konter (§7.1):** «Sonst scheitert die Abwehr» machte eine schwache Abwehr-Fähigkeit schlechter als keine (gemessen 7 % statt 18 %). Jetzt bleibt immer die PERFECT-Chance wie ohne Fähigkeit.
 - **Automatische Annahme:** Absolute Receive und Thousand Palms nehmen Bälle, die ins Aus fliegen, nicht an.
 - **Smoke-Test:** Chromium läuft mit GPU-Flags (d3d11), sonst wird per Software gerendert und die FPS sagen nichts aus.
+
+## 2026-12-06
+- **Aura-Look (Wunsch nach schärferen, kantigeren, krasseren Animationen):** Abgerundete Boxen wurden zu scharfkantigen, die Fresnel-Blase
+  zu einer gezackten Flamme, Kugeln, Ringe und Wolken zu Facetten. §7.3 und §12 sind angepasst.
+- **Blitzlicht:** Der Impact-Frame wechselt genau einmal zwischen Inversion und Schwarz-Weiss, es gibt kein Stroboskop. Cinematics «Off» schaltet alles ab.

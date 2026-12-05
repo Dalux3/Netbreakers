@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { TimeScale } from '../core/TimeScale';
 import type { Match } from '../sim/Match';
 import { buildArena, type Arena } from './Arena';
-import { applyPose, poseFor } from './Animations';
+import { poseFor } from './Animations';
+import { applyPose } from './Pose';
 import { BallView, type BallSkin } from './BallView';
 import { CameraDirector } from './CameraDirector';
 import { CharacterBatch, Rig } from './CharacterRig';
@@ -125,7 +126,7 @@ export class GameView {
       } else frame = blend(f[i]!, f[i + 1]!, this.replay.t - i);
     }
     const scaled = dt * Math.max(0.15, this.timeScale.value);
-    this.updatePlayers(frame, scaled);
+    this.updatePlayers(frame, scaled, dt);
     const decoy = m.decoy;
     const progress = Math.min(1, m.ball.age / 45);
     this.ball.update(frame.ball, scaled, this.replay || m.phase !== 'rally' ? [] : (decoy?.ghosts ?? []), progress);
@@ -141,20 +142,21 @@ export class GameView {
     this.renderer.render();
   }
 
-  private updatePlayers(frame: Frame, dt: number): void {
+  private updatePlayers(frame: Frame, dt: number, realDt: number): void {
     const m = this.match;
     const posing = this.cinematics.posing;
     const solo = this.cinematics.solo;
     // Bei Nahaufnahmen stünde das Netz zwischen Kamera und Gesicht
-    this.arena.group.getObjectByName('net')!.visible = solo < 0;
-    const k = 1 - Math.exp(-dt * 22);
+    this.arena.group.getObjectByName('net')!.visible = !this.cinematics.frontal;
     this.batch.rigs.forEach((rig, i) => {
       const a = frame.actors[i]!;
       const p = m.players[i]!;
       const net = p.team === 0 ? Math.PI : 0;
       const attacking = m.touches.side === p.team && m.touches.count >= 2;
-      const { pose, face } = poseFor(a, { time: this.time, id: i, blocking: Math.abs(a.z) < 1.4 && !attacking, power: posing === i ? 1 : 0 });
-      applyPose(rig, pose, k);
+      const posed = posing === i;
+      const { pose, face, snap } = poseFor(a, { time: this.time, id: i, blocking: Math.abs(a.z) < 1.4 && !attacking, power: posed ? 1 : 0, style: this.cinematics.pose });
+      // die Fähigkeiten-Pose schnappt trotz Zeitlupe sofort ein
+      applyPose(rig, pose, 1 - Math.exp(-(posed ? realDt : dt) * snap));
       rig.setExpression(face);
       let want = Math.atan2(frame.ball.x - a.x, frame.ball.z - a.z);
       // grundsätzlich zum Netz ausgerichtet, zum Ball hin leicht gedreht
@@ -169,7 +171,7 @@ export class GameView {
       this.wasAir[i] = air;
       this.squash[i] = Math.max(0, (this.squash[i] ?? 0) - dt);
       // Squash & Stretch
-      const stretch = air ? 1 + Math.max(-0.02, Math.min(0.09, a.vy * 0.025)) : 1 - Math.sin((this.squash[i]! / 0.18) * Math.PI) * 0.12;
+      const stretch = air ? 1 + Math.max(-0.03, Math.min(0.13, a.vy * 0.036)) : 1 - Math.sin((this.squash[i]! / 0.18) * Math.PI) * 0.18;
       const size = p.scale * 0.96;
       rig.root.scale.set((size * (2 - stretch) + size) / 2, size * stretch, (size * (2 - stretch) + size) / 2);
       if (solo >= 0 && solo !== i) rig.root.scale.setScalar(0);
@@ -192,7 +194,7 @@ export class GameView {
         (mat as THREE.MeshBasicMaterial).map?.dispose();
         mat.dispose();
       }
-      if (mesh.isMesh && mesh.geometry.type !== 'RoundedBoxGeometry') mesh.geometry.dispose();
+      if (mesh.isMesh && !mesh.geometry.userData.shared) mesh.geometry.dispose();
     });
   }
 }

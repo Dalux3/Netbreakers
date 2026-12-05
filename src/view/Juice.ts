@@ -1,5 +1,6 @@
 import { audio } from '../audio/AudioManager';
 import { ROSTER } from '../data/characters';
+import { impactStar } from './cinematics/fx/AuraFX';
 import type { GameView } from './GameView';
 
 const PITCH = { perfect: 1.18, good: 1, ok: 0.86 };
@@ -29,7 +30,15 @@ export function juice(view: GameView): void {
     if (e.kind === 'spike' && !e.lob) {
       view.timeScale.set('spike', 0.05, 0.06);
       director.shake(0.14 + Math.max(0, e.speed - 18) * 0.012);
+      director.punch(e.quality === 'perfect' ? 0.28 : 0.12);
       view.ball.trail.style(e.quality === 'perfect' ? '#ffd24a' : '#ffffff', 0.1, 0.8);
+      impactStar(effects, e, e.quality === 'perfect' ? '#ffb21f' : '#9fd8ff', e.quality === 'perfect' ? 2.2 : 1.3);
+      if (e.quality === 'perfect' && !view.cinematics.busy) {
+        // Aura-Stoss des Angreifers
+        const rig = view.batch.rigs[e.playerId]!;
+        effects.aura(() => rig.root.position, mine ? '#ffc21a' : '#ff4d5e', 0.6, 0.9);
+        view.cinematics.ghost(e.playerId, '#ffd24a', 0.4, 0.4);
+      }
     }
     const left = m.touches.count;
     if (e.kind === 'bump' && left === 1 && e.playerId % 2 === 0) shout(e.playerId, 'Mine!');
@@ -53,7 +62,9 @@ export function juice(view: GameView): void {
     audio.play('block', e.stuff ? 1.2 : 1);
     director.shake(e.stuff ? 0.26 : 0.1);
     particles.burst(e.x, e.y, e.z, { color: '#ffffff', count: 20, speed: 4, size: 0.07, life: 0.35 });
+    impactStar(effects, e, '#7fd4ff', e.stuff ? 2.4 : 1.2);
     if (e.stuff) {
+      director.punch(0.25);
       popups.add('BLOCK!', 'timing perfect', e.x, e.y + 0.8, e.z);
       view.timeScale.set('spike', 0.05, 0.09);
     } else shout(e.playerId, 'Block!');

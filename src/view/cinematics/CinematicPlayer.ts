@@ -2,17 +2,17 @@ import * as THREE from 'three';
 import { audio } from '../../audio/AudioManager';
 import type { TimeScale } from '../../core/TimeScale';
 import { ability } from '../../data/abilities';
-import { glow } from '../ToonMaterials';
 import type { Arena } from '../Arena';
 import type { CameraDirector } from '../CameraDirector';
 import type { CharacterBatch } from '../CharacterRig';
+import { crackle, debris, eyeGlint, hands, impactStar } from './fx/AuraFX';
 import type { Effects } from './fx/Effects';
-import type { Particles, Burst } from './fx/Particles';
+import { STYLE, type Particles } from './fx/Particles';
 import { props } from './fx/Props';
 import type { ScreenFX } from './fx/ScreenFX';
 import type { Trail } from './fx/Trail';
 import { PRESETS } from './presets';
-import type { ParticleStyle, Preset, Special } from './presets/types';
+import type { PoseStyle, Preset, Special } from './presets/types';
 
 export type CinematicMode = 'full' | 'short' | 'off';
 
@@ -33,6 +33,7 @@ interface Active {
   preset: Preset;
   player: number;
   side: number;
+  tier: number;
   t: number;
   release: number;
   end: number;
@@ -40,15 +41,6 @@ interface Active {
   quiet: boolean;
   level: number;
 }
-
-const STYLE: Record<ParticleStyle, Omit<Burst, 'color' | 'count'>> = {
-  fire: { speed: 2.2, size: 0.13, life: 0.55, gravity: -2.5 },
-  spark: { speed: 5, size: 0.06, life: 0.4, gravity: 7 },
-  dust: { speed: 1.4, size: 0.2, life: 0.8, gravity: 0.6 },
-  shard: { speed: 3.5, size: 0.11, life: 0.7, gravity: 5 },
-  mist: { speed: 0.9, size: 0.15, life: 0.7, gravity: -0.5 },
-  light: { speed: 2.4, size: 0.08, life: 0.8, gravity: -1.5 },
-};
 
 /** Spielt die Presets in den Phasen Anticipation, Release, Travel, Impact, Aftermath ab (§7.3) */
 export class CinematicPlayer {
@@ -75,6 +67,16 @@ export class CinematicPlayer {
     return this.active && !this.active.released ? this.active.player : -1;
   }
 
+  get pose(): PoseStyle {
+    return this.active?.preset.pose ?? 'charge';
+  }
+
+  /** Die Kamera steht vor dem Spieler, das Netz wäre im Weg */
+  get frontal(): boolean {
+    const a = this.active;
+    return !!a && !a.released && !a.quiet && ['face', 'low', 'orbit'].includes(a.preset.camera);
+  }
+
   play(id: string, player: number, level: number, enemy: boolean): void {
     const preset = PRESETS[id];
     if (!preset) return;
@@ -87,7 +89,7 @@ export class CinematicPlayer {
     const quiet = this.mode === 'off';
     const k = short ? 0.4 : 1;
     const release = quiet ? 0 : preset.anticipation * k;
-    this.active = { preset, player, side: player < 6 ? 1 : -1, t: 0, release, end: release + (quiet ? 0 : preset.after * k), released: false, quiet, level };
+    this.active = { preset, player, side: player < 6 ? 1 : -1, tier: def.tier, t: 0, release, end: release + (quiet ? 0 : preset.after * k), released: false, quiet, level };
     const { screen, director, timeScale } = this.s;
     screen.title(def.name, preset.color, quiet ? 1 : release + 0.7, enemy);
     if (quiet) return this.doRelease();
@@ -99,6 +101,19 @@ export class CinematicPlayer {
     if (def.tier === 5) audio.duck(release + 0.5);
     audio.play(preset.sound.charge);
     for (const sp of preset.start) this.special(sp, preset, this.active, this.position(player));
+    this.powerUp(this.active, enemy);
+  }
+
+  /** Zusätze je Tier: Augenblitz ab 2; Augen-Einblendung, Gestein und Knistern ab 3 (nicht in Nahaufnahmen) */
+  private powerUp(a: Active, enemy: boolean): void {
+    const { effects, screen, batch } = this.s;
+    const { color, camera } = a.preset;
+    const follow = (): THREE.Vector3 => this.position(a.player);
+    if (a.tier >= 2) eyeGlint(effects, batch.rigs[a.player]!.face, color, a.release + 0.25);
+    if (a.tier < 3 || camera === 'face') return;
+    screen.cutIn(color, a.release, enemy);
+    debris(effects, follow, color, a.release + 0.6);
+    crackle(effects, follow, color, a.release);
   }
 
   private position(player: number): THREE.Vector3 {
@@ -116,13 +131,16 @@ export class CinematicPlayer {
     if (a.quiet) return;
     this.s.arena.scenery.visible = true;
     this.s.scene.background = this.s.arena.background;
-    if (p.frame) screen.impactFrame(p.frame, p.anticipation > 2 ? 0.16 : 0.09);
-    if (p.lines) screen.speedLines('#ffffff', 0.45);
+    if (p.frame) screen.impactFrame(p.frame, p.anticipation > 2 ? 0.2 : 0.11);
+    if (p.lines) screen.speedLines('#ffffff', 0.5);
+    if (a.tier >= 3 && p.shake > 0.1) screen.slash(p.color, a.tier - 2);
     director.shake(p.shake);
+    director.punch(p.shake);
     timeScale.set('hit', 0.04, p.hitStop);
     if (p.travel) director.cut(p.travel, this.position(a.player), a.side);
     const b = this.s.ball();
     particles.burst(b.x, b.y, b.z, { ...STYLE[p.particles], color: p.color, count: 26 + a.level * 6 });
+    if (p.shake > 0.1) impactStar(this.s.effects, b, p.color, 1 + a.tier * 0.45);
     for (const sp of p.release) this.special(sp, p, a, b);
   }
 
@@ -138,7 +156,9 @@ export class CinematicPlayer {
     particles.burst(x, y, z, { ...STYLE[p.particles], color: defended ? '#ffffff' : p.color, count: 40, speed: 5, up: 2 });
     particles.burst(x, 0.1, z, { ...STYLE.dust, color: '#d8c8aa', count: 18, spread: 0.8 });
     if (this.mode === 'off') return;
+    impactStar(effects, { x, y: y + 0.4, z }, p.color, defended ? 2.2 : 3.4);
     director.shake(p.shake * 0.8);
+    director.punch(p.shake * 0.7);
     screen.flash(defended ? '#bfe4ff' : p.color, 0.22);
     audio.play(defended ? 'block' : 'boom', 0.8);
     if (!defended) for (const sp of p.impact) this.special(sp, p, null, new THREE.Vector3(x, 0, z));
@@ -155,7 +175,8 @@ export class CinematicPlayer {
     switch (kind) {
       case 'aura':
         effects.aura(follow, color, life, 1);
-        if (strong) effects.aura(follow, '#ffffff', life, 1.25, 0.28);
+        // dunkle Aussenaura im Farbton der Fähigkeit, auch wenn die Kosmetik die Flamme umfärbt
+        if (strong) effects.aura(follow, `#${new THREE.Color(p.color).multiplyScalar(0.14).getHexString()}`, life, 1.35, 0.78, 0);
         if ((a?.level ?? 1) >= 5) effects.shockwave(at.x, at.z, color, 3, 0.9);
         break;
       case 'dome':
@@ -203,14 +224,7 @@ export class CinematicPlayer {
         break;
       }
       case 'hands':
-        for (const s of [-0.3, 0.3]) {
-          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), glow(color, 0.55));
-          effects.add(orb, life + 0.4, (k) => {
-            const f = follow();
-            orb.position.set(f.x + s, f.y + 2.35, f.z);
-            orb.scale.setScalar(1 + Math.sin(k * 60) * 0.18);
-          });
-        }
+        hands(effects, follow, color, life + 0.4);
         break;
       case 'lightning':
         this.bolt(at, color, 0.4);
@@ -219,13 +233,13 @@ export class CinematicPlayer {
         for (let i = 0; i < 3; i++) this.ghost(player, color, 0.5 - i * 0.12, (i + 1) * 0.55);
         break;
       case 'spirit': {
-        const ghost = batch.ghost(player, color, 0.55);
+        const { obj, mat } = batch.ghost(player, color, 0.55);
         const origin = follow().clone();
-        effects.add(ghost, life + 0.8, (k, t) => {
+        effects.add(obj, life + 0.8, (k, t) => {
           const s = 2.9 + Math.sin(t * 3) * 0.06;
-          ghost.scale.setScalar(s);
-          ghost.position.set(origin.x * (1 - s), origin.y * (1 - s) - 0.3, origin.z * (1 - s) + side * 1.3);
-          (ghost.material as THREE.MeshBasicMaterial).opacity = 0.55 * Math.min(1, k * 4) * Math.min(1, (1 - k) * 3);
+          obj.scale.setScalar(s);
+          obj.position.set(origin.x * (1 - s), origin.y * (1 - s) - 0.3, origin.z * (1 - s) + side * 1.3);
+          mat.opacity = 0.55 * Math.min(1, k * 4) * Math.min(1, (1 - k) * 3);
         });
         break;
       }
@@ -241,13 +255,13 @@ export class CinematicPlayer {
 
   /** Nachbild einer Figur */
   ghost(player: number, color: string, opacity: number, offset = 0, from?: { x: number; z: number }): void {
-    const mesh = this.s.batch.ghost(player, color, opacity);
+    const { obj, mat } = this.s.batch.ghost(player, color, opacity);
     const at = this.position(player);
     const dx = from ? from.x - at.x : offset * (player % 2 ? 1 : -1);
     const dz = from ? from.z - at.z : 0;
-    this.s.effects.add(mesh, 0.7, (k) => {
-      mesh.position.set(dx, 0, dz);
-      (mesh.material as THREE.MeshBasicMaterial).opacity = opacity * (1 - k);
+    this.s.effects.add(obj, 0.7, (k) => {
+      obj.position.set(dx, 0, dz);
+      mat.opacity = opacity * (1 - k);
     });
   }
 

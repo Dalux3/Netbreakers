@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Pool } from '../../../core/Pool';
+import type { ParticleStyle } from '../presets/types';
 
 interface P {
   p: THREE.Vector3;
@@ -22,7 +23,17 @@ export interface Burst {
   up?: number;
 }
 
+export const STYLE: Record<ParticleStyle, Omit<Burst, 'color' | 'count'>> = {
+  fire: { speed: 3.2, size: 0.15, life: 0.55, gravity: -3 },
+  spark: { speed: 7, size: 0.065, life: 0.4, gravity: 7 },
+  dust: { speed: 1.4, size: 0.2, life: 0.8, gravity: 0.6 },
+  shard: { speed: 4.5, size: 0.14, life: 0.7, gravity: 5 },
+  mist: { speed: 1.1, size: 0.17, life: 0.7, gravity: -0.8 },
+  light: { speed: 3.4, size: 0.09, life: 0.8, gravity: -2 },
+};
+
 const SIZE = 600;
+const AHEAD = new THREE.Vector3(0, 0, 1);
 
 /** Instanzierte, gepoolte Partikel */
 export class Particles {
@@ -32,9 +43,10 @@ export class Particles {
   private c = new THREE.Color();
   private q = new THREE.Quaternion();
   private s = new THREE.Vector3();
+  private dir = new THREE.Vector3();
 
   constructor() {
-    this.mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92, depthWrite: false }), SIZE);
+    this.mesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.75), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92, depthWrite: false }), SIZE);
     this.mesh.frustumCulled = false;
     this.m.makeScale(0, 0, 0);
     for (let i = 0; i < SIZE; i++) {
@@ -71,7 +83,12 @@ export class Particles {
         p.v.y = Math.abs(p.v.y);
       }
       const s = p.life > 0 ? p.size * (p.life / p.max) : 0;
-      this.m.compose(p.p, this.q, this.s.set(s, s, s));
+      // schnelle Splitter werden zu spitzen Strichen in Flugrichtung
+      const speed = p.v.length();
+      const stretch = Math.min(3.2, Math.max(0, speed - 0.8) * 0.55);
+      const thin = s / (1 + stretch * 0.22);
+      this.q.setFromUnitVectors(AHEAD, this.dir.copy(p.v).divideScalar(speed || 1));
+      this.m.compose(p.p, this.q, this.s.set(thin, thin, s * (1 + stretch)));
       this.mesh.setMatrixAt(i, this.m);
     });
     this.mesh.instanceMatrix.needsUpdate = true;

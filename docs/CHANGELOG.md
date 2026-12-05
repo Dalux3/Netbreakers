@@ -28,4 +28,7 @@
 - M11.2 Fehler-Handler mit Präfix `[Spike]`, Wiederherstellung ins Menü.
 - M11.3 `DEBUG = false`, Grösse und Ladezeit gemessen.
 - M11.4 `npm run package`, README, REPORT.
+- Aura-Überarbeitung: scharfkantige Figuren mit Spitzfrisuren und neuen Augen, extremere und schneller einschnappende Posen,
+  Aura-Haltungen vor Fähigkeiten, gezackte Flammen-Auren, Augen-Einblendung, Augenblitz, Trefferstern, Schnitt-Streifen,
+  Zackenringe, verästelte Blitze, Splitter statt Würfelpartikel, schräge Kameras, neuer Fähigkeiten-Schriftzug.
 - Fix: Abwehr-Fähigkeiten verschlechtern die Abwehr nicht mehr; Thousand Palms wirkt ab dem ersten Kontakt.

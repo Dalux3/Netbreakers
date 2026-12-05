@@ -1,7 +1,8 @@
-# Abschlussbericht – SPIKE AWAKENING (Stand M11.4, 2026-12-05)
+# Abschlussbericht – SPIKE AWAKENING (Stand M11.4 mit Aura-Überarbeitung, 2026-12-06)
 
 Alle Meilensteine M0.1 bis M11.4 sind umgesetzt und abgehakt. Phase 12 (Werbung, SDK) wurde nicht begonnen.
-Letzter Lauf: `typecheck` ohne Fehler, 59/59 Tests, `build` ok, `smoke` ok (0 Konsolenfehler, 0 UI-Probleme), Simulation 13/13 Ziele.
+Letzter Lauf: `typecheck` ohne Fehler, 61/61 Tests, `build` ok, `smoke` ok (0 Konsolenfehler, 0 UI-Probleme), Simulation 13/13 Ziele
+(Simulationslauf vom 05.12.; die Aura-Überarbeitung ändert `src/sim` nicht).
 
 **Wichtig:** Alle Prüfungen sind automatisch. Ein Mensch hat das Spiel noch nicht gespielt. Beginne mit der Checkliste unten.
 
@@ -16,6 +17,7 @@ Start mit `npm run dev`. Für den allerersten Start den Browser-Speicher leeren 
 - [ ] **Speichern:** Match gewinnen, etwas kaufen, Seite neu laden. Ist alles noch da?
 
 ### Wichtig
+- [ ] **Aura-Look:** Gefallen Posen, Flammen, Augen-Einblendung, Schnitte und schräge Kameras? Verdeckt etwas den Ball so lange, dass du nicht reagieren kannst? Ist das Blitzen angenehm?
 - [ ] **Schwierigkeit:** Liga 1 Team 1 bis Boss. Zu leicht, zu schwer? Dauer ungefähr 15 Minuten?
 - [ ] **Ton:** Musik im Menü, im Match, bei Satzball; Ballgeräusche; Pfiff; Publikum; Lautstärkeregler.
 - [ ] **Inszenierungen:** Im Training (Pause → Abilities) alle vier Slots durchprobieren, besonders die fünf Ultimates. Zu lang, zu hell, unlesbar?
@@ -36,7 +38,8 @@ Start mit `npm run dev`. Für den allerersten Start den Browser-Speicher leeren 
 - **24 Fähigkeiten** mit eigener Wirkung und Inszenierung, Stufen 1–5, Cooldowns, Spirit, Tier-Konter, Kurzversion, Gegner-Warnung.
 - **Karriere:** 5 Ligen, 25 Teams, Bosse, Freischaltungen, Münzen, Sterne, Team-Training, Loadout, Abspann.
 - **Modi und Extras:** Tutorial, Quick Match, Training Ground mit Übungen, Highlight-Replay, 10 Trikots, 10 Frisuren, 6 Auren, 5 Bälle, 25 Erfolge.
-- **Darstellung und Ton:** 5 Hallen mit Publikum, Toon-Figuren mit Ausdrücken, prozedurale Animationen, generative Musik und Sounds.
+- **Darstellung und Ton:** 5 Hallen mit Publikum, kantige Toon-Figuren mit Spitzfrisuren und Ausdrücken, prozedurale Animationen mit Aura-Haltungen,
+  Flammen-Auren, Augen-Einblendungen, generative Musik und Sounds.
 - **Release:** Thumbnail-Szene, Fehler-Handler, Auto-Qualität, `release/spike-awakening.zip`, README mit Upload-Anleitung.
 
 ## 3. Abweichungen vom Design und vom Arbeitsmodus
@@ -62,16 +65,19 @@ Playwright mit Chromium auf Intel-Grafik (integriert, Direct3D 11). Die Handy-Ze
 
 | Szene | FPS | Draw Calls | Qualität |
 |---|---|---|---|
-| Match 1920×1080 | 60 | 78 | high |
-| School Gym / City / Rooftop / Grand / Temple (1280×720) | 60 | 70 / 65 / 66 / 71 / 72 | high |
-| Höchstwert in den 24 Inszenierungen (Lauf vor der letzten Regeländerung) | – | 77 | high |
-| Handy hoch 390×844 | 60 | 58 | medium |
-| Handy quer 844×390 | 60 | 55 | medium |
-| Klein 360×640 | 60 | 55 | medium |
-| Gross 2560×1440 | 60 | 55 | medium |
+| Match 1920×1080 | 60 | 68 | high |
+| School Gym / City / Rooftop / Grand / Temple (1280×720) | 60 | 72 / 67 / 68 / 63 / 73 | high |
+| Höchstwert in den 24 Inszenierungen | – | 87 | high |
+| Handy hoch 390×844 | 60 | 57 | medium |
+| Handy quer 844×390 | 60 | 57 | medium |
+| Klein 360×640 | 60 | 57 | medium |
+| Gross 2560×1440 (kurz nach Matchstart) | 47 | 71 | high |
+
+Bei 2560×1440 mit Qualität «High»: alter Stand 45,5–45,9 FPS, neuer Stand 44,3–47,8 FPS (je zwei Läufe im Match).
+Die Aura-Überarbeitung kostet dort also nichts Messbares.
 
 Budget (§18): unter 200 Draw Calls Desktop, unter 120 Handy: eingehalten.
-Download: 199 KB übertragen (ohne Google Fonts), Build 726 KB JavaScript (200 KB gzip) und 13 KB CSS; Budget 10 MB.
+Download: 206 KB übertragen (ohne Google Fonts), Build 746 KB JavaScript (206 KB gzip) und 14 KB CSS; Budget 10 MB.
 Ladezeit bis zur Oberfläche: 0,4 bis 3,2 s in drei Läufen vom lokalen Server ohne Netzbremse (Budget 4 s). Über das Internet nicht gemessen.
 
 ## 6. Bot-Simulation (§9.6)

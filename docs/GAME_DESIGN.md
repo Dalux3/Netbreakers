@@ -199,7 +199,11 @@ Jede Fähigkeit ist ein **Cinematic-Preset** (Daten), abgespielt vom `CinematicP
 4. **Impact** (Aufprall/Abwehr): Schockwelle am Boden, Staub, Lichtblitz, Sound.
 5. **Aftermath**: Kamera zurück, Reaktionen der Spieler (Staunen, Jubel).
 
-**Effekt-Bausteine** (wiederverwendbar): SpeedLines, ImpactFrame, Aura (Fresnel-Shader, animiert), Shockwave (Ring-Mesh), Trail (Ribbon),
+**Aura-Look:** hart, kantig, übertrieben. Ab Tier 2 Augenblitz; ab Tier 3 Augen-Einblendung (Cut-in), aufsteigende Gesteinssplitter,
+Knisterblitze und Schnitt-Streifen beim Schlag. Kameras mit Schräglage (Dutch Angle) und Zoom-Ruck beim Treffer.
+Vor dem Schlag nimmt der Spieler eine Haltung ein: Kraft sammeln, lässig oder reglos starren.
+
+**Effekt-Bausteine** (wiederverwendbar): SpeedLines, ImpactFrame, Aura (gezackte Flamme mit harten Farbstufen), Shockwave (Zackenring), Trail (Ribbon),
 Particles (instanziert), Lightning, Afterimage (Ghost-Kopien des Rigs), ColorGrade (Graustufen, Tönung), Vignette, CameraShake, Letterbox-Balken.
 
 **Dauer-Budgets:** Tier 1–2: max. 1,2 s · Tier 3–4: max. 2,2 s · Ultimate: max. 4 s.
@@ -285,9 +289,9 @@ Publikum: instanzierte Block-Figuren, die bei Punkten jubeln (Wellen-Animation),
 ---
 
 ## §12 Grafikstil: Toon + Roblox-ähnliche Figuren
-- **Figuren:** blockig (Kopf, Torso, Arme, Beine als abgerundete Boxen), **eigenes Design**, keine Roblox-Avatare.
+- **Figuren:** blockig (Kopf, Torso, Arme, Beine als scharfkantige Boxen, breite Brust, spitze Stachelfrisuren), **eigenes Design**, keine Roblox-Avatare.
   Proportionen: leicht längere Beine (Sprungkraft wirkt besser), Kopf etwas grösser. Gesichter als einfache Anime-Augen/Mund-Texturen
-  (prozedural auf Canvas gezeichnet, mehrere Ausdrücke: neutral, entschlossen, ernst, jubelnd, geschockt).
+  (prozedural auf Canvas gezeichnet, mehrere Ausdrücke: neutral, entschlossen, ernst, Aura-Blick, jubelnd, geschockt).
 - **Unterscheidbarkeit:** Jeder Spieler hat Frisur (aus Voxel-/Box-Teilen: Stachelhaare, Pony, Zopf, Glatze mit Stirnband…), Haarfarbe, Grösse.
   Grosse Rückennummer + Trikotfarben pro Team. Libero mit anderer Trikotfarbe.
 - **Shading:** Toon-Material mit 3 Lichtstufen (`MeshToonMaterial` + Gradient-Map), **Outline** per Inverted-Hull, Rim-Light für Lesbarkeit.

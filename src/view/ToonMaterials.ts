@@ -5,7 +5,7 @@ let gradient: THREE.DataTexture | null = null;
 /** 3 Lichtstufen für den Toon-Look */
 function gradientMap(): THREE.DataTexture {
   if (gradient) return gradient;
-  gradient = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat);
+  gradient = new THREE.DataTexture(new Uint8Array([78, 168, 255]), 3, 1, THREE.RedFormat);
   gradient.minFilter = gradient.magFilter = THREE.NearestFilter;
   gradient.needsUpdate = true;
   return gradient;
