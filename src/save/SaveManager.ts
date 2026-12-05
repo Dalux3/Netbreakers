@@ -1,0 +1,99 @@
+import type { Stats } from '../data/teams';
+import type { SwitchMode } from '../sim/Control';
+import type { CinematicMode } from '../view/cinematics/CinematicPlayer';
+import { migrate, SAVE_VERSION, withDefaults } from './migrations';
+
+export interface Settings {
+  music: number;
+  sfx: number;
+  quality: 'auto' | 'high' | 'medium' | 'low';
+  camera: 'broadcast' | 'side';
+  switchMode: SwitchMode;
+  cinematics: CinematicMode;
+  aimAssist: boolean;
+  language: 'en';
+}
+
+export interface SaveData {
+  version: number;
+  coins: number;
+  tutorialDone: boolean;
+  training: Stats;
+  /** Besessene Fähigkeiten mit Stufe */
+  abilities: Record<string, number>;
+  equipped: (string | null)[];
+  /** Besiegte Teams mit bester Sternezahl */
+  stars: Record<string, number>;
+  cosmetics: { jersey: string; hair: string; aura: string; ball: string; owned: string[] };
+  achievements: string[];
+  totals: { matches: number; wins: number; aces: number; blocks: number; perfects: number; abilityUses: number; abilityPoints: number; coinsEarned: number; comebacks: number; cleanWins: number; bestRally: number };
+  settings: Settings;
+}
+
+export const defaultSave = (): SaveData => ({
+  version: SAVE_VERSION,
+  coins: 0,
+  tutorialDone: false,
+  training: { power: 2, jump: 2, speed: 2, reception: 2, setting: 2 },
+  abilities: {},
+  equipped: ['powerSpike', null, 'rollingDig', null],
+  stars: {},
+  cosmetics: { jersey: 'jersey:dawn', hair: 'hair:spikes', aura: 'aura:orange', ball: 'ball:classic', owned: [] },
+  achievements: [],
+  totals: { matches: 0, wins: 0, aces: 0, blocks: 0, perfects: 0, abilityUses: 0, abilityPoints: 0, coinsEarned: 0, comebacks: 0, cleanWins: 0, bestRally: 0 },
+  settings: { music: 0.6, sfx: 0.8, quality: 'auto', camera: 'broadcast', switchMode: 'both', cinematics: 'full', aimAssist: true, language: 'en' },
+});
+
+const KEY = 'spike-awakening-save';
+
+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+/** Einziger Zugriff auf den Speicher: versioniert und mit try/catch (§17) */
+export class SaveManager {
+  data: SaveData = defaultSave();
+
+  constructor(private store: Store | null = safeStorage()) {
+    this.load();
+  }
+
+  load(): void {
+    try {
+      const text = this.store?.getItem(KEY);
+      if (!text) return;
+      this.data = withDefaults(defaultSave(), migrate(JSON.parse(text)));
+      if (!this.data.abilities.powerSpike) this.data.abilities.powerSpike = 1;
+    } catch (e) {
+      console.warn('[Spike] save could not be loaded', e);
+      this.data = defaultSave();
+    }
+    this.ensureStarters();
+  }
+
+  private ensureStarters(): void {
+    this.data.abilities.powerSpike ??= 1;
+    this.data.abilities.rollingDig ??= 1;
+  }
+
+  save(): void {
+    try {
+      this.store?.setItem(KEY, JSON.stringify(this.data));
+    } catch (e) {
+      console.warn('[Spike] save failed', e);
+    }
+  }
+
+  reset(): void {
+    const settings = this.data.settings;
+    this.data = { ...defaultSave(), settings };
+    this.ensureStarters();
+    this.save();
+  }
+}
+
+function safeStorage(): Store | null {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}

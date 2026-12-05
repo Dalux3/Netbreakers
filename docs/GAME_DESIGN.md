@@ -157,7 +157,7 @@ Die KI **sieht nur, was ein Spieler sehen würde** – keine Kenntnis von Eingab
   (füllt sich durch PERFECT-Timings, Punkte, gute Abwehr).
 - Jede Fähigkeit hat **Stufe 1–5** (Upgrades mit Münzen): weniger Cooldown, stärkere Wirkung, prachtvollere Effekte ab Stufe 3 und 5.
 - **Tier-System für Konter:** Jede Fähigkeit hat einen Tier (1–5). Trifft eine Angriffs-Fähigkeit auf eine aktive Abwehr-Fähigkeit:
-  Abwehr-Tier ≥ Angriffs-Tier → Abwehr gelingt sicher. Abwehr-Tier = Angriffs-Tier − 1 → 50 %. Sonst → Abwehr scheitert.
+  Abwehr-Tier ≥ Angriffs-Tier → Abwehr gelingt sicher. Abwehr-Tier = Angriffs-Tier − 1 → 50 %. Sonst → die Fähigkeit hilft nicht, es bleibt nur die PERFECT-Chance wie ohne Fähigkeit.
   Ohne Abwehr-Fähigkeit ist ein Fähigkeiten-Angriff nur mit PERFECT-Timing und passendem Stat abzuwehren (Chance nach Tier).
 - Gegnerische KI-Teams haben eigene Loadouts, Boss-Teams **Signatur-Fähigkeiten** (§8).
 
@@ -359,4 +359,13 @@ Alle 5 Ligen (25 Gegner), alle 24 Fähigkeiten mit Inszenierung, 5 Hallen, Caree
 Kosmetik (10 Trikots, 10 Frisuren, 6 Aura-Farben, 5 Bälle), Achievements (25), Highlight-Replay.
 
 ## §20 Offene Annahmen
-(Claude Code ergänzt hier, was es selbst entschieden hat.)
+(Claude Code ergänzt hier, was es selbst entschieden hat. Begründungen in `DECISIONS.md`.)
+- Ab 6 Kontakten setzt Ermüdung ein: Annahme wird schwerer, KI-Aussetzer werden häufiger.
+- Eine scharfgestellte Fähigkeit wirkt beim nächsten passenden Kontakt des Teams.
+- Block-Qualität ergibt sich aus dem Sprungzeitpunkt (ergänzt §5.3).
+- Fähigkeiten-Vorschau in den Karten ist eine 2D-Canvas-Animation (ergänzt §15).
+- Satzbonus bei den Münzen nur ohne Satzverlust (ergänzt §10.2).
+- Eigene Sounds müssen in `public/audio/manifest.json` eingetragen sein (ergänzt §14).
+- Zielhilfe führt den zuständigen Spieler ohne Eingabe die letzten Schritte (ergänzt §5).
+- Sprache: nur Englisch.
+- Zu schwache Abwehr-Fähigkeit behält die PERFECT-Chance wie ohne Fähigkeit (ändert §7.1).

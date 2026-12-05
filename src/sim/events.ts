@@ -18,6 +18,5 @@ export interface SimEvents {
   abilityImpact: { id: string; team: TeamId; x: number; z: number; defended: boolean };
   teleport: { playerId: number; fromX: number; fromZ: number };
   knockback: { playerId: number };
-  shout: { playerId: number; text: string };
   switch: { playerId: number };
 }

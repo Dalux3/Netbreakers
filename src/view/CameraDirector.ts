@@ -1,0 +1,134 @@
+import * as THREE from 'three';
+
+export type CameraMode = 'broadcast' | 'side' | 'menu' | 'replay';
+export type Shot = 'none' | 'zoom' | 'face' | 'orbit' | 'low' | 'sky' | 'wide';
+
+interface Focus {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** Standardkameras und Schnitte für Inszenierungen und Wiederholungen (§12) */
+export class CameraDirector {
+  mode: CameraMode = 'broadcast';
+  shot: Shot = 'none';
+  /** Ziel der Inszenierungs-Kamera (Spieler oder Ball) */
+  focus: Focus = { x: 0, y: 1, z: 0 };
+  /** Blickrichtung des fokussierten Teams (+1 / -1) */
+  side = 1;
+  private shakeAmount = 0;
+  private time = 0;
+  private shotT = 0;
+  private pos = new THREE.Vector3(0, 8, 17);
+  private look = new THREE.Vector3(0, 1, -1);
+  private wantPos = new THREE.Vector3();
+  private wantLook = new THREE.Vector3();
+
+  constructor(private camera: THREE.PerspectiveCamera) {}
+
+  cut(shot: Shot, focus: Focus, side: number): void {
+    if (shot !== this.shot) this.shotT = 0;
+    this.shot = shot;
+    this.focus = focus;
+    this.side = side;
+    // Harter Schnitt für Nahaufnahmen
+    if (shot === 'face') {
+      this.compute({ x: 0, y: 1, z: 0 });
+      this.pos.copy(this.wantPos);
+      this.look.copy(this.wantLook);
+    }
+  }
+
+  release(): void {
+    this.shot = 'none';
+  }
+
+  shake(amount: number): void {
+    this.shakeAmount = Math.min(0.6, Math.max(this.shakeAmount, amount));
+  }
+
+  update(dt: number, ball: Focus): void {
+    this.time += dt;
+    this.shotT += dt;
+    this.compute(ball);
+    const k = 1 - Math.exp(-dt * (this.shot === 'none' ? 4 : 11));
+    this.pos.lerp(this.wantPos, k);
+    this.look.lerp(this.wantLook, k);
+    this.camera.position.copy(this.pos);
+    if (this.shakeAmount > 0.001) {
+      this.camera.position.x += (Math.random() - 0.5) * this.shakeAmount;
+      this.camera.position.y += (Math.random() - 0.5) * this.shakeAmount;
+      this.shakeAmount *= Math.exp(-dt * 9);
+    }
+    this.camera.lookAt(this.look);
+  }
+
+  private compute(ball: Focus): void {
+    const aspect = this.camera.aspect;
+    const f = this.focus;
+    const p = this.wantPos;
+    const l = this.wantLook;
+    let fov = 42;
+    if (this.shot !== 'none') {
+      const s = this.side;
+      const t = this.shotT;
+      if (this.shot === 'face') {
+        p.set(f.x + 0.25, f.y + 1.9, f.z - s * (2.2 - Math.min(0.35, t * 0.2)));
+        l.set(f.x, f.y + 1.84, f.z);
+        fov = 34;
+      } else if (this.shot === 'zoom') {
+        p.set(f.x + 2.4, f.y + 2.2, f.z + s * (3.8 - Math.min(0.9, t)));
+        l.set(f.x, f.y + 1.6, f.z);
+      } else if (this.shot === 'orbit') {
+        const a = t * 1.5 + 0.7;
+        p.set(f.x + Math.sin(a) * 4.2, f.y + 2.1, f.z + Math.cos(a) * 4.2 * s);
+        l.set(f.x, f.y + 1.4, f.z);
+      } else if (this.shot === 'low') {
+        p.set(f.x - 2, 0.45, f.z + s * 3.4);
+        l.set(f.x, f.y + 2.1, f.z - s * 0.5);
+        fov = 52;
+      } else if (this.shot === 'sky') {
+        p.set(f.x + 3.5, f.y + 3.2, f.z + s * 6);
+        l.set(ball.x, ball.y + 0.6, ball.z);
+        fov = 55;
+      } else {
+        p.set(9, 7, 11 * s);
+        l.set(0, 2.5, -2 * s);
+        fov = 55;
+      }
+      if (aspect < 1) fov = Math.min(80, fov / Math.max(0.6, aspect * 1.25));
+    } else if (this.mode === 'menu') {
+      const a = Math.sin(this.time * 0.09) * 0.9 + 0.5;
+      p.set(Math.sin(a) * 11, 4, 3.5 + Math.cos(a) * 9);
+      l.set(0, 1.4, 3.5);
+      fov = aspect < 1 ? 62 : 40;
+    } else if (this.mode === 'replay') {
+      p.set(7.8, 2.4 + Math.min(2, this.shotT * 0.5), (ball.z > 0 ? -1 : 1) * 4 + 3);
+      l.set(ball.x * 0.8, Math.max(1, ball.y * 0.8), ball.z * 0.8);
+      fov = aspect < 1 ? 68 : 45;
+    } else if (this.mode === 'side') {
+      p.set(19, 7, ball.z * 0.18);
+      l.set(0, 1.3, ball.z * 0.22);
+      fov = fovFor(aspect, 11.5, 20);
+    } else {
+      p.set(ball.x * 0.18, 8.4, 18.4 + ball.z * 0.08);
+      l.set(ball.x * 0.25, 0.6 + Math.min(2, ball.y * 0.12), -0.6 + ball.z * 0.12);
+      fov = fovFor(aspect, 6.2, 18.5);
+      if (aspect < 0.8) {
+        p.set(ball.x * 0.35, 13.5, 21.5);
+        l.set(ball.x * 0.4, 0, 0.2);
+      }
+    }
+    if (Math.abs(this.camera.fov - fov) > 0.05) {
+      this.camera.fov += (fov - this.camera.fov) * 0.2;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+}
+
+/** Vertikaler Öffnungswinkel, damit die halbe Breite "half" in Abstand "dist" sichtbar bleibt */
+function fovFor(aspect: number, half: number, dist: number): number {
+  const needed = (2 * Math.atan(half / dist / Math.max(0.3, aspect)) * 180) / Math.PI;
+  return Math.max(40, Math.min(74, needed));
+}

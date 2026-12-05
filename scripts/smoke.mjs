@@ -1,16 +1,224 @@
-// Smoke-Test (M0): Build laden, 0 Konsolenfehler.
+// Smoke-Test: Build laden, 1 Satz automatisch spielen, 0 Konsolenfehler, FPS, UI-Regeln, Screenshots.
+// SMOKE_CINE=all macht Screenshots aller 24 Inszenierungen.
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { preview } from 'vite';
 import { chromium } from '@playwright/test';
+
+mkdirSync('smoke', { recursive: true });
 const server = await preview({ preview: { port: 4173 } });
-const browser = await chromium.launch();
-const page = await browser.newPage();
+const url = server.resolvedUrls.local[0];
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
-page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-await page.goto(server.resolvedUrls.local[0]);
-await page.waitForTimeout(500);
+const problems = [];
+const result = {};
+
+async function open(name, viewport, mobile, save = { version: 2, tutorialDone: true }, query = '') {
+  const context = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1 });
+  await context.addInitScript((s) => {
+    if (s && !sessionStorage.getItem('seeded')) {
+      localStorage.setItem('spike-awakening-save', JSON.stringify(s));
+      sessionStorage.setItem('seeded', '1');
+    }
+  }, save);
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error' || m.text().startsWith('[Spike]')) errors.push(`${name}: ${m.text()}`);
+  });
+  page.on('requestfailed', (r) => errors.push(`${name}: request failed ${r.url()}`));
+  await page.goto(url + query);
+  await page.waitForTimeout(1800);
+  return { page, context };
+}
+
+const shot = (page, name) => {
+  console.log('shot', name);
+  return page.screenshot({ path: `smoke/${name}.png` });
+};
+const stats = (page) => page.evaluate(() => window.__debug.stats());
+
+/** Sichtbare Bedienelemente: mind. 48 px, im Bild, ohne Überlappung (§ UI-Regeln) */
+async function checkUi(page, name) {
+  const found = await page.evaluate(() => {
+    const out = [];
+    const rects = [...document.querySelectorAll('#ui button, #ui .stick, #ui .scoreboard')]
+      .map((e) => ({ e, r: e.getBoundingClientRect(), s: getComputedStyle(e) }))
+      .filter((x) => x.r.width > 0 && x.s.visibility !== 'hidden');
+    const inHud = !!document.querySelector('.hud');
+    // Oberfläche muss das ganze Fenster abdecken
+    const root = document.querySelector('.hud, .screen')?.getBoundingClientRect();
+    if (root && (Math.abs(root.width - innerWidth) > 2 || Math.abs(root.height - innerHeight) > 2)) out.push(`Oberfläche ${root.width.toFixed(0)}x${root.height.toFixed(0)} statt ${innerWidth}x${innerHeight}`);
+    // Hauptmenü muss ohne Scrollen vollständig sichtbar sein
+    for (const e of document.querySelectorAll('.screen.menu h1, .screen.menu button')) {
+      const r = e.getBoundingClientRect();
+      if (r.top < -1 || r.bottom > innerHeight + 1) out.push(`abgeschnitten ${(e.textContent || '').slice(0, 18)}`);
+    }
+    for (const { e, r } of rects) {
+      const label = `${e.className}:${(e.textContent || '').slice(0, 18)}`;
+      if (e.tagName === 'BUTTON' && (r.width < 47.5 || r.height < 47.5)) out.push(`zu klein ${label} ${r.width.toFixed(0)}x${r.height.toFixed(0)}`);
+      if (inHud && (r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`ausserhalb ${label}`);
+    }
+    if (inHud)
+      for (let i = 0; i < rects.length; i++)
+        for (let j = i + 1; j < rects.length; j++) {
+          const a = rects[i].r;
+          const b = rects[j].r;
+          if (a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2) out.push(`überlappt ${rects[i].e.className} / ${rects[j].e.className}`);
+        }
+    return out;
+  });
+  for (const f of new Set(found)) problems.push(`${name}: ${f}`);
+}
+
+// 0) Ladezeit und Grösse (§18), lokal ohne Netzbremse
+{
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const page = await context.newPage();
+  const start = Date.now();
+  await page.goto(url);
+  await page.waitForSelector('#ui > *');
+  result.loadMs = Date.now() - start;
+  result.transferKB = await page.evaluate(() => Math.round([...performance.getEntriesByType('resource'), ...performance.getEntriesByType('navigation')].reduce((a, e) => a + e.encodedBodySize, 0) / 1024));
+  await context.close();
+}
+
+// 1) Erster Start: direkt ins Tutorial
+{
+  const { page, context } = await open('desktop', { width: 1920, height: 1080 }, false, null);
+  await page.waitForTimeout(1500);
+  await shot(page, 'desktop-tutorial');
+  await checkUi(page, 'tutorial 1920');
+  // Pause und zurück ins Menü
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  await shot(page, 'desktop-pause');
+  await page.getByText('Quit match').click();
+  await page.waitForTimeout(1500);
+  await shot(page, 'desktop-menu');
+  await checkUi(page, 'menu 1920');
+  for (const [button, file] of [['Career', 'career'], ['Team', 'team'], ['Quick Match', 'quick'], ['Settings', 'settings']]) {
+    await page.getByRole('button', { name: button, exact: true }).click();
+    await page.waitForTimeout(600);
+    if (file === 'team') {
+      await page.getByRole('button', { name: 'Loadout', exact: true }).click();
+      await page.waitForTimeout(900);
+    }
+    if (file === 'career') {
+      await shot(page, 'desktop-career');
+      await page.locator('.team-card').first().click();
+      await page.waitForTimeout(300);
+      await shot(page, 'desktop-prematch');
+      await page.getByText('‹ Back').click();
+    } else await shot(page, `desktop-${file}`);
+    await checkUi(page, file);
+    await page.getByText('‹ Back').click();
+    await page.waitForTimeout(300);
+  }
+  await page.getByRole('button', { name: 'Training', exact: true }).click();
+  await page.waitForTimeout(1200);
+  await shot(page, 'desktop-training');
+
+  // 2) Automatischer Satz mit Darstellung
+  await page.evaluate(() => {
+    window.__result = window.__debug.autoMatch(1, 12);
+  });
+  await page.waitForTimeout(7000);
+  result.desktop = await stats(page);
+  await shot(page, 'desktop-match');
+  result.gpu = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown';
+  });
+  console.log('playing one set fast');
+  await page.evaluate(() => {
+    window.__result.then((r) => (window.__done = r));
+    window.__debug.fast(14);
+  });
+  for (let i = 0; i < 60 && !result.set; i++) {
+    await page.waitForTimeout(3000);
+    result.set = await page.evaluate(() => window.__done);
+    const at = await page.evaluate(() => {
+      const a = window.__debug.app;
+      const m = a.session?.match;
+      return `tick ${m?.tick} ${m?.rules.points} ${m?.phase} errors ${a.errors} paused ${a.session?.paused}`;
+    });
+    console.log(at);
+    if (errors.length) console.log(errors.slice(0, 3));
+  }
+  await page.waitForTimeout(500);
+
+  // 3) Inszenierungen
+  await page.evaluate(() => void window.__debug.autoMatch(1, 24));
+  await page.waitForTimeout(2500);
+  const all = process.env.SMOKE_CINE === 'all';
+  const ids = all
+    ? await page.evaluate(() => ['powerSpike', 'jumpFloat', 'quickSet', 'rollingDig', 'wallUp', 'thunderServe', 'spiralShot', 'feintStrike', 'mirrorStep', 'ironPalms', 'meteorServe', 'phantomSpike', 'gravitySet', 'guardianAura', 'skyFortress', 'dragonSpike', 'stormServe', 'timeStopSet', 'absoluteReceive', 'deadSerious', 'heavenlyAscent', 'blackHole', 'awakenedSpirit', 'thousandPalms'])
+    : ['powerSpike', 'dragonSpike', 'deadSerious', 'thousandPalms', 'blackHole', 'awakenedSpirit'];
+  let worst = 0;
+  for (const id of ids) {
+    await page.evaluate((x) => {
+      // Reste der vorherigen Inszenierung entfernen, sonst verfälschen sie das Bild
+      const view = window.__debug.app.session.view;
+      view.cinematics.reset();
+      view.effects.clear();
+      window.__debug.cinematic(x, 1);
+    }, id);
+    await page.waitForTimeout(650);
+    await shot(page, `cine-${id}`);
+    worst = Math.max(worst, (await stats(page)).drawCalls);
+    if (id === 'deadSerious') {
+      await page.waitForTimeout(2100);
+      await shot(page, 'cine-deadSerious-release');
+    }
+    await page.waitForTimeout(900);
+  }
+  result.cinematicDrawCalls = worst;
+  await context.close();
+}
+
+// 4) Hallen
+{
+  const { page, context } = await open('arenas', { width: 1280, height: 720 }, false);
+  for (const [team, arena] of [[1, 'gym'], [6, 'city'], [11, 'rooftop'], [16, 'grand'], [21, 'temple']]) {
+    await page.evaluate((t) => void window.__debug.autoMatch(1, t), team);
+    await page.waitForTimeout(3500);
+    await shot(page, `arena-${arena}`);
+    result[`arena-${arena}`] = await stats(page);
+  }
+  await context.close();
+}
+
+// 5) Handy und Grenzgrössen
+for (const [name, width, height, mobile] of [['phone-portrait', 390, 844, true], ['phone-landscape', 844, 390, true], ['small', 360, 640, true], ['large', 2560, 1440, false]]) {
+  const { page, context } = await open(name, { width, height }, mobile);
+  await shot(page, `${name}-menu`);
+  await checkUi(page, `${name} menu`);
+  await page.getByRole('button', { name: 'Training', exact: true }).click();
+  await page.waitForTimeout(4500);
+  await shot(page, `${name}-match`);
+  await checkUi(page, `${name} hud`);
+  result[name] = await stats(page);
+  await context.close();
+}
+
+// 6) Thumbnails
+for (const [width, height] of [[1920, 1080], [800, 1200], [800, 800]]) {
+  const { page, context } = await open(`thumb-${width}x${height}`, { width, height }, false, null, '?thumb');
+  await page.waitForTimeout(1200);
+  await shot(page, `thumb-${width}x${height}`);
+  await context.close();
+}
+
 await browser.close();
-await server.close();
-if (errors.length) { console.error(errors); process.exit(1); }
+await server.httpServer.close();
+result.errors = errors;
+result.uiProblems = problems;
+writeFileSync('smoke/result.json', JSON.stringify(result, null, 2));
+console.log(JSON.stringify(result, null, 1));
+if (errors.length || problems.length || !result.set?.points) {
+  console.error('smoke FAILED');
+  process.exit(1);
+}
 console.log('smoke ok');
 process.exit(0);

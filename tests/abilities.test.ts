@@ -23,11 +23,20 @@ describe('AbilitySystem (§7.1)', () => {
     expect(resolveCounter(0.9, 3, 3, 'ok', 5, false)).toBe(true);
     expect(resolveCounter(0.4, 3, 2, 'ok', 5, false)).toBe(true);
     expect(resolveCounter(0.6, 3, 2, 'ok', 5, false)).toBe(false);
-    expect(resolveCounter(0.0, 3, 1, 'perfect', 20, false)).toBe(false);
+    expect(resolveCounter(0.0, 3, 1, 'good', 20, false)).toBe(false);
+    // zu schwache Fähigkeit ist nie schlechter als keine
+    for (const roll of [0, 0.2, 0.6]) expect(resolveCounter(roll, 4, 1, 'perfect', 15, false)).toBe(resolveCounter(roll, 4, 0, 'perfect', 15, false));
     expect(resolveCounter(0.0, 2, 0, 'good', 20, false)).toBe(false);
     expect(resolveCounter(0.1, 2, 0, 'perfect', 10, false)).toBe(true);
     expect(resolveCounter(0.0, 5, 4, 'perfect', 20, true)).toBe(false);
     expect(resolveCounter(0.9, 5, 5, 'ok', 1, true)).toBe(true);
+  });
+
+  it('Thousand Palms hält schon beim ersten Kontakt', () => {
+    const m = new Match({ sides: [slotsFor('thousandPalms'), strong], seed: 1 });
+    m.attack = { team: 1, abilityId: 'deadSerious', tier: 5, unblockable: true, level: 1 };
+    m.abilities.state[0].armed[3] = true;
+    expect(m.abilities.defend(m.player(0), 'ok')).toBe(true);
   });
 
   it('Cooldown in Ballwechseln, Ultimate braucht Spirit', () => {

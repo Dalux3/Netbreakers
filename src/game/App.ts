@@ -1,0 +1,185 @@
+import { audio } from '../audio/AudioManager';
+import { Input } from '../core/Input';
+import { Loop, SIM_DT } from '../core/Loop';
+import { TimeScale } from '../core/TimeScale';
+import { LEAGUES } from '../data/leagues';
+import { TEAMS } from '../data/teams';
+import { PlatformSDK } from '../platform/PlatformSDK';
+import { SaveManager } from '../save/SaveManager';
+import { careerScreen } from '../ui/screens/Career';
+import { pauseScreen } from '../ui/screens/InMatch';
+import { mainMenu } from '../ui/screens/MainMenu';
+import { quickScreen } from '../ui/screens/QuickMatch';
+import { resultsScreen } from '../ui/screens/Results';
+import { settingsScreen } from '../ui/screens/Settings';
+import { teamScreen } from '../ui/screens/Team';
+import { detectQuality, isTouchDevice, Renderer, type Quality } from '../view/Renderer';
+import { applyResult } from './Career';
+import { QualityGovernor } from './QualityGovernor';
+import { Session } from './Session';
+import { careerConfig, type MatchConfig } from './Setup';
+import { nextOpponent } from './Unlocks';
+
+export type ScreenName = 'menu' | 'career' | 'quick' | 'team' | 'settings';
+
+/** Navigation, Spielschleife und Lebenszyklus der Matches */
+export class App {
+  readonly save = new SaveManager();
+  readonly input = new Input();
+  readonly timeScale = new TimeScale();
+  readonly renderer: Renderer;
+  readonly loop: Loop;
+  session: Session | null = null;
+  private ui = document.getElementById('ui')!;
+  private inMatch = false;
+  private governor: QualityGovernor;
+  errors = 0;
+  /** Sim-Schritte je Takt (nur Smoke-Test) */
+  turbo = 1;
+  private accTime = 0;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.renderer = new Renderer(canvas);
+    this.input.attach(canvas);
+    this.input.touch = isTouchDevice();
+    document.body.classList.toggle('touch', isTouchDevice());
+    window.addEventListener('pointerdown', (e) => e.pointerType === 'touch' && document.body.classList.add('touch'));
+    this.governor = new QualityGovernor(this);
+    this.loop = new Loop(
+      () => {
+        this.accTime = 0;
+        for (let i = 0; i < this.turbo; i++) this.session?.step();
+      },
+      (dt) => this.frame(dt),
+      this.timeScale,
+      (e) => this.recover(e),
+    );
+    document.addEventListener('visibilitychange', () => document.hidden && this.inMatch && this.session?.pause());
+  }
+
+  start(): void {
+    this.applySettings();
+    if (!this.save.data.tutorialDone) this.startTutorial();
+    else this.go('menu');
+    this.loop.start();
+    PlatformSDK.loadingFinished();
+  }
+
+  private frame(dt: number): void {
+    // Anteil seit dem letzten Sim-Schritt für flüssige Interpolation
+    this.accTime += dt * this.timeScale.value;
+    this.session?.render(dt, Math.min(1, this.accTime / SIM_DT));
+    if (!this.session) return;
+    this.governor.update(dt);
+    // Menü-Hintergrund läuft endlos
+    if (!this.inMatch && this.session.match.phase === 'over') this.backdrop(true);
+  }
+
+  quality(): Quality {
+    const q = this.save.data.settings.quality;
+    return q === 'auto' ? this.governor.level : q;
+  }
+
+  applySettings(): void {
+    const s = this.save.data.settings;
+    audio.setVolumes(s.music, s.sfx);
+    if (s.quality === 'auto' && !this.governor.touched) this.governor.level = detectQuality();
+    if (this.renderer.quality !== this.quality() || !this.session) this.renderer.setQuality(this.quality());
+    if (this.session) this.session.view.batch.outline.visible = this.quality() !== 'low';
+  }
+
+  show(el: HTMLElement): void {
+    this.ui.replaceChildren(el);
+  }
+
+  go(name: ScreenName): void {
+    if (this.inMatch) this.endSession();
+    if (!this.session) this.backdrop();
+    audio.setMusic('menu');
+    this.show(name === 'menu' ? mainMenu(this) : name === 'career' ? careerScreen(this) : name === 'quick' ? quickScreen(this) : name === 'team' ? teamScreen(this) : settingsScreen(this));
+  }
+
+  private deps() {
+    const q = this.quality();
+    return { renderer: this.renderer, input: this.input, timeScale: this.timeScale, save: this.save.data, outline: q !== 'low', crowd: q === 'high' ? 1 : q === 'medium' ? 0.7 : 0.45 };
+  }
+
+  /** Eigenes Team spielt sich im Hintergrund des Menüs warm */
+  private backdrop(restart = false): void {
+    if (restart) this.endSession();
+    const t = TEAMS[Math.max(0, nextOpponent(this.save.data) - 1)]!;
+    this.session = new Session(this.deps(), { ...careerConfig(t), kind: 'quick', cap: 99, target: 25, bestOf: 1 }, null, { human: false });
+    this.session.view.cinematics.mode = 'off';
+  }
+
+  private endSession(): void {
+    this.turbo = 1;
+    this.session?.dispose();
+    this.session = null;
+    this.inMatch = false;
+    PlatformSDK.gameplayStop();
+  }
+
+  startMatch(config: MatchConfig, auto = false, seed?: number): Session {
+    this.endSession();
+    this.inMatch = true;
+    const session: Session = new Session(
+      this.deps(),
+      config,
+      {
+        onPause: () => this.show(pauseScreen(this, session)),
+        onFinish: (outcome, bestRally, history) => {
+          // automatische Testmatches verändern keinen Spielstand
+          if (auto) return;
+          if (config.kind === 'tutorial') this.save.data.tutorialDone = true;
+          const career = config.kind === 'career' || config.kind === 'tutorial';
+          const reward = applyResult(this.save.data, career ? config.opponent.id : null, outcome, bestRally);
+          this.save.save();
+          audio.setMusic('menu');
+          if (outcome.won) PlatformSDK.happytime();
+          this.show(resultsScreen(this, config, outcome, reward, history));
+        },
+      },
+      { human: !auto, seed },
+    );
+    this.session = session;
+    this.ui.replaceChildren(session.hud!.root);
+    PlatformSDK.gameplayStart();
+    return session;
+  }
+
+  /** §15.1: erster Start ohne Menü direkt ins Match */
+  startTutorial(): void {
+    this.startMatch({ kind: 'tutorial', opponent: TEAMS[0]!, bestOf: 1, target: 7, cap: 9, arena: LEAGUES[0]!.arena });
+  }
+
+  startTraining(): void {
+    const session = this.startMatch({ kind: 'training', opponent: TEAMS[0]!, bestOf: 1, target: 99, cap: 99, arena: 'gym' });
+    const slots = ['powerSpike', 'quickSet', 'rollingDig', 'deadSerious'];
+    slots.forEach((id, i) => session.setAbility(i, session.match.teams[0].loadout.slots[i] ?? id));
+    this.ui.replaceChildren(session.hud!.root);
+    session.hud!.banner('Pause for drills and abilities', 'tip', 3.5);
+  }
+
+  quitMatch(): void {
+    if (this.session?.config.kind === 'tutorial') {
+      this.save.data.tutorialDone = true;
+      this.save.save();
+    }
+    this.go('menu');
+  }
+
+  /** Fehler dürfen das Spiel nie einfrieren */
+  recover(e: unknown): void {
+    console.warn('[Spike] error recovered', e);
+    if (++this.errors === 5 && this.session) {
+      try {
+        this.endSession();
+        this.go('menu');
+      } catch (again) {
+        console.warn('[Spike] menu recovery failed', again);
+      }
+      this.errors = 0;
+    }
+  }
+}

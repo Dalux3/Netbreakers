@@ -12,3 +12,20 @@
 - M2.2 Schwierigkeits-Parameter je Liga, menschliche Fehler, Ermüdung in langen Ballwechseln.
 - M2.3 Headless-Simulation (`npm run sim`), alle Ziele aus §9.6 erreicht.
 - M5.1 AbilitySystem: Slots, Cooldowns, Spirit, Tier-Konter, 24 Wirkungen (vorgezogen).
+- M3.1–M3.4 Darstellung: Renderer, School Gym, Broadcast-Kamera, instanzierte Block-Figuren mit Outline und Rim-Light, prozedurale Animationen, Ball, Schatten, Landemarker.
+- M4.1–M4.3 Steuerung PC und Handy, Zielhilfe, automatischer und manueller Spielerwechsel.
+- M4.4–M4.5 Juice (Timing-Labels, Hit-Stop, Partikel, Banner) und synthetisches Audio.
+- M5.2–M5.3 CinematicPlayer, Effekt-Bausteine, Tier-1-Inszenierungen.
+- M6.1–M6.4 Tutorial, Liga 1 mit Boss, Pre-Match und Ergebnis, Münzen, Training, Loadout, Speichern, Hauptmenü, Settings.
+  Zwischenstand Vertical Slice: ein kompletter Weg vom ersten Start über das Tutorial in die Karriere ist spielbar.
+- M7.1–M7.5 Inszenierungen für Tier 2–5, Kurzversion ab der 3. Nutzung, Fähigkeiten-Karten mit Vorschau.
+- M8.1–M8.3 Ligen 2–5, fünf Hallen mit Publikum, Freischaltungen, Abspann, Balancing nach §9.6.
+- M9.1–M9.3 Quick Match, Training Ground, Highlight-Replay, Kosmetik, 25 Erfolge.
+- M10.1 Inszenierungs-Durchgang: Nahaufnahme ohne verdeckendes Netz, weniger Überstrahlen, Kameras für Black Hole und Awakened Spirit, weniger Draw Calls.
+- M10.2 Handy-Durchgang: Menü im Querformat vollständig sichtbar, Skalierung auf grossen Bildschirmen, Auto-Qualität.
+- M10.3 Musik (Menü, Match, Spannung) und Sounds; Publikum schwillt in langen Ballwechseln an und ist nach Ultimates wieder zu hören.
+- M11.1 Thumbnail-Szene in drei Formaten.
+- M11.2 Fehler-Handler mit Präfix `[Spike]`, Wiederherstellung ins Menü.
+- M11.3 `DEBUG = false`, Grösse und Ladezeit gemessen.
+- M11.4 `npm run package`, README, REPORT.
+- Fix: Abwehr-Fähigkeiten verschlechtern die Abwehr nicht mehr; Thousand Palms wirkt ab dem ersten Kontakt.

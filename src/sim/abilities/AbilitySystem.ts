@@ -116,10 +116,16 @@ export class AbilitySystem {
       const fx = this.spend(team, slot, p);
       const level = this.level(team, slot);
       fx.apply?.({ match: this.m, player: p, level, k: potency(level), shot });
+      const sure = this.m.guaranteeSpike && shot.kind === 'spike' && this.m.isHuman(p);
+      if (sure) Object.assign(shot, { lob: false, apex: 0, clearNet: true, tx: shot.tx > 0 ? 3.2 : -3.2, tz: -6.5, ty: 0.1 });
       if (shot.kind === 'serve' || shot.kind === 'spike') {
         if (def.slot !== 2) {
           this.state[team].usedAttack = def.id;
           if (def.trigger !== 'any') this.m.attack = { team, abilityId: def.id, tier: def.tier, unblockable: def.id === 'deadSerious', level };
+          if (sure) {
+            this.m.attack = { team, abilityId: def.id, tier: 5, unblockable: true, level };
+            this.m.guaranteeSpike = false;
+          }
         }
       }
       if (def.slot === 1) this.state[team].usedAttack = def.id;
@@ -172,6 +178,8 @@ export class AbilitySystem {
     for (const team of [0, 1] as TeamId[]) {
       if (!this.state[team].palms && !this.armedList(team).some((a) => a.fx.autoReceive)) continue;
       if (!m.lastShot || m.lastShot.team === team || m.teamPlayers(team).some((p) => p.pending)) continue;
+      // Bälle, die ins Aus fliegen, nicht automatisch retten
+      if (!m.pred.landsIn) continue;
       const p = m.teamPlayers(team).find((x) => x.window && x.window.kind === 'bump' && Math.abs(x.window.tick - m.tick) <= 1);
       if (p) p.pending = { ...p.window!, err: 0, pressTick: m.tick, runTick: Math.max(m.tick, p.window!.tick), aim: null, released: false, auto: 'good' };
     }
@@ -181,7 +189,9 @@ export class AbilitySystem {
   defend(p: Player, q: Quality): boolean {
     const attack = this.m.attack!;
     const s = this.state[p.team];
-    const shield = Math.max(s.shield, s.palms, ...this.armedList(p.team).filter((a) => a.def.slot === 2).map((a) => a.def.tier));
+    // Thousand Palms liegt im Ultimate-Slot, schützt aber schon beim ersten Kontakt
+    const armed = this.armedList(p.team).filter((a) => a.def.slot === 2 || a.fx.rally === 'palms');
+    const shield = Math.max(s.shield, s.palms, ...armed.map((a) => a.def.tier));
     const ok = resolveCounter(this.m.rng.next(), attack.tier, shield, q, this.m.teams[p.team].stats.reception, attack.unblockable);
     if (ok) this.gainSpirit(p.team, BALANCE.spirit.defense);
     this.m.events.emit('abilityImpact', { id: attack.abilityId, team: attack.team, x: this.m.ball.x, z: this.m.ball.z, defended: ok });
@@ -230,9 +240,9 @@ export function resolveCounter(roll: number, attackTier: number, shield: number,
   if (unblockable) return shield >= 5;
   if (shield > 0) {
     if (shield >= attackTier) return true;
-    if (shield === attackTier - 1) return roll < 0.5;
-    return false;
+    if (shield === attackTier - 1 && roll < 0.5) return true;
   }
+  // Auch mit zu schwacher Fähigkeit bleibt die PERFECT-Chance: eine Abwehr-Fähigkeit schadet nie
   if (q !== 'perfect') return false;
   return roll < BALANCE.abilityDefense[attackTier]! * Math.min(1.1, 0.75 + reception / 40);
 }

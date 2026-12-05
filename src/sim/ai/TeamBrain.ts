@@ -177,6 +177,7 @@ export class TeamBrain {
     const m = this.m;
     const plan = this.plan;
     if (m.phase !== 'rally') return -1;
+    if (m.autoSet && plan.kind === 'set') return this.team * 6 + (plan.primary % 6 === 1 ? 3 : 1);
     if (plan.primary >= 0) return plan.primary;
     if (plan.kind === 'block') {
       return plan.blockers.reduce((a, b) => (Math.abs(m.player(a).x - plan.blockX) <= Math.abs(m.player(b).x - plan.blockX) ? a : b));

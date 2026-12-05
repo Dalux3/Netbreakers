@@ -1,1 +1,20 @@
 # Bekannte Probleme
+
+## Nicht geprüft
+- **Spielgefühl** wurde nie von einem Menschen getestet. Timing-Fenster, Laufwege und Schwierigkeit sind nur per Bot-Simulation abgestimmt.
+- **Echtes Handy:** Touch und FPS wurden nur in Chromium mit Handy-Viewport auf einem Desktop-Grafikchip geprüft.
+- **Audio** wurde nie gehört, nur fehlerfrei ausgeführt.
+- **Spielzeiten aus §10.4** (Liga 1 in ~15 Min. usw.) sind nicht gemessen.
+- **Tutorial-Garantie** (erster Power Spike ist ein Punkt) hat keinen eigenen Test.
+- **Upload zu CrazyGames** wurde nicht ausprobiert.
+
+## Offen
+- Abwehr-Fähigkeiten der Tiers 1–3 helfen gegen Tier-4-Angriffe nur wenig (siehe `REPORT.md` §6).
+- Thousand Palms setzt die KI selten ein.
+- Heavenly Ascent: Die Kamera folgt dem Ball; Mitspieler können kurz die Sicht verdecken.
+- Thousand Palms und Awakened Spirit sind aus der weiten Kamera hell und wenig detailreich.
+- Bei 360 px Breite werden lange Teamnamen im Punktestand gekürzt.
+- Im Hochformat wirkt das Feld klein.
+- Der Build erzeugt eine kleine `DebugMenu`-Datei (2,6 KB), die bei `DEBUG = false` nie geladen wird.
+- Debug-Menü: «Trigger ability» spielt nur die Inszenierung, ohne Spielwirkung.
+- Das JavaScript liegt in einem Stück (726 KB, 200 KB gzip).

@@ -87,7 +87,9 @@ export class Match {
   assist = 1;
   /** Tutorial: erster Fähigkeiten-Spike des Menschen ist sicher ein Punkt */
   guaranteeSpike = false;
-  /** Training: Mannschaft 1 schlägt nur Übungsbälle, keine Punktezählung */
+  /** Tutorial: das Zuspiel übernimmt die KI, der Mensch wird Angreifer */
+  autoSet = false;
+  /** Training: keine Punktezählung */
   practice = false;
   timeouts = 0;
 

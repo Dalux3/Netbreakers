@@ -4,3 +4,4 @@ release/
 smoke/*.png
 smoke/result.json
 *.zip
+smoke/*.log
