@@ -1,0 +1,23 @@
+/** Alle Balancing-Zahlen (§-Verweise: GAME_DESIGN.md). */
+export const BALANCE = {
+  court: { halfW: 4.5, halfL: 9, netH: 2.43, antennaH: 0.8 },
+  ball: { radius: 0.105, gravity: 9.81, drag: 0.08, magnus: 0.012 },
+  rules: { setPoints: 15, setCap: 21, tutorialPoints: 7, pauseTicks: 120, setPauseTicks: 200 },
+  timing: { perfect: 50, good: 120, ok: 200, earlyWhiff: 650, whiffLock: 20 },
+  move: { base: 4.3, perSpeed: 0.13, accel: 0.22, jumpBase: 0.55, jumpPerPoint: 0.024, standReach: 2.32 },
+  reach: { bump: 1.15, dive: 1.9, set: 0.95, spikeH: 1.25, spikeV: 0.7, blockW: 0.48 },
+  /** Fehlerradius in Metern nach Timing-Qualität */
+  error: {
+    bump: { perfect: 0.25, good: 0.7, ok: 1.7 },
+    set: { perfect: 0.1, good: 0.45, ok: 1.2 },
+    spike: { perfect: 0.25, good: 0.65, ok: 1.5 },
+  },
+  spike: { base: 13.5, perPower: 0.45, qual: { perfect: 1.15, good: 1, ok: 0.82 }, netFaultOk: 0.3 },
+  serve: { chargeTicks: 66, sweet: 0.75, base: 11.5, perPower: 7.5, jumpBonus: 3, autoTicks: 480 },
+  /** Ab dieser Ballgeschwindigkeit wird die Annahme eines Angriffs wackelig */
+  receive: { threshold: 11.5, perReception: 0.42, qual: { perfect: 7, good: 2.8, ok: -1 }, shank: 0.5 },
+  /** Chance, einen Fähigkeiten-Angriff ohne Abwehr-Fähigkeit mit PERFECT zu halten (Index = Tier) */
+  abilityDefense: [1, 0.95, 0.8, 0.65, 0.45, 0],
+  spirit: { perfect: 9, point: 7, defense: 10 },
+  switch: { minTicks: 24, manualTicks: 90 },
+} as const;

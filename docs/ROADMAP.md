@@ -8,8 +8,8 @@ Arbeitsweise siehe `CLAUDE.md`: jeder Meilenstein → typecheck/test/build/smoke
 - [x] **M0.2 Grundsysteme** – config (DEBUG, FEATURES), EventBus, Rng, Loop mit festem 60-Hz-Sim-Schritt, TimeScale, Input, PlatformSDK No-op, Debug-Overlay F1.
 
 ## Phase 1 – Simulation (ohne Grafik)
-- [ ] **M1.1 Ballphysik + BallPredictor** (§4) – Tests: Vorhersage = tatsächliche Flugbahn, Netz/Antenne/Aus.
-- [ ] **M1.2 Regeln + MatchState** (§3) – 3 Berührungen, Doppelberührung, Punkte, Satz/Match, Aufschlag-Rotation. Tests.
+- [x] **M1.1 Ballphysik + BallPredictor** (§4) – Tests: Vorhersage = tatsächliche Flugbahn, Netz/Antenne/Aus.
+- [x] **M1.2 Regeln + MatchState** (§3) – 3 Berührungen, Doppelberührung, Punkte, Satz/Match, Aufschlag-Rotation. Tests.
 - [ ] **M1.3 Spieler, Rollen, Formationen** (§3.1) – Bewegung, Laufwege, Kontakt-Hitboxen, Commands.
 - [ ] **M1.4 Kontakte + Timing-System** (§5.2, §5.3) – Annahme, Zuspiel, Angriff, Block, Aufschlag mit Timing-Qualität.
 
