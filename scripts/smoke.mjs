@@ -88,6 +88,13 @@ async function checkUi(page, name) {
   await page.waitForTimeout(1500);
   await shot(page, 'desktop-tutorial');
   await checkUi(page, 'tutorial 1920');
+  // Echter Aufschlag mit der Tastatur: danach muss Lektion 2 kommen
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(830);
+  await page.keyboard.up('Space');
+  await page.waitForFunction(() => document.querySelector('.hint')?.textContent?.startsWith('2/4'), null, { timeout: 40000 }).catch(() => problems.push('tutorial: Lektion 2 nicht erreicht'));
+  await page.waitForTimeout(1500);
+  await shot(page, 'desktop-tutorial-receive');
   // Pause und zurück ins Menü
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
@@ -96,10 +103,12 @@ async function checkUi(page, name) {
   await page.waitForTimeout(1500);
   await shot(page, 'desktop-menu');
   await checkUi(page, 'menu 1920');
-  for (const [button, file] of [['Career', 'career'], ['Team', 'team'], ['Quick Match', 'quick'], ['Settings', 'settings']]) {
+  for (const [button, file] of [['Career', 'career'], ['Team', 'team'], ['Shop', 'shop'], ['How to Play', 'howto'], ['Quick Match', 'quick'], ['Settings', 'settings']]) {
     await page.getByRole('button', { name: button, exact: true }).click();
     await page.waitForTimeout(600);
     if (file === 'team') {
+      await shot(page, 'desktop-roster');
+      await checkUi(page, 'roster');
       await page.getByRole('button', { name: 'Loadout', exact: true }).click();
       await page.waitForTimeout(900);
     }
@@ -194,6 +203,16 @@ for (const [name, width, height, mobile] of [['phone-portrait', 390, 844, true],
   const { page, context } = await open(name, { width, height }, mobile);
   await shot(page, `${name}-menu`);
   await checkUi(page, `${name} menu`);
+  for (const [button, file] of [['Team', 'roster'], ['Shop', 'shop'], ['How to Play', 'howto']]) {
+    await page.getByRole('button', { name: button, exact: true }).click();
+    await page.waitForTimeout(500);
+    await shot(page, `${name}-${file}`);
+    await checkUi(page, `${name} ${file}`);
+    // kein seitliches Abschneiden
+    if (await page.evaluate(() => [...document.querySelectorAll('.content')].some((c) => c.scrollWidth > c.clientWidth + 1))) problems.push(`${name} ${file}: seitlich abgeschnitten`);
+    await page.getByText('‹ Back').click();
+    await page.waitForTimeout(300);
+  }
   await page.getByRole('button', { name: 'Training', exact: true }).click();
   await page.waitForTimeout(4500);
   await shot(page, `${name}-match`);

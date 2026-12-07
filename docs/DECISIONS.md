@@ -26,3 +26,12 @@ Datum, Entscheidung, Grund.
 - **Aura-Look (Wunsch nach schärferen, kantigeren, krasseren Animationen):** Abgerundete Boxen wurden zu scharfkantigen, die Fresnel-Blase
   zu einer gezackten Flamme, Kugeln, Ringe und Wolken zu Facetten. §7.3 und §12 sind angepasst.
 - **Blitzlicht:** Der Impact-Frame wechselt genau einmal zwischen Inversion und Schwarz-Weiss, es gibt kein Stroboskop. Cinematics «Off» schaltet alles ab.
+
+## 2026-12-07
+- **Balltempo statt Zeitlupe:** Der Ball bekommt einen Zeitfaktor (`BallState.pace`). Flugbahn und Vorhersage bleiben gleich, Spieler laufen normal schnell.
+- **Kein Libero:** Mit «5 + du selbst» gibt es keinen siebten Platz. FIVB 19 macht den Libero freiwillig. Damit entfallen seine Sonderregeln.
+- **Positionsfehler werden verhindert statt gepfiffen:** Annehmende Spieler bleiben bis zum Aufschlag an ihrem Platz. Ein Pfiff würde Einsteiger nur verwirren.
+- **Hinterfeld-Verstösse werden gepfiffen**, mit Klartext (`BACK-ROW ATTACK`, `BACK-ROW BLOCK`). Die HUD zeigt «BACK ROW».
+- **Satz bis 15 bleibt Standard:** Kurze Matches passen zum Browser. Das offizielle Format ist eine Einstellung.
+- **Aushilfe nur bei Distanz:** Steht der Spieler richtig und drückt nicht, fällt der Ball. Sonst spielte sich das Spiel selbst.
+- **Eigener Charakter trainiert gegen Münzen, Mitspieler auf der Bank:** Er steht immer auf dem Feld und käme sonst nie zum Training.

@@ -8,6 +8,7 @@ import { teammateDifficulty } from '../sim/ai/Difficulty';
 import { sideOf } from '../sim/autoMatch';
 import type { SideSetup } from '../sim/Match';
 import type { Kit } from '../view/Looks';
+import { members } from './Roster';
 import { activeLoadout } from './Shop';
 
 export type MatchKind = 'career' | 'quick' | 'training' | 'tutorial';
@@ -27,9 +28,10 @@ export function careerConfig(t: TeamDef): MatchConfig {
 }
 
 export function playerSide(s: SaveData): SideSetup {
-  const values = Object.values(s.training);
+  const { players, hero } = members(s);
+  const values = players.flatMap((p) => Object.values(p.stats));
   const avg = values.reduce((a, b) => a + b, 0) / values.length;
-  return { name: TEXTS.homeTeam, difficulty: teammateDifficulty(avg), stats: { ...s.training }, loadout: activeLoadout(s) };
+  return { name: TEXTS.homeTeam, difficulty: teammateDifficulty(avg), stats: { ...s.training }, loadout: activeLoadout(s), players, hero };
 }
 
 export function sidesFor(s: SaveData, c: MatchConfig): [SideSetup, SideSetup] {

@@ -131,13 +131,13 @@ export function impactStar(fx: Effects, at: THREE.Vector3Like, color: string, si
 /** Augenblitz: Stern auf beiden Augen und ein waagrechter Lichtstrich */
 export function eyeGlint(fx: Effects, face: THREE.Object3D, color: string, life: number): void {
   star ??= spikes(4, 11, 0);
-  for (const x of [-0.102, 0.102, 0]) {
+  for (const x of [-0.062, 0.062, 0]) {
     const s = sprite(star, x ? color : '#ffffff', true);
     fx.add(s, life, (k, t) => {
-      face.localToWorld(s.position.set(x, 0.015, 0.05));
+      face.localToWorld(s.position.set(x, 0.004, 0.05));
       const pulse = Math.min(1, k * 5) * (1 + 0.25 * Math.sin(t * 34)) * Math.min(1, (1 - k) * 5);
-      if (x) s.scale.set(0.34 * pulse, 0.2 * pulse, 1);
-      else s.scale.set(1.5 * pulse, 0.035, 1);
+      if (x) s.scale.set(0.22 * pulse, 0.13 * pulse, 1);
+      else s.scale.set(1.1 * pulse, 0.028, 1);
       s.material.opacity = x ? 1 : 0.7;
     });
   }

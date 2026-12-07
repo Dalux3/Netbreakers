@@ -1,7 +1,7 @@
 import { BALANCE } from '../data/balance';
 import { type Kick, solveVelocity, stepBall, copyBall, createBall } from './Ball';
 import { teamTouches } from './Contacts';
-import { OPTION_PLAYERS, SET_SPOTS, toWorld } from './Formation';
+import { SET_SPOTS, toWorld } from './Formation';
 import type { Match } from './Match';
 import { other, sign, type TeamId } from './Rules';
 import { setAnim } from './Player';
@@ -134,7 +134,7 @@ function finishContact(m: Match, p: Player, s: Shot, shanked: boolean): void {
 }
 
 function bumpShot(m: Match, p: Player, aim: Point2 | null, q: Quality, before: number, incoming: ContactKind | null): { s: Shot; shanked: boolean } {
-  const stats = m.teams[p.team].stats;
+  const stats = p.stats;
   const b = m.ball;
   const speed = Math.hypot(b.vx, b.vy, b.vz);
   const hard = incoming === 'serve' || incoming === 'spike' || incoming === 'block';
@@ -185,7 +185,7 @@ function setShot(m: Match, p: Player, aim: Point2 | null, q: Quality): Shot {
   const s = shot('set', q, t.x, 2.95, t.z);
   s.apex = spot.apex;
   s.clearNet = false;
-  scatter(m, s, BALANCE.error.set[q] * statFactor(m.teams[p.team].stats.setting));
+  scatter(m, s, BALANCE.error.set[q] * statFactor(p.stats.setting));
   s.tz = sign(p.team) * Math.max(0.45, s.tz * sign(p.team));
   m.setPlan = { team: p.team, option: choice.option, attackerId: choice.attackerId };
   return s;
@@ -197,10 +197,8 @@ export function optionFromAim(team: TeamId, aim: Point2): SetOption {
   return lx < -1.4 ? 'left' : lx > 1.4 ? 'right' : 'quick';
 }
 
-export const attackersFor = (team: TeamId, option: SetOption): number[] => OPTION_PLAYERS[option].map((i) => team * 6 + i);
-
 function spikeShot(m: Match, p: Player, aim: Point2 | null, q: Quality, lob: boolean): Shot {
-  const stats = m.teams[p.team].stats;
+  const stats = p.stats;
   const opp = other(p.team);
   let t = aim ?? m.brains[p.team].pickAttack(p);
   if (lob) t = toWorld(opp, (aim ? aim.x : m.rng.range(-3, 3)) * sign(opp), m.rng.range(2.2, 3.4));
@@ -221,16 +219,16 @@ function spikeShot(m: Match, p: Player, aim: Point2 | null, q: Quality, lob: boo
 
 export function serveShot(m: Match, p: Player, power: number, jumped: boolean, aim: Point2): void {
   const S = BALANCE.serve;
-  const stats = m.teams[p.team].stats;
+  const stats = p.stats;
   const off = Math.abs(power - S.sweet);
   let q: Quality = off <= 0.05 * (m.isHuman(p) ? m.assist : 1) ? 'perfect' : off <= 0.13 ? 'good' : 'ok';
   if (m.abilities.isAwakened(p.team)) q = 'perfect';
   const opp = other(p.team);
   const side = sign(opp);
   const s = shot('serve', q, aim.x, B.radius, aim.z);
-  s.speed = S.base + power * S.perPower + (jumped ? S.jumpBonus : 0) + stats.power * 0.15;
+  s.speed = S.base + power * S.perPower + (jumped ? S.jumpBonus : 0) + stats.serve * 0.15;
   m.ball.y = jumped ? p.y + 2.35 : 2.35;
-  scatter(m, s, { perfect: 0.25, good: 0.65, ok: 1.25 }[q] * (jumped ? 1.5 : 1) * statFactor(stats.power));
+  scatter(m, s, { perfect: 0.25, good: 0.65, ok: 1.25 }[q] * (jumped ? 1.5 : 1) * statFactor(stats.serve));
   if (power > 0.86) s.tz += side * (power - 0.86) * 30;
   if (power < 0.55 && !m.abilities.isAwakened(p.team)) {
     s.clearNet = false;

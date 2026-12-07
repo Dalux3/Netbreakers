@@ -29,6 +29,7 @@ export function jump(p: Player, s: Stats, mul = 1): boolean {
   p.vy = jumpVelocity(s, mul);
   p.y = 0.001;
   p.jumpTick = 0;
+  p.takeoff = p.z * sign(p.team);
   setAnim(p, 'jump');
   return true;
 }

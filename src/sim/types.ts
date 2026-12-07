@@ -7,6 +7,15 @@ export type ContactKind = 'bump' | 'set' | 'spike' | 'serve' | 'block';
 export type Anim = 'idle' | 'run' | 'jump' | 'bump' | 'set' | 'spike' | 'block' | 'dive' | 'serveHold' | 'serve' | 'cheer' | 'sad' | 'stunned';
 export type SetOption = 'left' | 'quick' | 'right' | 'back';
 
+/** Ein Spieler aus dem Kader (eigenes Team) */
+export interface Member {
+  name: string;
+  hair: string;
+  hairColor: string;
+  skin: string;
+  stats: Stats;
+}
+
 export interface Point2 {
   x: number;
   z: number;
@@ -57,6 +66,9 @@ export interface Player {
   stun: number;
   whiff: number;
   jumpTick: number;
+  /** Abstand zum Netz beim letzten Absprung (Hinterfeld-Angriff, FIVB 13.2) */
+  takeoff: number;
+  stats: Stats;
   window: ContactWindow | null;
   pending: PendingContact | null;
 }

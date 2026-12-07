@@ -38,6 +38,7 @@ export function settingsPanel(app: App, redraw: () => void): HTMLElement {
     choice('Player switch', 'switchMode', [['auto', 'Auto'], ['manual', 'Manual'], ['both', 'Both']]),
     choice('Cinematics', 'cinematics', [['full', 'Full'], ['short', 'Short'], ['off', 'Off']]),
     choice('Aim assist', 'aimAssist', [[true, 'On'], [false, 'Off']]),
+    choice('Match format', 'format', [['short', 'Short (15)'], ['official', 'Official (25, best of 5)']]),
     choice('Language', 'language', [['en', 'English']]),
   );
 }

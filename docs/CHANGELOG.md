@@ -1,5 +1,12 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-07 – Rückmeldung nach dem ersten Spielen
+- Leichter: langsamerer Ball und breitere Zeitfenster in den ersten Ligen, Mitspieler übernehmen weit entfernte Bälle, schwächere Liga-1/2-Gegner.
+- Tutorial mit vier Lektionen (Serve, Defend, Attack, Block) und neuer Bildschirm «How to Play».
+- Neue Figuren mit Muskeldefinition, Publikum in jeder Halle, mehr Effekte bei Kontakten und Einschlägen.
+- Kader mit Transfermarkt, Einzelwerten je Spieler und Training auf der Bank. Spielstand-Version 3.
+- Regeln nach FIVB 2025–2028: Rotation, Hinterfeld-Angriff und -Block, Aufschlagwechsel je Satz, kein 21er-Deckel, Antenne/unter dem Netz, Format «Official».
+
 ## [Unveröffentlicht]
 - Planung: CLAUDE.md, GAME_DESIGN.md, ROADMAP.md
 - M0.1 Setup: Vite, TS strict, Three.js, Vitest, Playwright, Scripts.

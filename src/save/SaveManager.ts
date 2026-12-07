@@ -1,3 +1,4 @@
+import { DEFAULT_LINEUP } from '../data/players';
 import type { Stats } from '../data/teams';
 import type { SwitchMode } from '../sim/Control';
 import type { CinematicMode } from '../view/cinematics/CinematicPlayer';
@@ -11,6 +12,7 @@ export interface Settings {
   switchMode: SwitchMode;
   cinematics: CinematicMode;
   aimAssist: boolean;
+  format: 'short' | 'official';
   language: 'en';
 }
 
@@ -18,7 +20,17 @@ export interface SaveData {
   version: number;
   coins: number;
   tutorialDone: boolean;
+  /** Werte des eigenen Charakters */
   training: Stats;
+  roster: {
+    /** Gekaufte Spieler */
+    owned: string[];
+    lineup: string[];
+    /** Im Training dazugewonnene Punkte je Spieler */
+    gains: Record<string, Partial<Stats>>;
+    /** Bankspieler -> trainierter Wert */
+    drills: Record<string, string>;
+  };
   /** Besessene Fähigkeiten mit Stufe */
   abilities: Record<string, number>;
   equipped: (string | null)[];
@@ -34,14 +46,15 @@ export const defaultSave = (): SaveData => ({
   version: SAVE_VERSION,
   coins: 0,
   tutorialDone: false,
-  training: { power: 2, jump: 2, speed: 2, reception: 2, setting: 2 },
+  training: { power: 2, serve: 2, jump: 2, speed: 2, reception: 2, setting: 2 },
+  roster: { owned: [], lineup: [...DEFAULT_LINEUP], gains: {}, drills: {} },
   abilities: {},
   equipped: ['powerSpike', null, 'rollingDig', null],
   stars: {},
   cosmetics: { jersey: 'jersey:dawn', hair: 'hair:spikes', aura: 'aura:orange', ball: 'ball:classic', owned: [] },
   achievements: [],
   totals: { matches: 0, wins: 0, aces: 0, blocks: 0, perfects: 0, abilityUses: 0, abilityPoints: 0, coinsEarned: 0, comebacks: 0, cleanWins: 0, bestRally: 0 },
-  settings: { music: 0.6, sfx: 0.8, quality: 'auto', camera: 'broadcast', switchMode: 'both', cinematics: 'full', aimAssist: true, language: 'en' },
+  settings: { music: 0.6, sfx: 0.8, quality: 'auto', camera: 'broadcast', switchMode: 'both', cinematics: 'full', aimAssist: true, format: 'short', language: 'en' },
 });
 
 const KEY = 'spike-awakening-save';

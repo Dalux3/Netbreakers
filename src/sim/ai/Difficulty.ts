@@ -27,5 +27,5 @@ export function sampleServePower(rng: Rng, d: Difficulty, sweet: number): number
 export function teammateDifficulty(avgStat: number): Difficulty {
   const k = Math.min(1, Math.max(0, (avgStat - 1) / 18));
   const mix = (a: number, b: number): number => a + (b - a) * k;
-  return { reactionMs: mix(330, 160), perfect: mix(0.24, 0.6), good: mix(0.55, 0.35), spread: mix(1.9, 0.6), posError: mix(0.6, 0.2), blockError: mix(0.25, 0.08), abilityIq: 1 };
+  return { reactionMs: mix(270, 150), perfect: mix(0.36, 0.66), good: mix(0.5, 0.31), spread: mix(1.6, 0.6), posError: mix(0.42, 0.16), blockError: mix(0.2, 0.07), abilityIq: 1 };
 }

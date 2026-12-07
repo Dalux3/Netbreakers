@@ -3,6 +3,7 @@ import type { Input, InputFrame } from '../core/Input';
 import type { Slot } from '../data/abilities';
 import type { Command } from '../sim/Commands';
 import type { Match } from '../sim/Match';
+import { isFrontRow } from '../sim/Formation';
 import { jumpVelocity, steer } from '../sim/Player';
 import type { Point2 } from '../sim/types';
 import type { SaveData } from '../save/SaveManager';
@@ -37,8 +38,10 @@ export function commandsFrom(m: Match, view: GameView, input: Input, f: InputFra
   // Zielhilfe: ohne Eingabe läuft der zuständige Spieler die letzten Schritte selbst
   const plan = m.brains[0].plan;
   if (idle && settings.aimAssist && m.phase === 'rally' && plan.primary === id) {
-    const back = plan.kind === 'attack' ? (plan.tick - m.tick > (jumpVelocity(m.teams[0].stats) / 9.81) * 60 + 24 ? 2.2 : 0.35) : 0;
-    if (Math.hypot(plan.x - p.x, plan.z - p.z) < (back ? 4 : 2.4 * m.assist)) ({ dx, dz } = steer(p, plan.x, plan.z + back));
+    const back = plan.kind === 'attack' ? (plan.tick - m.tick > (jumpVelocity(p.stats) / 9.81) * 60 + 24 ? 2.2 : 0.35) : 0;
+    // Hinterfeld-Angreifer nicht in die Vorderzone führen
+    const z = back && !isFrontRow(m, p) ? Math.max(3.4, plan.z + back) : plan.z + back;
+    if (Math.hypot(plan.x - p.x, plan.z - p.z) < (back ? 4 : 2.4 * m.assist)) ({ dx, dz } = steer(p, plan.x, z));
   }
   out.push({ type: 'move', playerId: id, dx, dz });
   const aim = aimFrom(input, view);

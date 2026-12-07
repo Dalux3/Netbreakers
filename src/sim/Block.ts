@@ -1,7 +1,9 @@
 import { BALANCE } from '../data/balance';
+import { isFrontRow } from './Formation';
 import type { Match } from './Match';
 import { other, sign, type TeamId } from './Rules';
 import { setAnim, standReach } from './Player';
+import { scorePoint } from './Scoring';
 import type { Player, Quality } from './types';
 
 const ZONE = 0.3;
@@ -19,13 +21,15 @@ export function checkBlock(m: Match, prevZ: number): void {
   if (b.y < 2.2 || Math.abs(b.x) > BALANCE.court.halfW + 0.3) return;
   const width = BALANCE.reach.blockW * m.abilities.blockMul(team);
   const hands = m.teamPlayers(team).filter(
-    (p) => p.y > 0.15 && p.role !== 'L' && Math.abs(p.z) < 1.3 && Math.abs(p.x - b.x) <= width * p.scale && b.y <= p.y + standReach(p) + 0.2,
+    (p) => p.y > 0.15 && Math.abs(p.z) < 1.3 && Math.abs(p.x - b.x) <= width * p.scale && b.y <= p.y + standReach(p) + 0.2,
   );
   if (!hands.length) return;
   hands.sort((a, c) => timing(a) - timing(c));
   const main = hands[0]!;
   const off = timing(main);
   if (off > 22) return;
+  // Hinterfeldspieler dürfen nicht blocken (FIVB 14.6.2)
+  if (hands.some((p) => !isFrontRow(m, p))) return scorePoint(m, attacker, 'error', 'BACK-ROW BLOCK');
   const q: Quality = m.abilities.isAwakened(team) || off <= 6 ? 'perfect' : off <= 12 ? 'good' : 'ok';
   resolve(m, main, team, attacker, q, hands.length);
 }

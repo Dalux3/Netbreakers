@@ -38,6 +38,7 @@ export function resultsScreen(app: App, config: MatchConfig, o: Outcome, reward:
       h('p', 'reward', '🪙 +', coins),
       ...reward.unlocks.map((t) => h('p', 'unlock', `🔓 ${t}`)),
       ...reward.achievements.map((t) => h('p', 'unlock', `🏆 ${t}`)),
+      ...reward.training.map((t) => h('p', 'unlock', `💪 ${t}`)),
       h('div', 'row', config.kind === 'tutorial' ? null : button('Rematch', () => app.startMatch(config)), next),
     ),
   );

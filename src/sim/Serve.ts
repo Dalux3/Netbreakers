@@ -1,16 +1,26 @@
 import { BALANCE } from '../data/balance';
-import { formationSpot, toWorld } from './Formation';
+import { formationSpot, homeSpot, rotationSpot, toWorld } from './Formation';
 import type { Match } from './Match';
 import { other, sign, type TeamId } from './Rules';
 import { setAnim } from './Player';
 import { serveShot } from './Shots';
-import type { Point2 } from './types';
+import type { Player, Point2 } from './types';
 
 const S = BALANCE.serve;
 
 export const serverOf = (m: Match, team: TeamId): number => team * 6 + m.rules.serverIndex[team];
 
-export function startServe(m: Match, snap = false): void {
+/**
+ * Platz beim Aufschlag. Das annehmende Team muss in Rotationsordnung stehen (FIVB 7.4),
+ * das aufschlagende darf frei stehen.
+ */
+export function serveSpot(m: Match, p: Player): Point2 {
+  if (p.id === serverOf(m, m.rules.serving)) return toWorld(p.team, 2.2, 9.7);
+  if (p.team === m.rules.serving) return homeSpot(m, p, 'serving');
+  return formationSpot('receive', p.team, rotationSpot(p.id % 6, m.rules.serverIndex[p.team]));
+}
+
+export function startServe(m: Match): void {
   m.phase = 'serve';
   m.phaseT = 0;
   m.serveCharge = -1;
@@ -26,9 +36,7 @@ export function startServe(m: Match, snap = false): void {
     p.window = p.pending = null;
     p.stun = p.animLock = 0;
     setAnim(p, 'idle');
-    const isServer = p.id === m.serverId;
-    const spot = isServer ? toWorld(team, 2.2, 9.7) : formationSpot(p.team === team ? 'serving' : 'receive', p.team, p.id % 6);
-    if (snap || isServer) Object.assign(p, { x: spot.x, z: spot.z, y: 0, vx: 0, vy: 0, vz: 0 });
+    Object.assign(p, { ...serveSpot(m, p), y: 0, vx: 0, vy: 0, vz: 0 });
   }
   holdBall(m);
   m.version++;
@@ -59,11 +67,21 @@ export function stepServe(m: Match): void {
     m.serveCharge = Math.round(S.chargeTicks * 0.68);
     releaseServe(m, null);
   }
-  // Der Aufschläger bleibt hinter der Grundlinie
+  if (m.phase !== 'serve') return;
+  // Der Aufschläger bleibt in der Aufschlagzone hinter der Grundlinie (FIVB 12.4.3)
   const s = sign(p.team);
-  if (m.phase === 'serve' && p.z * s < 9.2) {
+  if (p.z * s < 9.2) {
     p.z = 9.2 * s;
     p.vz = 0;
+  }
+  p.x = Math.max(-4.4, Math.min(4.4, p.x));
+  // Annehmende Spieler dürfen ihre Rotationsordnung nicht verlassen (FIVB 7.5)
+  for (const q of m.teamPlayers(other(p.team))) {
+    const spot = serveSpot(m, q);
+    const d = Math.hypot(q.x - spot.x, q.z - spot.z);
+    if (d <= 0.8) continue;
+    q.x = spot.x + ((q.x - spot.x) / d) * 0.8;
+    q.z = spot.z + ((q.z - spot.z) / d) * 0.8;
   }
 }
 

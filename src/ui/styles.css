@@ -56,6 +56,13 @@ button.card { clip-path: none; font: 600 16px var(--body); min-height: 96px; }
 .stat b { font: 22px var(--title); }
 .stat .btn { min-width: 104px; }
 .meter { height: 8px; background: #2c2348; } .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), #4dffb0); }
+.player .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; width: 100%; text-align: left; }
+.player .overall { font: 18px var(--title); color: #ffd36e; }
+.player .row { justify-content: center; margin-top: auto; }
+.player.training { border-color: #ff8a1f; }
+.drill { min-height: 48px; width: 100%; background: #34295a; border: 0; padding: 0 10px; }
+.howto p { font-size: 14px; }
+.howto .keys { font: 16px var(--title); letter-spacing: .5px; color: #ffd36e; }
 .setting { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; min-height: 52px; background: var(--panel); padding: 6px 12px; }
 .setting input[type=range] { flex: 1; max-width: 320px; min-width: 150px; height: 48px; accent-color: var(--accent); }
 .setting select { min-height: 48px; background: #34295a; border: 0; padding: 0 10px; max-width: 100%; }
@@ -183,6 +190,7 @@ body.touch .power { bottom: 40%; }
 @keyframes glow { from { box-shadow: 0 0 4px #ffd700; } to { box-shadow: 0 0 20px #ffd700; } }
 
 .menu > * { flex-shrink: 0; }
+@media (max-height: 760px) { .menu nav .btn { font-size: 22px; } .screen.menu { gap: 10px; } .title h1 { font-size: clamp(36px, min(9vw, 10vh), 90px); } }
 @media (orientation: landscape) and (max-height: 520px) {
   .title h1 { display: inline-block; margin-right: 10px; font-size: min(11vh, 7vw); }
   .menu nav { display: grid; grid-template-columns: 1fr 1fr; width: min(520px, 100%); }

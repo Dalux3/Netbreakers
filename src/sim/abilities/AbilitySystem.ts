@@ -192,7 +192,7 @@ export class AbilitySystem {
     // Thousand Palms liegt im Ultimate-Slot, schützt aber schon beim ersten Kontakt
     const armed = this.armedList(p.team).filter((a) => a.def.slot === 2 || a.fx.rally === 'palms');
     const shield = Math.max(s.shield, s.palms, ...armed.map((a) => a.def.tier));
-    const ok = resolveCounter(this.m.rng.next(), attack.tier, shield, q, this.m.teams[p.team].stats.reception, attack.unblockable);
+    const ok = resolveCounter(this.m.rng.next(), attack.tier, shield, q, p.stats.reception, attack.unblockable);
     if (ok) this.gainSpirit(p.team, BALANCE.spirit.defense);
     this.m.events.emit('abilityImpact', { id: attack.abilityId, team: attack.team, x: this.m.ball.x, z: this.m.ball.z, defended: ok });
     s.usedAttack = null;

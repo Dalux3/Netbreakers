@@ -2,7 +2,7 @@ import { BALANCE } from '../data/balance';
 import { SIM_DT } from '../core/Loop';
 
 const { gravity: G, drag: K, magnus: MAGNUS, radius: R } = BALANCE.ball;
-const { halfW, halfL, netH, antennaH } = BALANCE.court;
+const { halfW, halfL, netH, netDrop } = BALANCE.court;
 
 /** Geplante Flugbahn-Änderung (Fähigkeiten): at = Ticks seit dem Abschlag */
 export type Kick = { at: number; kind: 'zig'; dvx: number } | { at: number; kind: 'dive'; tx: number; tz: number; speed: number };
@@ -23,12 +23,14 @@ export interface BallState {
   /** Ticks, die der Ball am höchsten Punkt schwebt (Gravity Set) */
   hover: number;
   flutter: number;
+  /** Zeitfaktor: < 1 = gleiche Flugbahn, aber langsamer (Einsteiger) */
+  pace: number;
 }
 
 export type BallHit = 'none' | 'floor' | 'net' | 'netcord' | 'antenna';
 
 export function createBall(): BallState {
-  return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, sx: 0, sy: 0, sz: 0, age: 0, kicks: [], hover: 0, flutter: 0 };
+  return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, sx: 0, sy: 0, sz: 0, age: 0, kicks: [], hover: 0, flutter: 0, pace: 1 };
 }
 
 /** Neuer Abschlag: Position bleibt, Geschwindigkeit neu, alle Effekte zurückgesetzt */
@@ -49,12 +51,13 @@ export function solveVelocity(ax: number, ay: number, az: number, bx: number, by
 
 /** Ein deterministischer 60-Hz-Schritt. tricks=false: Sicht eines Beobachters (keine geplanten Kicks). */
 export function stepBall(b: BallState, tricks = true): BallHit {
-  const dt = SIM_DT;
+  const dt = SIM_DT * b.pace;
   if (b.hover > 0 && b.vy <= 0 && b.y > 1.5) {
-    b.hover--;
+    b.hover = Math.max(0, b.hover - b.pace);
     return 'none';
   }
-  b.age++;
+  const before = b.age;
+  b.age += b.pace;
   const m = tricks ? MAGNUS : MAGNUS * 0.3;
   let ax = -K * b.vx + m * (b.sy * b.vz - b.sz * b.vy);
   const ay = -G - K * b.vy + m * (b.sz * b.vx - b.sx * b.vz);
@@ -62,7 +65,7 @@ export function stepBall(b: BallState, tricks = true): BallHit {
   if (tricks) {
     if (b.flutter) ax += b.flutter * Math.sin(b.age * 0.22);
     for (const k of b.kicks) {
-      if (k.at !== b.age) continue;
+      if (!(before < k.at && b.age >= k.at)) continue;
       if (k.kind === 'zig') b.vx += k.dvx;
       else {
         const T = Math.max(0.25, Math.hypot(k.tx - b.x, b.y, k.tz - b.z) / k.speed);
@@ -86,9 +89,9 @@ export function stepBall(b: BallState, tricks = true): BallHit {
     const f = pz / (pz - b.z);
     const cx = px + (b.x - px) * f;
     const cy = py + (b.y - py) * f;
-    if (Math.abs(cx) > halfW) {
-      if (cy < netH + antennaH + 1.2) hit = 'antenna';
-    } else if (cy - R < netH) {
+    // FIVB 8.4/10.1: ausserhalb der Antennen (auch darüber) oder unter dem Netz hindurch ist aus
+    if (Math.abs(cx) > halfW - R || cy + R < netH - netDrop) hit = 'antenna';
+    else if (cy - R < netH) {
       if (cy > netH - 0.02) {
         // Netzkante: Ball rollt darüber
         b.vy = Math.abs(b.vy) * 0.2 + 1.4;

@@ -1,7 +1,9 @@
 import { audio } from '../audio/AudioManager';
 import type { Input } from '../core/Input';
 import type { TimeScale } from '../core/TimeScale';
+import { BALANCE } from '../data/balance';
 import { cosmetic } from '../data/cosmetics';
+import { TEXTS } from '../data/texts';
 import type { SaveData } from '../save/SaveManager';
 import { Match } from '../sim/Match';
 import type { TeamId } from '../sim/Rules';
@@ -54,10 +56,12 @@ export class Session {
     this.match = new Match({
       sides, bestOf: config.bestOf, target: config.target, cap: config.cap, human: opts.human,
       switchMode: s.settings.switchMode, seed: opts.seed ?? (Math.random() * 1e9) | 0,
-      firstServe: config.kind === 'tutorial' || training ? 1 : Math.random() < 0.5 ? 0 : 1,
+      firstServe: config.kind === 'tutorial' ? 0 : training ? 1 : Math.random() < 0.5 ? 0 : 1,
+      // Einsteiger bekommen einen langsameren Ball
+      pace: !opts.human ? 1 : config.kind === 'tutorial' ? BALANCE.ease.tutorialPace : BALANCE.ease.pace[config.opponent.league - 1]!,
     });
     const m = this.match;
-    m.assist = s.settings.aimAssist ? 1.3 : 1;
+    m.assist = BALANCE.ease.assist[config.opponent.league - 1]! * (s.settings.aimAssist ? 1.25 : 1);
     if (training) {
       m.practice = true;
       m.abilities.free = true;
@@ -71,7 +75,7 @@ export class Session {
     this.colors = [kits[0].primary, kits[1].primary];
     this.hud = hooks ? new Hud(m, this.colors, deps.input, () => this.pause()) : null;
     this.view.setCamera(hooks ? s.settings.camera : 'menu');
-    if (config.kind === 'tutorial') this.tutorial = new Tutorial(m, deps.timeScale);
+    if (config.kind === 'tutorial') this.tutorial = new Tutorial(m, deps.timeScale, (text) => this.hud?.banner(text, 'good', 1.2));
     if (hooks) {
       audio.setMusic('match');
       audio.setCrowd(this.view.arena.def.crowd ? 0.25 + this.view.arena.def.crowd * 0.07 : 0.08);
@@ -97,11 +101,11 @@ export class Session {
     m.events.on('point', (e) => {
       this.bestRally = Math.max(this.bestRally, e.contacts);
       const label = { ace: 'ACE!', attack: 'POINT!', block: 'BLOCKED!', error: 'FAULT' }[e.reason];
-      this.hud?.banner(label, e.team === 0 ? 'good' : 'bad', 1.2);
+      this.hud?.banner(e.detail ?? label, e.team === 0 ? 'good' : 'bad', 1.2);
       // Highlight-Wiederholung nach spektakulären Punkten
       const spectacular = e.ability || e.contacts > 10 || e.reason === 'block';
       if (this.hooks && this.replays && spectacular && !m.practice && !this.tutorial && m.phase === 'point') this.replayIn = 1;
-      if (m.practice) m.rules.serving = this.drillSide;
+      if (this.config.kind === 'training') m.rules.serving = this.drillSide;
     });
     m.events.on('setEnd', (e) => this.hud?.banner(e.team === 0 ? 'SET WON!' : 'SET LOST', e.team === 0 ? 'good' : 'bad', 2.6));
     m.events.on('matchEnd', () => (this.finishIn = this.hooks ? 0.8 : 0.05));
@@ -137,13 +141,8 @@ export class Session {
   }
 
   private tutorialHint(): string {
-    const text = this.tutorial!.hint;
-    if (!text) return '';
-    const touch = this.deps.input.touch;
-    if (/Press at/.test(text)) return `${text} (${touch ? 'HIT' : 'SPACE'})`;
-    if (/Jump/.test(text)) return `${text} (${touch ? 'JUMP, then HIT' : 'SHIFT, then SPACE'})`;
-    if (/Move/.test(text)) return `${text} (${touch ? 'stick' : 'WASD'})`;
-    return text;
+    const keys = TEXTS.keys[this.deps.input.touch ? 'touch' : 'pc'];
+    return this.tutorial!.hint.replace(/\{(\w+)\}/g, (_, k: keyof typeof keys) => keys[k]);
   }
 
   pause(): void {

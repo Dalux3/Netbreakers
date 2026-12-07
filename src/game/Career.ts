@@ -2,6 +2,7 @@ import { ACHIEVEMENTS } from '../data/achievements';
 import { TEAMS } from '../data/teams';
 import type { SaveData } from '../save/SaveManager';
 import { isComeback, matchCoins, matchStars, type Outcome } from './Economy';
+import { advanceTraining } from './Roster';
 import { unlockTexts } from './Unlocks';
 
 export interface Reward {
@@ -9,6 +10,8 @@ export interface Reward {
   stars: number;
   unlocks: string[];
   achievements: string[];
+  /** Fortschritte der Bankspieler */
+  training: string[];
 }
 
 export function checkAchievements(s: SaveData): string[] {
@@ -44,5 +47,5 @@ export function applyResult(s: SaveData, teamId: string | null, o: Outcome, best
     // Neu freigeschalteter Abwehr-Slot bekommt direkt Rolling Dig
     if (index === 1) s.equipped[2] ??= 'rollingDig';
   }
-  return { coins, stars, unlocks, achievements: checkAchievements(s) };
+  return { coins, stars, unlocks, achievements: checkAchievements(s), training: advanceTraining(s) };
 }

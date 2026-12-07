@@ -16,6 +16,8 @@ export function mainMenu(app: App): HTMLElement {
       button('Quick Match', () => app.go('quick')),
       button('Training', () => app.startTraining()),
       button('Team', () => app.go('team')),
+      button('Shop', () => app.go('shop')),
+      button('How to Play', () => app.go('help')),
       button('Settings', () => app.go('settings')),
     ),
   );

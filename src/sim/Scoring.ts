@@ -20,7 +20,7 @@ export function endByBall(m: Match, fault: boolean): void {
   scorePoint(m, winner, reason);
 }
 
-export function scorePoint(m: Match, winner: TeamId, reason: PointReason): void {
+export function scorePoint(m: Match, winner: TeamId, reason: PointReason, detail?: string): void {
   const loser = other(winner);
   const rec = m.teams[winner].record;
   rec.points++;
@@ -45,7 +45,7 @@ export function scorePoint(m: Match, winner: TeamId, reason: PointReason): void 
     p.moveX = p.moveZ = 0;
     if (p.y <= 0) setAnim(p, p.team === winner ? 'cheer' : 'sad', 100);
   }
-  m.events.emit('point', { team: winner, reason, ...ball, contacts: m.rallyContacts, ability: abilityId });
+  m.events.emit('point', { team: winner, reason, ...ball, contacts: m.rallyContacts, ability: abilityId, detail });
   m.abilities.endRally();
   if (result.setOver) {
     m.phase = 'setEnd';
@@ -61,8 +61,8 @@ export function nextAfterPause(m: Match): void {
       m.phase = 'over';
       m.events.emit('matchEnd', { winner });
     } else {
-      m.rules.nextSet();
-      startServe(m, true);
+      m.rules.nextSet(m.rng.chance(0.5) ? 0 : 1);
+      startServe(m);
     }
   }
 }

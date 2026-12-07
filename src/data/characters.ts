@@ -1,10 +1,10 @@
 /** Spielerrollen, Namen und Frisuren (aus Box-Teilen). */
-export type Role = 'S' | 'OH' | 'MB' | 'L';
+export type Role = 'S' | 'OH' | 'MB' | 'OP';
 
-/** Reihenfolge = Aufschlagreihenfolge und Index in den Formationen */
-export const ROSTER: readonly Role[] = ['S', 'OH', 'MB', 'OH', 'MB', 'L'];
+/** Reihenfolge = Rotations- und Aufschlagreihenfolge; Index i und i+3 stehen sich gegenüber */
+export const ROSTER: readonly Role[] = ['S', 'OH', 'MB', 'OP', 'OH', 'MB'];
 
-export const ROLE_NAMES: Record<Role, string> = { S: 'Setter', OH: 'Outside Hitter', MB: 'Middle Blocker', L: 'Libero' };
+export const ROLE_NAMES: Record<Role, string> = { S: 'Setter', OH: 'Outside Hitter', MB: 'Middle Blocker', OP: 'Opposite' };
 
 export const NAMES = ['Ren', 'Aiko', 'Dax', 'Yuri', 'Noa', 'Kenji', 'Tess', 'Ravi', 'Sora', 'Finn', 'Mika', 'Jett', 'Hana', 'Leo', 'Zuri', 'Bo', 'Iris', 'Nico', 'Emi', 'Otto', 'Kira', 'Pax', 'Lumi', 'Taro'];
 

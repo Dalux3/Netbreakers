@@ -42,9 +42,15 @@ spektakulärere Anime-Moves frei – vom einfachen Power-Spike bis zum «Dead Se
 - Rally-Point-System: jeder Ballwechsel gibt einen Punkt.
 - Max. 3 Berührungen pro Seite, derselbe Spieler nicht zweimal hintereinander (Block zählt nicht als Berührung).
 - Ball im Aus = Punkt für den Gegner. Ball berührt Boden im Feld = Punkt für Angreifer.
-- **Satz:** bis 15 Punkte, 2 Punkte Vorsprung, Maximum 21.
+- **Satz:** bis 15 Punkte, 2 Punkte Vorsprung, kein Deckel (FIVB 6.2).
 - **Match:** Liga 1–2: 1 Satz. Liga 3–5: Best of 3. Quick Match: einstellbar.
-- Aufschlag: Team, das den Punkt gemacht hat. Aufschläger rotiert reihum.
+- **Format «Official»** (Einstellung): Sätze bis 25, Best of 5, Entscheidungssatz bis 15 (FIVB 6.3).
+- Der erste Aufschlag wechselt je Satz, vor dem Entscheidungssatz wird gelost (FIVB 12.1).
+- Aufschlag: Team, das den Punkt gemacht hat. Gewinnt es den Aufschlag zurück, rotiert es im Uhrzeigersinn (FIVB 7.6).
+- Beim Aufschlag steht das annehmende Team in Rotationsordnung (FIVB 7.4); die Simulation hält es dort.
+- Hinterfeldspieler greifen über Netzhöhe nur von hinter der 3-m-Linie an und dürfen nicht blocken (FIVB 13.2, 14.6).
+- Ball ausserhalb der Antennen (auch darüber) oder unter dem Netz hindurch ist aus (FIVB 8.4).
+- Nicht abgebildet: Libero, Auswechslungen, Auszeiten, Seitenwechsel, Netzberührung, Zurückspielen von ausserhalb der Antenne (10.1.2).
 - Zwischen Punkten: 2 s Pause mit Punktanzeige, Wiederholung bei spektakulären Punkten (§13).
 
 ### §3.1 Rollen und Formation
@@ -53,7 +59,10 @@ spektakulärere Anime-Moves frei – vom einfachen Power-Spike bis zum «Dead Se
 | Setter (Zuspieler) | 1 | Zuspiel-Genauigkeit |
 | Outside Hitter | 2 | Angriff, Annahme |
 | Middle Blocker | 2 | Block, schneller Angriff |
-| Libero | 1 | Annahme, Abwehr (darf nicht angreifen/blocken) |
+| Opposite (Diagonal) | 1 | Angriff rechts und aus dem Hinterfeld |
+
+Rotationsreihenfolge: S, OH, MB, OP, OH, MB. Der Libero ist nach FIVB 19 freiwillig und wird nicht eingesetzt.
+Nach dem Aufschlag wechselt jeder innerhalb seiner Reihe auf den Stammplatz.
 
 Formationen (`sim/Formation.ts`): **Serve Receive**, **Defense Base**, **Attack Approach**, **Block Ready**, **Serving**.
 Spieler laufen bei Phasenwechseln automatisch an ihre Positionen.
@@ -101,6 +110,11 @@ Fenster werden durch Team-Training (§10.3) etwas grösser.
   Optional: Aktion **antippen** statt halten = Lob/Finte (weicher Ball über den Block).
 - **Block:** Wenn der Gegner angreift, springen am Netz. Timing bestimmt, ob der Block den Ball zurückwirft, abfälscht oder verfehlt.
 - **Aufschlag:** Zielen + Aktion halten = Kraftleiste, loslassen. Zu viel Kraft = Risiko Aus. Sprung + Aufschlag = Sprungaufschlag (stärker, riskanter).
+
+### §5.3a Einsteigerhilfe
+- **Balltempo je Liga** 68 / 76 / 84 / 91 / 96 % (Tutorial 60 %): gleiche Flugbahn, mehr Zeit. Bot-Simulation läuft mit 100 %.
+- **Zeitfenster je Liga** ×1,6 / 1,4 / 1,2 / 1,05 / 1,0 (mit Zielhilfe zusätzlich ×1,25).
+- **Aushilfe:** Ist der gesteuerte Spieler zu weit vom Ball weg, übernimmt der nächste Mitspieler.
 
 ### §5.4 Automatischer Spielerwechsel
 - Sobald der Ball die eigene Seite anfliegt: Wechsel zum Spieler mit der kürzesten Ankunftszeit am Kontaktpunkt (BallPredictor).
@@ -264,9 +278,13 @@ Keine Teamnamen, Tiere oder Farbkombinationen, die an bekannte Anime-Teams erinn
 - Bonus: PERFECT-Kontakte (+2 je), Asse (+10), Fähigkeiten-Punkte (+5), Comeback-Sieg (+50 %).
 - **Sterne pro Match** (1–3): Sieg / Sieg mit ≥ 5 Punkten Vorsprung / Sieg ohne Satzverlust + 10 PERFECT. Sterne schalten Kosmetik frei.
 
-### §10.3 Team-Training
-5 Werte, je Stufe 1–20, Kosten `80 × 1,35^(Stufe-1)` Münzen:
-Power (Schlagtempo), Jump (Sprunghöhe), Speed (Laufen), Reception (Annahme-Genauigkeit + Timing-Fenster), Setting (Zuspiel-Genauigkeit).
+### §10.3 Kader, Shop und Training
+Jeder Spieler hat 6 Werte, Stufe 1–20: Muscles (Schlagtempo, sichtbare Muskelmasse), Serve (Aufschlag), Jump (Sprunghöhe),
+Speed (Laufen), Defense (Annahme + Timing-Fenster), Setting (Zuspiel).
+- **Kader:** du selbst (immer auf dem Feld) und 7 Startspieler; 6 stehen auf dem Feld, der Rest sitzt auf der Bank.
+- **Shop:** 12 kaufbare Spieler von 400 bis 12000 Münzen, teurer ist immer besser (`data/players.ts`).
+- **Eigener Charakter:** trainiert gegen Münzen, Kosten `80 × 1,35^(Stufe-1)`.
+- **Mitspieler:** trainieren nur auf der Bank, 2 Plätze (+1 je 20 Sterne, max. 4), +1 auf den gewählten Wert je beendetem Match.
 Gegner haben feste Werte gemäss §6.3. Fähigkeiten-Upgrades: Stufe 2–5 kosten `150 × Tier × Stufe`.
 
 ### §10.4 Balancing-Ziele
@@ -284,16 +302,16 @@ Gegner haben feste Werte gemäss §6.3. Fähigkeiten-Upgrades: Stufe 2–5 koste
 | Rooftop Night Court | Dachterrasse, Stadtlichter, Neon, Sternenhimmel |
 | Grand Arena | Riesige Halle, Scheinwerfer, Konfetti-Kanonen, laute Menge |
 | Celestial Temple | Plattform über den Wolken, Säulen, Sonnenuntergang, schwebende Steine |
-Publikum: instanzierte Block-Figuren, die bei Punkten jubeln (Wellen-Animation), Lautstärke steigt bei langen Ballwechseln.
+Publikum in allen Hallen (auch School Gym): instanzierte runde Figuren, die bei Punkten aufspringen, die Arme hochreissen und fotografieren; Lautstärke steigt bei langen Ballwechseln.
 
 ---
 
-## §12 Grafikstil: Toon + Roblox-ähnliche Figuren
-- **Figuren:** blockig (Kopf, Torso, Arme, Beine als scharfkantige Boxen, breite Brust, spitze Stachelfrisuren), **eigenes Design**, keine Roblox-Avatare.
-  Proportionen: leicht längere Beine (Sprungkraft wirkt besser), Kopf etwas grösser. Gesichter als einfache Anime-Augen/Mund-Texturen
+## §12 Grafikstil: Toon + muskulöse Anime-Figuren
+- **Figuren:** glatte, athletische Körper mit scharfer Muskeldefinition (Brust, Sixpack, Schultern, Bizeps, Waden) als Wölbungen plus
+  Tuschelinien, enges ärmelloses Trikot, V-Form, spitze Stachelfrisuren. **Eigenes Design**, keine Figuren aus anderen Werken. Gesichter als einfache Anime-Augen/Mund-Texturen
   (prozedural auf Canvas gezeichnet, mehrere Ausdrücke: neutral, entschlossen, ernst, Aura-Blick, jubelnd, geschockt).
 - **Unterscheidbarkeit:** Jeder Spieler hat Frisur (aus Voxel-/Box-Teilen: Stachelhaare, Pony, Zopf, Glatze mit Stirnband…), Haarfarbe, Grösse.
-  Grosse Rückennummer + Trikotfarben pro Team. Libero mit anderer Trikotfarbe.
+  Nummer vorne und hinten, Trikotfarben pro Team.
 - **Shading:** Toon-Material mit 3 Lichtstufen (`MeshToonMaterial` + Gradient-Map), **Outline** per Inverted-Hull, Rim-Light für Lesbarkeit.
 - **Animationen:** prozedural im Code (Keyframes für Gelenke): Idle (wippend, sprungbereit), Laufen, Seitschritt, Annahme (Bagger),
   Pritschen, Anlauf + Sprung + Schlag, Block, Hechtsprung, Aufschlag (normal/Sprung), Jubel (mehrere), Enttäuschung, Fähigkeiten-Posen.
@@ -325,7 +343,7 @@ Publikum: instanzierte Block-Figuren, die bei Punkten jubeln (Wellen-Animation),
 
 ## §15 UI und Menüs
 - Stil: Anime-Sportschau – schräge Kanten, kräftige Farben, Pinselstrich-Elemente, Font «Bebas Neue»/«Bangers» für Titel, «Nunito» für Text (Google Fonts mit Fallback).
-- **Hauptmenü:** Animierte Szene (eigenes Team wärmt sich auf), Buttons: Career, Quick Match, Training, Team (Training/Loadout/Kosmetik), Settings.
+- **Hauptmenü:** Animierte Szene (eigenes Team wärmt sich auf), Buttons: Career, Quick Match, Training, Team (Roster/Shop/You/Loadout/Kosmetik), Shop, How to Play, Settings.
 - **Career:** Liga-Karte mit Teams als Karten (Logo, Schwierigkeit in Sternen, Signatur-Fähigkeit), Pre-Match-Screen mit Kapitäns-Spruch.
 - **Loadout:** 4 Slots, Fähigkeiten-Karten mit Animation-Vorschau (Mini-Cinematic im Kartenfenster), Tier-Rahmen (grau/grün/blau/lila/gold).
 - **HUD:** Punktestand oben Mitte, Satzanzeige, Spirit-Leiste, Fähigkeiten-Buttons mit Cooldown-Zahl (Ballwechsel), gesteuerter Spieler + Rolle.
@@ -334,9 +352,9 @@ Publikum: instanzierte Block-Figuren, die bei Punkten jubeln (Wellen-Animation),
 
 ### §15.1 Erste 60 Sekunden [V1]
 - Erster Start: kein Menü, direkt **Tutorial-Match** in der School Gym gegen das schwächste Team.
-- Hinweise im Spiel (keine Textwände): «Move to the circle» → «Press at the right time» → Setter stellt automatisch →
-  «Jump + hit!» → Erster Spike mit **Power Spike** wird garantiert ein Punkt mit voller Inszenierung.
-- Nach 3 Punkten: Tutorial endet sanft, Satz läuft normal bis 7 weiter, danach Menü mit Belohnung.
+- Vier Lektionen ohne Punktezählung: **Serve → Defend → Attack → Block**, jede mit Tastenhinweis und Zeitlupe im richtigen Moment.
+  Wiederholt bis zum Erfolg, höchstens 6 Ballwechsel. Der erste Spike mit **Power Spike** wird garantiert ein Punkt.
+- Danach ein kurzer Satz bis 7 und Menü mit Belohnung. Jederzeit neu startbar über **How to Play**.
 
 ---
 

@@ -1,0 +1,90 @@
+import { DEFAULT_LINEUP, HERO, HERO_LOOK, PLAYERS, recruit, STARTERS, type StatKey } from '../data/players';
+import type { Stats } from '../data/teams';
+import { TEXTS } from '../data/texts';
+import type { SaveData } from '../save/SaveManager';
+import type { Member } from '../sim/types';
+import { ECONOMY } from './Economy';
+import { totalStars } from './Unlocks';
+
+/** Alle Spieler im Verein: du selbst, die Startspieler und gekaufte */
+export const squad = (s: SaveData): string[] => [HERO, ...STARTERS, ...s.roster.owned.filter((id) => recruit(id) && !STARTERS.includes(id))];
+
+export const nameOf = (id: string): string => (id === HERO ? HERO_LOOK.name : (recruit(id)?.name ?? id));
+
+/** Aufstellung: genau 6 verschiedene Spieler des Vereins, du immer dabei */
+export function lineup(s: SaveData): string[] {
+  const ids = squad(s);
+  const l = s.roster.lineup;
+  const valid = l.length === 6 && new Set(l).size === 6 && l.includes(HERO) && l.every((id) => ids.includes(id));
+  return valid ? l : [...DEFAULT_LINEUP];
+}
+
+export const bench = (s: SaveData): string[] => squad(s).filter((id) => !lineup(s).includes(id));
+
+export function statsOf(s: SaveData, id: string): Stats {
+  if (id === HERO) return { ...s.training };
+  const out = { ...recruit(id)!.stats };
+  const gains = s.roster.gains[id] ?? {};
+  for (const k of Object.keys(out) as StatKey[]) out[k] = Math.min(ECONOMY.maxStat, out[k] + (gains[k] ?? 0));
+  return out;
+}
+
+export function buyPlayer(s: SaveData, id: string): boolean {
+  const p = recruit(id);
+  if (!p || squad(s).includes(id) || s.coins < p.price) return false;
+  s.coins -= p.price;
+  s.roster.owned.push(id);
+  return true;
+}
+
+/** Setzt einen Spieler auf eine Position; stand er schon auf dem Feld, tauschen die beiden */
+export function swapIn(s: SaveData, slot: number, id: string): boolean {
+  const next = [...lineup(s)];
+  const from = next.indexOf(id);
+  if (!squad(s).includes(id) || from === slot) return false;
+  if (from >= 0) next[from] = next[slot]!;
+  next[slot] = id;
+  if (!next.includes(HERO)) return false;
+  s.roster.lineup = next;
+  // Wer spielt, trainiert nicht
+  delete s.roster.drills[id];
+  return true;
+}
+
+/** Anzahl Trainingsplätze: 2, dazu je 20 Sterne einer mehr (höchstens 4) */
+export const trainingSlots = (s: SaveData): number => Math.min(4, 2 + Math.floor(totalStars(s) / 20));
+
+export const trainees = (s: SaveData): string[] => bench(s).filter((id) => s.roster.drills[id]);
+
+export function setDrill(s: SaveData, id: string, stat: StatKey | null): boolean {
+  if (!bench(s).includes(id) || id === HERO) return false;
+  if (!stat) delete s.roster.drills[id];
+  else {
+    if (!s.roster.drills[id] && trainees(s).length >= trainingSlots(s)) return false;
+    s.roster.drills[id] = stat;
+  }
+  return true;
+}
+
+/** Nach jedem beendeten Match: wer auf der Bank trainiert, legt einen Punkt zu */
+export function advanceTraining(s: SaveData): string[] {
+  const out: string[] = [];
+  for (const id of trainees(s)) {
+    const stat = s.roster.drills[id] as StatKey;
+    if (!(stat in s.training) || statsOf(s, id)[stat] >= ECONOMY.maxStat) continue;
+    const gains = (s.roster.gains[id] ??= {});
+    gains[stat] = (gains[stat] ?? 0) + 1;
+    out.push(`${nameOf(id)}: ${TEXTS.statNames[stat]} +1`);
+  }
+  return out;
+}
+
+/** Kader für die Simulation, in Rotationsreihenfolge */
+export function members(s: SaveData): { players: Member[]; hero: number } {
+  const ids = lineup(s);
+  const players = ids.map((id) => {
+    const look = id === HERO ? HERO_LOOK : PLAYERS.find((p) => p.id === id)!;
+    return { name: look.name, hair: look.hair, hairColor: look.hairColor, skin: look.skin, stats: statsOf(s, id) };
+  });
+  return { players, hero: ids.indexOf(HERO) };
+}

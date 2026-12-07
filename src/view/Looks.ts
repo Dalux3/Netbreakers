@@ -8,21 +8,21 @@ export interface Kit {
   hair?: string | null;
 }
 
-/** Aussehen aller 12 Figuren: Libero trägt die vertauschten Farben */
+/** Aussehen aller 12 Figuren */
 export function looksFor(m: Match, kits: [Kit, Kit]): Look[] {
   return m.players.map((p) => {
     const kit = kits[p.team];
-    const libero = p.role === 'L';
-    const jersey = libero ? kit.secondary : kit.primary;
     return {
       skin: p.skin,
-      hair: kit.hair && p.id % 6 === 1 ? kit.hair : p.hair,
+      hair: kit.hair && p.id === m.hero ? kit.hair : p.hair,
       hairColor: p.hairColor,
-      jersey,
-      trim: libero ? kit.primary : kit.secondary,
-      shorts: libero ? '#2a2a33' : shade(kit.primary),
+      jersey: kit.primary,
+      trim: kit.secondary,
+      shorts: shade(kit.primary),
       number: p.number,
       scale: p.scale,
+      // Trainierte Muskeln sieht man
+      bulk: 0.94 + p.stats.power * 0.011,
     };
   });
 }

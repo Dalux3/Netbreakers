@@ -11,10 +11,11 @@ import type { App } from '../../game/App';
 import { audio } from '../../audio/AudioManager';
 import { button, h, screen } from '../dom';
 import { cardPreview } from '../CardPreview';
+import { marketTab, rosterTab } from './Roster';
 
-export type TeamTab = 'training' | 'abilities' | 'style' | 'awards';
+export type TeamTab = 'roster' | 'market' | 'training' | 'abilities' | 'style' | 'awards';
 
-let lastTab: TeamTab = 'training';
+let lastTab: TeamTab = 'roster';
 let lastSlot = 0;
 
 export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): HTMLElement {
@@ -38,10 +39,12 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
   const tabs = h(
     'div',
     'tabs',
-    ...(['training', 'abilities', 'style', 'awards'] as const).map((t) => button({ training: 'Training', abilities: 'Loadout', style: 'Style', awards: 'Awards' }[t], () => app.show(teamScreen(app, t, slot)), t === tab ? 'primary' : '')),
+    ...(['roster', 'market', 'training', 'abilities', 'style', 'awards'] as const).map((t) => button({ roster: 'Roster', market: 'Shop', training: 'You', abilities: 'Loadout', style: 'Style', awards: 'Awards' }[t], () => app.show(teamScreen(app, t, slot)), t === tab ? 'primary' : '')),
   );
   let body: HTMLElement;
-  if (tab === 'training') {
+  if (tab === 'roster') body = rosterTab(s, act, redraw);
+  else if (tab === 'market') body = marketTab(s, act);
+  else if (tab === 'training') {
     body = h(
       'div',
       'list',

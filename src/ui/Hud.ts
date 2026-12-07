@@ -2,6 +2,7 @@ import type { Input } from '../core/Input';
 import { BALANCE } from '../data/balance';
 import { ROLE_NAMES } from '../data/characters';
 import type { Match } from '../sim/Match';
+import { isFrontRow } from '../sim/Formation';
 import { servePower } from '../sim/Serve';
 import { button, h } from './dom';
 import { touchControls } from './TouchControls';
@@ -75,7 +76,7 @@ export class Hud {
     });
     if (m.control.human) {
       const p = m.player(m.control.playerId);
-      set(this.role, `YOU: ${p.name} · ${ROLE_NAMES[p.role]}`);
+      set(this.role, `YOU: ${p.name} · ${ROLE_NAMES[p.role]}${isFrontRow(m, p) ? '' : ' · BACK ROW'}`);
     }
     const serving = m.phase === 'serve' && m.control.human && m.serverId === m.control.playerId;
     this.power.classList.toggle('on', serving);

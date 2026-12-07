@@ -37,8 +37,9 @@ export function pickServeAim(m: Match, team: 0 | 1): Point2 {
   const smart = m.teams[team].difficulty.abilityIq > 0;
   let aim = { x: m.rng.range(-3.4, 3.4), z: s * m.rng.range(5, 7.8) };
   if (smart) {
-    const libero = m.player(opp * 6 + 5);
-    if (Math.hypot(aim.x - libero.x, aim.z - libero.z) < 2) aim = { x: -aim.x, z: aim.z };
+    // nicht auf den besten Annahmespieler servieren
+    const best = m.teamPlayers(opp).reduce((a, b) => (b.stats.reception > a.stats.reception ? b : a));
+    if (Math.hypot(aim.x - best.x, aim.z - best.z) < 2) aim = { x: -aim.x, z: aim.z };
   }
   return aim;
 }

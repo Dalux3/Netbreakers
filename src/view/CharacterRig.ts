@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { HAIR_STYLES } from '../data/characters';
+import { loft } from './body/loft';
+import { bandGeometry, capGeometry, muscleGeometry, muscleTexture, SHAPES, tipGeometry, tuftGeometry, type Muscle } from './body/muscles';
 import { faceTexture, numberTexture, type Expression } from './Faces';
 import { rimToon } from './ToonMaterials';
 
@@ -13,30 +15,38 @@ export interface Look {
   shorts: string;
   number: number;
   scale: number;
+  /** Muskelmasse (1 = normal) */
+  bulk?: number;
 }
 
 export type JointName = 'body' | 'spine' | 'neck' | 'armL' | 'armR' | 'foreL' | 'foreR' | 'legL' | 'legR' | 'shinL' | 'shinR';
 
+type Kind = Muscle | 'cap' | 'band' | 'tuft' | 'tip';
+
 interface Part {
   node: THREE.Object3D;
   color: THREE.Color;
-  size: THREE.Vector3;
-  /** Spitze (Pyramide) statt Box: für Stachelhaare */
-  tip: boolean;
+  kind: Kind;
 }
 
 export const HIP = 0.97;
-const OUTLINE = 0.038;
+const OUTLINE = 0.017;
+/** Frisurdaten stammen vom grösseren Würfelkopf: auf den neuen Kopf verkleinern */
+const HAIR_FIT = [0.72, 0.82, 0.76] as const;
+const HEAD_Y = 0.215;
+const EYE = { y: 0.173, z: 0.13 };
 
 /** Gelenk-Hierarchie eines Spielers. Gezeichnet wird gesammelt über CharacterBatch. */
 export class Rig {
   readonly root = new THREE.Group();
   readonly joints = {} as Record<JointName, THREE.Object3D>;
   readonly parts: Part[] = [];
-  readonly face: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  /** Gesicht; Ursprung liegt zwischen den Augen */
+  readonly face: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private expression: Expression = 'neutral';
 
   constructor(look: Look) {
+    const bulk = look.bulk ?? 1;
     const joint = (name: JointName, parent: THREE.Object3D, x: number, y: number, z = 0): THREE.Object3D => {
       const j = new THREE.Object3D();
       j.position.set(x, y, z);
@@ -44,45 +54,56 @@ export class Rig {
       this.joints[name] = j;
       return j;
     };
-    const box = (parent: THREE.Object3D, color: string, size: number[], pos: number[], rz = 0, tipRx?: number): void => {
+    const part = (parent: THREE.Object3D, kind: Kind, color: string, thick = 1): THREE.Object3D => {
       const n = new THREE.Object3D();
-      n.position.set(pos[0]!, pos[1]!, pos[2]!);
-      n.scale.set(size[0]!, size[1]!, size[2]!);
-      n.rotation.set(tipRx ?? 0, 0, rz);
+      n.scale.set(thick, 1, thick);
       parent.add(n);
-      this.parts.push({ node: n, color: new THREE.Color(color), size: n.scale, tip: tipRx !== undefined });
+      this.parts.push({ node: n, color: new THREE.Color(color), kind });
+      return n;
     };
     const body = joint('body', this.root, 0, HIP);
-    box(body, look.shorts, [0.43, 0.2, 0.28], [0, 0, 0]);
+    part(body, 'pelvis', look.shorts);
     const spine = joint('spine', body, 0, 0.06);
-    // V-Form: schmale Taille, breite Brust
-    box(spine, look.jersey, [0.43, 0.25, 0.26], [0, 0.12, 0]);
-    box(spine, look.jersey, [0.57, 0.35, 0.31], [0, 0.41, 0]);
-    box(spine, look.trim, [0.585, 0.06, 0.32], [0, 0.53, 0]);
+    part(spine, 'torso', look.jersey, bulk);
+    part(spine, 'collar', look.trim, bulk);
     const neck = joint('neck', spine, 0, 0.6);
-    box(neck, look.skin, [0.42, 0.4, 0.4], [0, 0.22, 0]);
-    for (const h of HAIR_STYLES[look.hair]!.boxes) box(neck, look.hair === 'headband' ? look.trim : look.hairColor, [h[3], h[4], h[5]], [h[0], 0.22 + h[1], h[2]], h[6] ?? 0, h[7]);
-    for (const [side, s] of [['L', 1], ['R', -1]] as const) {
-      const arm = joint(`arm${side}`, spine, s * 0.36, 0.52);
-      box(arm, look.jersey, [0.2, 0.18, 0.21], [0, -0.05, 0]);
-      box(arm, look.skin, [0.135, 0.24, 0.145], [0, -0.24, 0]);
-      const fore = joint(`fore${side}`, arm, 0, -0.34);
-      box(fore, look.skin, [0.125, 0.32, 0.135], [0, -0.15, 0]);
-      box(fore, look.skin, [0.16, 0.15, 0.17], [0, -0.36, 0]);
-      const leg = joint(`leg${side}`, body, s * 0.125, -0.05);
-      box(leg, look.shorts, [0.2, 0.27, 0.22], [0, -0.1, 0]);
-      box(leg, look.skin, [0.17, 0.24, 0.18], [0, -0.32, 0]);
-      const shin = joint(`shin${side}`, leg, 0, -0.45);
-      box(shin, look.trim, [0.19, 0.12, 0.21], [0, -0.01, 0]);
-      box(shin, look.skin, [0.155, 0.34, 0.175], [0, -0.21, 0]);
-      box(shin, '#f2f2f2', [0.2, 0.13, 0.32], [0, -0.41, 0.055]);
+    part(neck, 'neck', look.skin, bulk);
+    part(neck, 'head', look.skin);
+    if (look.hair !== 'mohawk') part(neck, 'cap', look.hairColor);
+    if (look.hair === 'headband') part(neck, 'band', look.trim);
+    for (const h of HAIR_STYLES[look.hair]!.boxes) {
+      // flache Deckel ersetzt die Haarschale
+      if (h[3] >= 0.4 && h[4] <= 0.12) continue;
+      const tip = h[7] !== undefined;
+      const n = part(neck, tip ? 'tip' : 'tuft', look.hairColor);
+      const size = [h[3] * HAIR_FIT[0], h[4] * HAIR_FIT[1], h[5] * HAIR_FIT[2]] as const;
+      n.position.set(h[0] * HAIR_FIT[0], HEAD_Y + h[1] * HAIR_FIT[1], h[2] * HAIR_FIT[2]);
+      n.scale.set(...size);
+      n.rotation.set(h[7] ?? 0, 0, h[6] ?? 0);
     }
-    this.face = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.3), new THREE.MeshBasicMaterial({ map: faceTexture('neutral'), transparent: true }));
-    this.face.position.set(0, 0.19, 0.206);
+    for (const [side, s] of [['L', 1], ['R', -1]] as const) {
+      const arm = joint(`arm${side}`, spine, s * 0.35, 0.52);
+      part(arm, 'upperArm', look.skin, bulk);
+      const fore = joint(`fore${side}`, arm, 0, -0.34);
+      part(fore, 'forearm', look.skin, bulk);
+      part(fore, 'fist', look.skin);
+      const leg = joint(`leg${side}`, body, s * 0.125, -0.05);
+      part(leg, 'thigh', look.skin, bulk);
+      part(leg, 'shortsLeg', look.shorts, bulk);
+      const shin = joint(`shin${side}`, leg, 0, -0.45);
+      part(shin, 'shin', look.skin, bulk);
+      part(shin, 'kneepad', look.trim, bulk);
+      part(shin, 'shoe', '#f2f2f2');
+    }
+    const facePatch = loft(SHAPES.head, 16, 12, { arc: [-1.05, 1.05], height: [0.062, 0.272], lift: 0.004 }).translate(0, -EYE.y, -EYE.z);
+    this.face = new THREE.Mesh(facePatch, new THREE.MeshBasicMaterial({ map: faceTexture('neutral'), transparent: true }));
+    this.face.position.set(0, EYE.y, EYE.z);
     neck.add(this.face);
-    const back = new THREE.PlaneGeometry(0.34, 0.34).rotateY(Math.PI).translate(0, 0.31, -0.159);
-    const front = new THREE.PlaneGeometry(0.17, 0.17).translate(0, 0.38, 0.159);
-    spine.add(new THREE.Mesh(mergeGeometries([back, front])!, new THREE.MeshBasicMaterial({ map: numberTexture(look.number, look.trim), transparent: true })));
+    const back = loft(SHAPES.torso, 12, 10, { arc: [Math.PI - 0.8, Math.PI + 0.8], height: [0.2, 0.52], lift: 0.007 });
+    const front = loft(SHAPES.torso, 8, 8, { arc: [-0.55, 0.55], height: [0.24, 0.43], lift: 0.012 });
+    const numbers = new THREE.Mesh(mergeGeometries([back, front])!, new THREE.MeshBasicMaterial({ map: numberTexture(look.number, look.trim), transparent: true }));
+    numbers.scale.set(bulk, 1, bulk);
+    spine.add(numbers);
     this.root.scale.setScalar(look.scale * 0.96);
   }
 
@@ -94,42 +115,51 @@ export class Rig {
   }
 }
 
-/** Von allen Figuren und Nachbildern geteilt: darf nie freigegeben werden */
-const shared = <T extends THREE.BufferGeometry>(g: T): T => {
-  g.userData.shared = true;
-  return g;
-};
-const boxGeometry = shared(new THREE.BoxGeometry(1, 1, 1));
-const tipGeometry = shared(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).toNonIndexed());
-tipGeometry.computeVertexNormals();
+const HAIR = { cap: capGeometry, band: bandGeometry, tuft: tuftGeometry, tip: tipGeometry };
+const isHair = (k: Kind): k is keyof typeof HAIR => k in HAIR;
+const geometryFor = (k: Kind): THREE.BufferGeometry => (isHair(k) ? HAIR[k] : muscleGeometry(k));
+/** Skalierte Einzelstücke brauchen eine skalierte Kontur */
+const scaled = (k: Kind): boolean => k === 'tuft' || k === 'tip';
 
-const geometryFor = (tip: boolean): THREE.BufferGeometry => (tip ? tipGeometry : boxGeometry);
+/** Tuschekontur: Rückseiten entlang der Normalen nach aussen schieben */
+function inkMaterial(extrude: number): THREE.MeshBasicMaterial {
+  const mat = new THREE.MeshBasicMaterial({ color: 0x0b0610, side: THREE.BackSide });
+  if (extrude) {
+    mat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${extrude.toFixed(4)};`);
+    };
+    mat.customProgramCacheKey = () => `ink${extrude}`;
+  }
+  return mat;
+}
 
-/** Alle Körperteile aller Figuren instanziert: Boxen und Spitzen, je mit Inverted-Hull-Outline */
+/** Alle Körperteile aller Figuren instanziert: je Form ein Aufruf plus Tuschekontur */
 export class CharacterBatch {
   readonly group = new THREE.Group();
   readonly outline = new THREE.Group();
-  private layers: { parts: Part[]; body: THREE.InstancedMesh; hull: THREE.InstancedMesh }[];
+  private layers: { parts: Part[]; body: THREE.InstancedMesh; hull: THREE.InstancedMesh; scaled: boolean }[];
   private m = new THREE.Matrix4();
   private s = new THREE.Matrix4();
 
   constructor(readonly rigs: Rig[]) {
-    const skin = rimToon(0xffffff);
-    const ink = new THREE.MeshBasicMaterial({ color: 0x0b0610, side: THREE.BackSide });
-    this.layers = [false, true].map((tip) => {
-      const parts = rigs.flatMap((r) => r.parts.filter((p) => p.tip === tip));
+    const kinds = [...new Set(rigs.flatMap((r) => r.parts.map((p) => p.kind)))];
+    const hairInk = inkMaterial(0);
+    const bodyInk = inkMaterial(OUTLINE);
+    this.layers = kinds.map((kind) => {
+      const parts = rigs.flatMap((r) => r.parts.filter((p) => p.kind === kind));
       const make = (mat: THREE.Material): THREE.InstancedMesh => {
-        const mesh = new THREE.InstancedMesh(geometryFor(tip), mat, Math.max(1, parts.length));
-        mesh.count = parts.length;
+        const mesh = new THREE.InstancedMesh(geometryFor(kind), mat, parts.length);
         mesh.frustumCulled = false;
         return mesh;
       };
-      const body = make(skin);
-      const hull = make(ink);
+      const mat = rimToon(0xffffff);
+      mat.map = isHair(kind) ? null : muscleTexture(kind);
+      const body = make(mat);
+      const hull = make(scaled(kind) ? hairInk : bodyInk);
       parts.forEach((p, i) => body.setColorAt(i, p.color));
       this.group.add(body);
       this.outline.add(hull);
-      return { parts, body, hull };
+      return { parts, body, hull, scaled: scaled(kind) };
     });
     for (const r of rigs) this.group.add(r.root);
     this.group.add(this.outline);
@@ -137,11 +167,12 @@ export class CharacterBatch {
 
   update(): void {
     for (const r of this.rigs) r.root.updateMatrixWorld(true);
-    for (const { parts, body, hull } of this.layers) {
+    for (const { parts, body, hull, scaled } of this.layers) {
       parts.forEach((p, i) => {
         body.setMatrixAt(i, p.node.matrixWorld);
-        const w = p.tip ? OUTLINE * 1.5 : OUTLINE;
-        this.s.makeScale(1 + w / p.size.x, 1 + w / p.size.y, 1 + w / p.size.z);
+        if (!scaled) return hull.setMatrixAt(i, p.node.matrixWorld);
+        const s = p.node.scale;
+        this.s.makeScale(1 + 0.04 / s.x, 1 + 0.04 / s.y, 1 + 0.04 / s.z);
         hull.setMatrixAt(i, this.m.multiplyMatrices(p.node.matrixWorld, this.s));
       });
       body.instanceMatrix.needsUpdate = hull.instanceMatrix.needsUpdate = true;
@@ -154,10 +185,9 @@ export class CharacterBatch {
     const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
     const obj = new THREE.Group();
     r.root.updateMatrixWorld(true);
-    for (const tip of [false, true]) {
-      const parts = r.parts.filter((p) => p.tip === tip);
-      if (!parts.length) continue;
-      const mesh = new THREE.InstancedMesh(geometryFor(tip), mat, parts.length);
+    for (const kind of new Set(r.parts.map((p) => p.kind))) {
+      const parts = r.parts.filter((p) => p.kind === kind);
+      const mesh = new THREE.InstancedMesh(geometryFor(kind), mat, parts.length);
       parts.forEach((p, i) => mesh.setMatrixAt(i, p.node.matrixWorld));
       mesh.frustumCulled = false;
       obj.add(mesh);

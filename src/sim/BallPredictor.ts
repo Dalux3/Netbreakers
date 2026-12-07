@@ -1,6 +1,6 @@
 import { type BallState, copyBall, createBall, isInCourt, stepBall } from './Ball';
 
-const MAX = 360;
+const MAX = 480;
 
 export interface Sample {
   i: number;

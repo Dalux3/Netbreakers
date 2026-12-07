@@ -1,57 +1,113 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Rng } from '../core/Rng';
+import { SKIN_COLORS, HAIR_COLORS } from '../data/characters';
 import { toon } from './ToonMaterials';
 
 const SHIRTS = ['#e8505b', '#f9d56e', '#14b1ab', '#7952b3', '#f3f3f3', '#3a86ff', '#ff9f1c', '#43aa8b'];
+const FLASHES = 70;
 
-/** Instanziertes Block-Publikum mit Wellen-Jubel (§11) */
+interface Fan {
+  x: number;
+  y: number;
+  z: number;
+  ry: number;
+  phase: number;
+  size: number;
+  /** Fahnenschwenker und Dauerjubler */
+  keen: number;
+}
+
+/** Instanziertes Publikum: Oberkörper, Köpfe, Haare, hochgerissene Arme und Blitzlichter (§11) */
 export class Crowd {
-  readonly mesh: THREE.InstancedMesh;
-  private seats: [number, number, number, number][] = [];
-  private m = new THREE.Matrix4();
+  readonly group = new THREE.Group();
+  private fans: Fan[] = [];
+  private body: THREE.InstancedMesh;
+  private head: THREE.InstancedMesh;
+  private hair: THREE.InstancedMesh;
+  private arms: THREE.InstancedMesh;
+  private flashes: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
+  private root = new THREE.Matrix4();
+  private part = new THREE.Matrix4();
   private cheer = 0;
   private idleT = 0;
 
   /** rows Reihen an den Seiten und hinter der gegnerischen Grundlinie */
   constructor(rows: number, density = 1) {
     const rng = new Rng(11);
+    const seat = (x: number, y: number, z: number, ry: number): void => {
+      this.fans.push({ x: x + rng.range(-0.08, 0.08), y, z: z + rng.range(-0.08, 0.08), ry: ry + rng.range(-0.3, 0.3), phase: rng.range(0, 6.3), size: rng.range(0.88, 1.12), keen: rng.chance(0.18) ? 1 : 0 });
+    };
     for (let r = 0; r < rows; r++) {
       const y = 0.5 + r * 0.55;
-      for (let z = -13; z <= 8; z += 0.75 / density) {
-        this.seats.push([-9.3 - r * 0.85, y, z, Math.PI / 2], [9.3 + r * 0.85, y, z, -Math.PI / 2]);
+      for (let z = -13; z <= 8; z += 0.66 / density) {
+        seat(-9.3 - r * 0.85, y, z, Math.PI / 2);
+        seat(9.3 + r * 0.85, y, z, -Math.PI / 2);
       }
-      for (let x = -9; x <= 9; x += 0.75 / density) this.seats.push([x, y, -14.2 - r * 0.85, 0]);
+      for (let x = -9; x <= 9; x += 0.66 / density) seat(x, y, -14.2 - r * 0.85, 0);
     }
-    const body = new THREE.BoxGeometry(0.42, 0.55, 0.28);
-    const head = new THREE.BoxGeometry(0.3, 0.3, 0.3).translate(0, 0.45, 0);
-    this.mesh = new THREE.InstancedMesh(mergeGeometries([body, head])!, toon(0xffffff), Math.max(1, this.seats.length));
-    this.mesh.count = this.seats.length;
-    const c = new THREE.Color();
-    for (let i = 0; i < this.seats.length; i++) this.mesh.setColorAt(i, c.set(rng.pick(SHIRTS)).multiplyScalar(rng.range(0.55, 1)));
-    this.mesh.frustumCulled = false;
+    const mesh = (geo: THREE.BufferGeometry, colors: readonly string[], dim: number): THREE.InstancedMesh => {
+      const m = new THREE.InstancedMesh(geo, toon(0xffffff), Math.max(1, this.fans.length));
+      m.count = this.fans.length;
+      m.frustumCulled = false;
+      const c = new THREE.Color();
+      for (let i = 0; i < this.fans.length; i++) m.setColorAt(i, c.set(rng.pick(colors)).multiplyScalar(rng.range(dim, 1)));
+      this.group.add(m);
+      return m;
+    };
+    this.body = mesh(new THREE.CapsuleGeometry(0.19, 0.24, 2, 6).scale(1.15, 1, 0.8), SHIRTS, 0.65);
+    this.head = mesh(new THREE.SphereGeometry(0.15, 8, 5).translate(0, 0.45, 0), SKIN_COLORS, 0.8);
+    this.hair = mesh(new THREE.SphereGeometry(0.163, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.55).rotateX(-0.45).translate(0, 0.465, -0.01), HAIR_COLORS, 0.8);
+    // Arme mit Fäusten, Drehpunkt an den Schultern
+    const limbs = [-1, 1].flatMap((s) => [
+      new THREE.CapsuleGeometry(0.052, 0.32, 1, 5).rotateZ(-s * 0.35).translate(s * 0.27, 0.19, 0),
+      new THREE.SphereGeometry(0.075, 5, 4).translate(s * 0.34, 0.39, 0),
+    ]);
+    this.arms = mesh(mergeGeometries(limbs)!, SKIN_COLORS, 0.8);
+
+    const points = new THREE.BufferGeometry();
+    points.setAttribute('position', new THREE.BufferAttribute(new Float32Array(FLASHES * 3).fill(-99), 3));
+    this.flashes = new THREE.Points(points, new THREE.PointsMaterial({ color: '#ffffff', size: 0.34, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    this.flashes.frustumCulled = false;
+    this.group.add(this.flashes);
     this.place(0);
   }
 
   excite(amount: number): void {
-    this.cheer = Math.min(1.6, this.cheer + amount);
+    this.cheer = Math.min(1.8, this.cheer + amount);
   }
 
   update(dt: number, time: number): void {
     this.cheer = Math.max(0, this.cheer - dt * 0.4);
     this.idleT += dt;
-    // Ohne Jubel nur selten neu berechnen
-    if (this.cheer <= 0 && this.idleT < 0.5) return;
+    // Ohne Jubel reicht ein gemächlicher Takt
+    if (this.cheer <= 0 && this.idleT < 0.12) return;
     this.idleT = 0;
     this.place(time);
   }
 
   private place(time: number): void {
-    this.seats.forEach(([x, y, z, ry], i) => {
-      const jump = Math.max(0, Math.sin(time * 9 + (x + z) * 0.55)) * Math.min(1, this.cheer) * 0.35;
-      this.m.makeRotationY(ry).setPosition(x, y + jump, z);
-      this.mesh.setMatrixAt(i, this.m);
+    const mood = Math.min(1, this.cheer);
+    this.fans.forEach((f, i) => {
+      const wave = Math.max(0, Math.sin(time * 9 + (f.x + f.z) * 0.55 + f.phase * 0.2));
+      const sway = Math.sin(time * 1.6 + f.phase) * 0.035;
+      this.root.makeRotationY(f.ry).setPosition(f.x + sway, f.y + wave * mood * 0.34, f.z);
+      this.root.multiply(this.part.makeScale(f.size, f.size, f.size));
+      this.body.setMatrixAt(i, this.root);
+      this.head.setMatrixAt(i, this.root);
+      this.hair.setMatrixAt(i, this.root);
+      // Arme: im Schoss klein, beim Jubel ganz nach oben
+      const raise = Math.max(f.keen * (0.6 + 0.4 * Math.sin(time * 5 + f.phase)), mood * (0.55 + 0.45 * wave));
+      this.part.makeScale(0.55 + raise * 0.45, 0.12 + raise * 0.95, 1).setPosition(0, 0.16, 0.03);
+      this.arms.setMatrixAt(i, this.part.premultiply(this.root));
     });
-    this.mesh.instanceMatrix.needsUpdate = true;
+    for (const m of [this.body, this.head, this.hair, this.arms]) m.instanceMatrix.needsUpdate = true;
+    const pos = this.flashes.geometry.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < FLASHES; i++) {
+      const f = this.fans[Math.floor(Math.random() * this.fans.length)];
+      if (f && Math.random() < mood * 0.22) pos.setXYZ(i, f.x, f.y + 0.7, f.z);
+      else pos.setXYZ(i, 0, -99, 0);
+    }
+    pos.needsUpdate = true;
   }
 }

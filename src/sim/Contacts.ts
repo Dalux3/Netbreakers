@@ -1,6 +1,8 @@
 import { BALANCE } from '../data/balance';
 import type { Match } from './Match';
-import { sign } from './Rules';
+import { isFrontRow } from './Formation';
+import { other, sign } from './Rules';
+import { scorePoint } from './Scoring';
 import { heightAt, setAnim, standReach } from './Player';
 import { performContact } from './Shots';
 import type { ContactKind, ContactWindow, PendingContact, Player, Point2, Quality } from './types';
@@ -11,6 +13,8 @@ const MS = 1000 / 60;
 const LATE = Math.floor(T.ok / MS) + 2;
 export const BUMP_HEIGHT = 1.15;
 export const SET_HEIGHT = 2.25;
+
+const aboveNet = (y: number): boolean => y - BALANCE.ball.radius > BALANCE.court.netH;
 
 export function teamTouches(m: Match, p: Player): number {
   return m.touches.side === p.team ? m.touches.count : 0;
@@ -28,7 +32,7 @@ export function reachOf(m: Match, p: Player, kind: ContactKind): number {
 /** Sucht den idealen Kontaktzeitpunkt in der Flugbahn-Vorhersage */
 export function findWindow(m: Match, p: Player): ContactWindow | null {
   if (!canPlay(m, p)) return null;
-  if (p.y > 0) return p.role === 'L' ? null : spikeWindow(m, p);
+  if (p.y > 0) return spikeWindow(m, p);
   if (teamTouches(m, p) === 1) {
     const set = dropWindow(m, p, 'set', SET_HEIGHT);
     if (set) return set;
@@ -63,8 +67,7 @@ function dropWindow(m: Match, p: Player, kind: ContactKind, height: number): Con
 }
 
 function spikeWindow(m: Match, p: Player): ContactWindow | null {
-  // Aufschläge dürfen nicht direkt angegriffen werden
-  if (m.lastShot?.kind === 'serve' && m.lastShot.team !== p.team) return null;
+  const serveComing = m.lastShot?.kind === 'serve' && m.lastShot.team !== p.team;
   const pred = m.pred;
   const side = sign(p.team);
   const from = m.tick - pred.startTick;
@@ -74,7 +77,10 @@ function spikeWindow(m: Match, p: Player): ContactWindow | null {
     const t = i - from;
     const feet = heightAt(p, t);
     if (t > 0 && feet <= 0) break;
-    if (pred.zs[i]! * side < -0.3) continue;
+    // nicht im gegnerischen Raum schlagen (FIVB 13.3.1)
+    if (pred.zs[i]! * side < -BALANCE.ball.radius) continue;
+    // Aufschlag in der Vorderzone über Netzhöhe darf nicht angegriffen werden (FIVB 13.2.4)
+    if (serveComing && pred.zs[i]! * side <= 3 && aboveNet(pred.ys[i]!)) continue;
     const horiz = Math.hypot(pred.xs[i]! - (p.x + (p.vx * t) / 60), pred.zs[i]! - (p.z + (p.vz * t) / 60));
     const dy = Math.abs(pred.ys[i]! - (feet + standReach(p)));
     if (horiz <= R.spikeH && dy <= R.spikeV && dy + horiz * 0.35 < score) {
@@ -96,7 +102,7 @@ export function updateWindows(m: Match): void {
 }
 
 export function windowScale(m: Match, p: Player): number {
-  const base = 1 + m.teams[p.team].stats.reception * 0.012;
+  const base = 1 + p.stats.reception * 0.012;
   return m.isHuman(p) ? base * m.assist : base;
 }
 
@@ -138,6 +144,8 @@ export function runPending(m: Match): void {
     const quality = pc.auto ?? qualityFor(pc.err, windowScale(m, p)) ?? 'ok';
     // Kontakt findet exakt am idealen Punkt statt
     Object.assign(m.ball, { x: pc.x, y: pc.y, z: pc.z });
+    // Hinterfeldspieler darf nur von hinter der 3-m-Linie über Netzhöhe angreifen (FIVB 13.3.3)
+    if (pc.kind === 'spike' && !isFrontRow(m, p) && p.takeoff <= 3 && aboveNet(pc.y)) return scorePoint(m, other(p.team), 'error', 'BACK-ROW ATTACK');
     performContact(m, p, pc, quality, pc.kind === 'spike' && pc.released && pc.runTick - pc.pressTick <= 8);
     return;
   }

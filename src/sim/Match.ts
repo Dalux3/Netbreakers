@@ -7,10 +7,10 @@ import { createBall, isInCourt, launchBall, stepBall } from './Ball';
 import { Prediction } from './BallPredictor';
 import type { Command } from './Commands';
 import type { SimEvents } from './events';
-import { formationSpot } from './Formation';
+import { formationSpot, roleSpot } from './Formation';
 import { Rules, TouchCounter, other, sign, type TeamId } from './Rules';
 import { jump, setAnim, stepPlayer } from './Player';
-import { emptyStats, type AttackInfo, type ContactKind, type Player, type SetOption, type TeamState } from './types';
+import { emptyStats, type AttackInfo, type ContactKind, type Member, type Player, type SetOption, type TeamState } from './types';
 import { AbilitySystem } from './abilities/AbilitySystem';
 import { TeamBrain } from './ai/TeamBrain';
 import { checkBlock } from './Block';
@@ -24,7 +24,10 @@ export interface SideSetup {
   difficulty: Difficulty;
   stats: Stats;
   loadout: Loadout;
-  libero?: string;
+  /** Eigener Kader in Rotationsreihenfolge; ohne Angabe gelten die Teamwerte für alle */
+  players?: Member[];
+  /** Index des eigenen Charakters im Kader */
+  hero?: number;
 }
 
 export interface MatchOptions {
@@ -37,6 +40,8 @@ export interface MatchOptions {
   human?: boolean;
   switchMode?: SwitchMode;
   firstServe?: TeamId;
+  /** Balltempo (1 = normal) */
+  pace?: number;
 }
 
 export type Phase = 'serve' | 'rally' | 'point' | 'setEnd' | 'over';
@@ -91,6 +96,8 @@ export class Match {
   autoSet = false;
   /** Training: keine Punktezählung */
   practice = false;
+  /** Spieler-ID des eigenen Charakters */
+  readonly hero: number;
   timeouts = 0;
 
   constructor(opts: MatchOptions) {
@@ -100,25 +107,31 @@ export class Match {
       const s = opts.sides[i as TeamId];
       return { id: i as TeamId, name: s.name, difficulty: s.difficulty, stats: s.stats, loadout: s.loadout, record: emptyStats() };
     }) as [TeamState, TeamState];
-    for (const t of [0, 1] as TeamId[]) this.createPlayers(t, new Rng(hash(opts.sides[t].name)));
+    for (const t of [0, 1] as TeamId[]) this.createPlayers(t, new Rng(hash(opts.sides[t].name)), opts.sides[t]);
+    this.ball.pace = opts.pace ?? 1;
     this.abilities = new AbilitySystem(this);
     this.brains = [new TeamBrain(this, 0), new TeamBrain(this, 1)];
     this.control = new Control(opts.human ?? false, opts.switchMode ?? 'both');
-    startServe(this, true);
+    this.hero = opts.sides[0].hero ?? 0;
+    this.control.playerId = this.hero;
+    startServe(this);
   }
 
-  private createPlayers(team: TeamId, rng: Rng): void {
+  private createPlayers(team: TeamId, rng: Rng, side: SideSetup): void {
     const offset = rng.int(NAMES.length);
     ROSTER.forEach((role, i) => {
-      const pos = formationSpot('defense', team, i);
+      const pos = formationSpot('defense', team, roleSpot(role, i >= 1 && i <= 3));
+      const member = side.players?.[i];
+      const look = { name: NAMES[(offset + i) % NAMES.length]!, hair: rng.pick(HAIR_IDS), hairColor: rng.pick(HAIR_COLORS), skin: rng.pick(SKIN_COLORS) };
       this.players.push({
         id: team * 6 + i, team, role,
-        name: NAMES[(offset + i) % NAMES.length]!,
-        number: i === 5 ? 12 : 1 + i + rng.int(2) * 6,
-        hair: rng.pick(HAIR_IDS), hairColor: rng.pick(HAIR_COLORS), skin: rng.pick(SKIN_COLORS),
-        scale: (role === 'MB' ? 1.06 : role === 'L' ? 0.93 : 1) * rng.range(0.98, 1.02),
+        number: 1 + i + rng.int(2) * 6,
+        ...look,
+        ...member,
+        stats: { ...(member?.stats ?? side.stats) },
+        scale: (role === 'MB' ? 1.06 : 1) * rng.range(0.98, 1.02),
         x: pos.x, y: 0, z: pos.z, vx: 0, vy: 0, vz: 0, moveX: 0, moveZ: 0,
-        anim: 'idle', animT: rng.int(100), animLock: 0, stun: 0, whiff: 0, jumpTick: 0, window: null, pending: null,
+        anim: 'idle', animT: rng.int(100), animLock: 0, stun: 0, whiff: 0, jumpTick: 0, takeoff: 9, window: null, pending: null,
       });
     });
   }
@@ -152,7 +165,7 @@ export class Match {
     this.phaseT++;
     const commands = [...external, ...this.brains[0].think(), ...this.brains[1].think()];
     for (const c of commands) this.apply(c);
-    for (const p of this.players) stepPlayer(p, this.teams[p.team].stats);
+    for (const p of this.players) stepPlayer(p, p.stats);
 
     if (this.phase === 'serve') {
       holdBall(this);
@@ -175,7 +188,7 @@ export class Match {
       p.moveZ = c.dz;
     } else if (c.type === 'jump') {
       if (this.phase === 'serve' && p.id !== this.serverId) return;
-      if (jump(p, this.teams[p.team].stats, this.abilities.jumpMul(p.team))) this.events.emit('jump', { playerId: p.id });
+      if (jump(p, p.stats, this.abilities.jumpMul(p.team))) this.events.emit('jump', { playerId: p.id });
     } else if (this.phase === 'serve') {
       if (p.id !== this.serverId) return;
       if (c.phase === 'press') {
@@ -207,8 +220,10 @@ export class Match {
     }
     const version = this.version;
     runPending(this);
+    // Ein Regelverstoss beim Kontakt oder Block beendet den Ballwechsel sofort
+    if (this.phase !== 'rally') return;
     if (version === this.version) checkBlock(this, prevZ);
-    if (version !== this.version) return;
+    if (version !== this.version || (this.phase as Phase) !== 'rally') return;
     if (hit === 'floor') {
       this.events.emit('land', { x: b.x, z: b.z, inside: isInCourt(b.x, b.z) });
       endByBall(this, false);

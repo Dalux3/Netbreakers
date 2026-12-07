@@ -2,6 +2,7 @@ import { audio } from '../audio/AudioManager';
 import { Input } from '../core/Input';
 import { Loop, SIM_DT } from '../core/Loop';
 import { TimeScale } from '../core/TimeScale';
+import { BALANCE } from '../data/balance';
 import { LEAGUES } from '../data/leagues';
 import { TEAMS } from '../data/teams';
 import { PlatformSDK } from '../platform/PlatformSDK';
@@ -13,6 +14,7 @@ import { quickScreen } from '../ui/screens/QuickMatch';
 import { resultsScreen } from '../ui/screens/Results';
 import { settingsScreen } from '../ui/screens/Settings';
 import { teamScreen } from '../ui/screens/Team';
+import { howToScreen } from '../ui/screens/HowTo';
 import { detectQuality, isTouchDevice, Renderer, type Quality } from '../view/Renderer';
 import { applyResult } from './Career';
 import { QualityGovernor } from './QualityGovernor';
@@ -20,7 +22,7 @@ import { Session } from './Session';
 import { careerConfig, type MatchConfig } from './Setup';
 import { nextOpponent } from './Unlocks';
 
-export type ScreenName = 'menu' | 'career' | 'quick' | 'team' | 'settings';
+export type ScreenName = 'menu' | 'career' | 'quick' | 'team' | 'shop' | 'help' | 'settings';
 
 /** Navigation, Spielschleife und Lebenszyklus der Matches */
 export class App {
@@ -96,7 +98,16 @@ export class App {
     if (this.inMatch) this.endSession();
     if (!this.session) this.backdrop();
     audio.setMusic('menu');
-    this.show(name === 'menu' ? mainMenu(this) : name === 'career' ? careerScreen(this) : name === 'quick' ? quickScreen(this) : name === 'team' ? teamScreen(this) : settingsScreen(this));
+    const screens: Record<ScreenName, () => HTMLElement> = {
+      menu: () => mainMenu(this),
+      career: () => careerScreen(this),
+      quick: () => quickScreen(this),
+      team: () => teamScreen(this),
+      shop: () => teamScreen(this, 'market'),
+      help: () => howToScreen(this),
+      settings: () => settingsScreen(this),
+    };
+    this.show(screens[name]());
   }
 
   private deps() {
@@ -123,6 +134,8 @@ export class App {
   startMatch(config: MatchConfig, auto = false, seed?: number): Session {
     this.endSession();
     this.inMatch = true;
+    const official = this.save.data.settings.format === 'official' && (config.kind === 'career' || config.kind === 'quick');
+    if (official && !auto) config = { ...config, ...BALANCE.official };
     const session: Session = new Session(
       this.deps(),
       config,
@@ -150,7 +163,7 @@ export class App {
 
   /** §15.1: erster Start ohne Menü direkt ins Match */
   startTutorial(): void {
-    this.startMatch({ kind: 'tutorial', opponent: TEAMS[0]!, bestOf: 1, target: 7, cap: 9, arena: LEAGUES[0]!.arena });
+    this.startMatch({ kind: 'tutorial', opponent: TEAMS[0]!, bestOf: 1, target: BALANCE.rules.tutorialPoints, cap: BALANCE.rules.setCap, arena: LEAGUES[0]!.arena });
   }
 
   startTraining(): void {

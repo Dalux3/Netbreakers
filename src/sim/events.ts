@@ -9,7 +9,7 @@ export interface SimEvents {
   block: { playerId: number; team: TeamId; stuff: boolean; x: number; y: number; z: number };
   netHit: { x: number; y: number; z: number };
   land: { x: number; z: number; inside: boolean };
-  point: { team: TeamId; reason: PointReason; x: number; z: number; contacts: number; ability: string | null };
+  point: { team: TeamId; reason: PointReason; x: number; z: number; contacts: number; ability: string | null; detail?: string };
   setEnd: { team: TeamId };
   matchEnd: { winner: TeamId };
   /** Fähigkeit wird gerade ausgelöst (vor dem Abschlag des Balls) */

@@ -38,6 +38,7 @@ export function buildArena(id: string, density: number): Arena {
   };
 
   if (def.id === 'gym') {
+    stands('#9c7447');
     b.box('#e7dcc3', 30, 9, 0.5, 0, 4.5, -16);
     b.box('#a8855a', 30, 1.4, 0.55, 0, 0.7, -15.95);
     for (const s of [-1, 1]) {
@@ -140,7 +141,7 @@ export function buildArena(id: string, density: number): Arena {
   b.build(scenery);
 
   const crowd = def.crowd ? new Crowd(def.crowd, density) : null;
-  if (crowd) scenery.add(crowd.mesh);
+  if (crowd) scenery.add(crowd.group);
 
   return {
     def,

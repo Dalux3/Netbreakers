@@ -11,15 +11,15 @@ describe('Regeln (§3)', () => {
     expect(give(r, 0, 1).setOver).toBe(false);
     expect(give(r, 0, 1)).toEqual({ setOver: true, matchOver: true });
   });
-  it('Maximum 21', () => {
+  it('kein Punktedeckel: weiter bis 2 Punkte Vorsprung (FIVB 6.2)', () => {
     const r = new Rules(1);
     give(r, 0, 14);
     give(r, 1, 14);
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 10; i++) {
       give(r, 0, 1);
       give(r, 1, 1);
     }
-    expect([...r.points]).toEqual([20, 20]);
+    expect(give(r, 1, 1).setOver).toBe(false);
     expect(give(r, 1, 1).setOver).toBe(true);
   });
   it('Best of 3 und Satz-/Matchball', () => {

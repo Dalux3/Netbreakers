@@ -32,7 +32,7 @@ export class Control {
     const ranked = m
       .teamPlayers(0)
       .filter((p) => p.id !== this.playerId)
-      .sort((a, b) => arrivalTime(a, m.teams[0].stats, ref.x, ref.z) - arrivalTime(b, m.teams[0].stats, ref.x, ref.z));
+      .sort((a, b) => arrivalTime(a, a.stats, ref.x, ref.z) - arrivalTime(b, b.stats, ref.x, ref.z));
     this.set(m, ranked[0]!.id);
     this.lockUntil = m.tick + BALANCE.switch.manualTicks;
   }

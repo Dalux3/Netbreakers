@@ -1,4 +1,4 @@
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 type Raw = Record<string, unknown>;
 
@@ -6,6 +6,8 @@ type Raw = Record<string, unknown>;
 export const MIGRATIONS: Record<number, (d: Raw) => Raw> = {
   // v1 speicherte Fähigkeiten als Liste, v2 als Stufen je Fähigkeit
   1: (d) => ({ ...d, abilities: Array.isArray(d.abilities) ? Object.fromEntries((d.abilities as string[]).map((id) => [id, 1])) : d.abilities }),
+  // v3: Aufschlag ist ein eigener Wert (vorher Teil von Power)
+  2: (d) => (d.training && typeof d.training === 'object' ? { ...d, training: { serve: (d.training as Raw).power, ...(d.training as Raw) } } : d),
 };
 
 export function migrate(raw: Raw): Raw {

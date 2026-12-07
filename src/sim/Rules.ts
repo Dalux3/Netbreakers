@@ -12,6 +12,8 @@ export class Rules {
   history: [number, number][] = [];
   serving: TeamId;
   serverIndex: [number, number] = [0, 0];
+  /** Wer den laufenden Satz mit Aufschlag begonnen hat */
+  private first: TeamId;
 
   constructor(
     readonly bestOf: number = 1,
@@ -20,10 +22,17 @@ export class Rules {
     serving: TeamId = 0,
   ) {
     this.serving = serving;
+    this.first = serving;
+  }
+
+  /** Entscheidungssatz (FIVB 6.3.2): beide Teams brauchen noch genau einen Satz */
+  get deciding(): boolean {
+    return this.bestOf > 1 && this.sets[0] === this.setsNeeded - 1 && this.sets[1] === this.setsNeeded - 1;
   }
 
   private wins(a: number, b: number): boolean {
-    return a >= this.cap || (a >= this.target && a - b >= 2);
+    const target = this.deciding ? Math.min(15, this.target) : this.target;
+    return a >= this.cap || (a >= target && a - b >= 2);
   }
 
   get setsNeeded(): number {
@@ -50,9 +59,11 @@ export class Rules {
     return { setOver, matchOver: this.winner !== null };
   }
 
-  nextSet(): void {
+  /** FIVB 12.1: der erste Aufschlag wechselt je Satz, vor dem Entscheidungssatz wird neu gelost */
+  nextSet(toss?: TeamId): void {
     this.points = [0, 0];
-    this.serving = (this.history.length % 2) as TeamId;
+    this.first = this.deciding && toss !== undefined ? toss : other(this.first);
+    this.serving = this.first;
   }
 
   isSetPoint(team: TeamId): boolean {

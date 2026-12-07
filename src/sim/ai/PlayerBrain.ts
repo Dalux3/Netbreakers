@@ -1,9 +1,9 @@
 import { BALANCE } from '../../data/balance';
 import type { Command } from '../Commands';
-import { formationSpot, type FormationName } from '../Formation';
+import { homeSpot, isFrontRow, toWorld, type FormationName } from '../Formation';
 import { sign } from '../Rules';
 import { jumpVelocity, steer } from '../Player';
-import { servePower } from '../Serve';
+import { servePower, serveSpot } from '../Serve';
 import type { Player } from '../types';
 import { sampleServePower } from './Difficulty';
 import type { Plan, TeamBrain } from './TeamBrain';
@@ -15,20 +15,30 @@ export function thinkPlayer(brain: TeamBrain, p: Player, out: Command[]): void {
   const m = brain.m;
   if (m.phase === 'serve') return thinkServe(brain, p, out);
   if (m.phase !== 'rally') {
-    const spot = formationSpot('defense', p.team, p.id % 6);
+    // Nach dem Punkt direkt in die Aufstellung für den nächsten Aufschlag gehen
+    const spot = m.phase === 'point' ? serveSpot(m, p) : homeSpot(m, p, 'defense');
     if (m.phaseT > 60) move(p, spot.x, spot.z, out);
     return;
   }
   const plan = brain.plan;
   if (plan.primary === p.id) return thinkPrimary(brain, p, plan, out);
-  if (plan.kind === 'block' && plan.blockers.includes(p.id) && p.role !== 'L') return thinkBlock(brain, p, plan, out);
+  if (plan.kind === 'block' && plan.blockers.includes(p.id)) return thinkBlock(brain, p, plan, out);
 
   let formation: FormationName = 'defense';
   if (plan.primary >= 0 || plan.kind === 'cover') formation = plan.kind === 'receive' ? 'receive' : 'attack';
-  const spot = formationSpot(formation, p.team, p.id % 6);
-  // Aushelfen, wenn der Ball direkt neben einem landet und der Zuständige ihn nicht bekommt
+  let spot = homeSpot(m, p, formation);
+  // Hinterfeld-Zuspieler läuft während der Annahme ans Netz
+  if (p.role === 'S' && plan.kind === 'receive') spot = toWorld(p.team, 0.9, 1.3);
+  const lead = plan.primary >= 0 ? m.player(plan.primary) : null;
+  // Absicherung: ist der Mensch zuständig, rückt ein Mitspieler nach und übernimmt, falls der zu weit weg ist
+  if (lead && m.isHuman(lead) && plan.backup === p.id && plan.kind !== 'block') {
+    const keep = Math.hypot(lead.x - plan.x, lead.z - plan.z) > 1.5 ? 0 : 1.2;
+    const d = Math.hypot(p.x - plan.x, p.z - plan.z) || 1;
+    spot = { x: plan.x + ((p.x - plan.x) / d) * Math.min(keep, d), z: plan.z + ((p.z - plan.z) / d) * Math.min(keep, d) };
+  }
+  // Aushelfen, wenn der Zuständige den Ball nicht erreicht
   const w = p.window;
-  if (w && w.kind === 'bump' && plan.primary >= 0 && !m.player(plan.primary).window && !m.player(plan.primary).pending && w.tick - m.tick <= 1 && !m.isHuman(m.player(plan.primary))) {
+  if (w && w.kind !== 'spike' && lead && !lead.window && !lead.pending && w.tick - m.tick <= 1) {
     out.push({ type: 'action', playerId: p.id, phase: 'press' });
   }
   move(p, spot.x, spot.z, out);
@@ -45,12 +55,14 @@ function thinkPrimary(brain: TeamBrain, p: Player, plan: Plan, out: Command[]): 
   let x = plan.x + plan.errX;
   let z = plan.z + plan.errZ;
   if (plan.kind === 'attack') {
-    const apex = Math.round((jumpVelocity(m.teams[p.team].stats, m.abilities.jumpMul(p.team)) / BALANCE.ball.gravity) * 60);
+    const apex = Math.round((jumpVelocity(p.stats, m.abilities.jumpMul(p.team)) / BALANCE.ball.gravity) * 60);
     z = plan.z + side * 0.35;
     x = plan.x + plan.errX * 0.5;
     // Anlauf: erst hinter dem Treffpunkt warten, dann hineinlaufen
     if (left > apex + 26) z = plan.z + side * 2.2;
-    if (left <= apex + plan.jumpError && p.y <= 0 && Math.hypot(plan.x - p.x, plan.z - p.z) < 2) out.push({ type: 'jump', playerId: p.id });
+    const legal = isFrontRow(m, p) || p.z * side > 3.05;
+    if (!legal) z = side * Math.max(3.4, z * side);
+    if (legal && left <= apex + plan.jumpError && p.y <= 0 && Math.hypot(plan.x - p.x, plan.z - p.z) < 2) out.push({ type: 'jump', playerId: p.id });
   }
   move(p, x, z, out);
   const w = p.window;
@@ -73,7 +85,7 @@ function thinkBlock(brain: TeamBrain, p: Player, plan: Plan, out: Command[]): vo
   const x = plan.blockX + offset + plan.errX;
   move(p, x, side * 0.55, out);
   if (rank > 1) return;
-  const apex = Math.round((jumpVelocity(m.teams[p.team].stats) / BALANCE.ball.gravity) * 60);
+  const apex = Math.round((jumpVelocity(p.stats) / BALANCE.ball.gravity) * 60);
   const jumpAt = plan.blockTick + 7 - apex + plan.jumpError + rank * 2;
   if (m.tick >= jumpAt && m.tick < jumpAt + 8 && Math.abs(p.x - x) < 1.2 && Math.abs(p.z) < 1.5) out.push({ type: 'jump', playerId: p.id });
 }
@@ -81,7 +93,7 @@ function thinkBlock(brain: TeamBrain, p: Player, plan: Plan, out: Command[]): vo
 function thinkServe(brain: TeamBrain, p: Player, out: Command[]): void {
   const m = brain.m;
   if (p.id !== m.serverId) {
-    const spot = formationSpot(p.team === m.rules.serving ? 'serving' : 'receive', p.team, p.id % 6);
+    const spot = serveSpot(m, p);
     return move(p, spot.x, spot.z, out);
   }
   const d = m.teams[p.team].difficulty;
