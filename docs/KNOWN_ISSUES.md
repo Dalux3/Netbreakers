@@ -1,30 +1,18 @@
-# Bekannte Probleme
+# Offene Prüfungen · 16.12.2026
 
-## Nicht geprüft
-- **Spielgefühl** wurde nie von einem Menschen getestet. Timing-Fenster, Laufwege und Schwierigkeit sind nur per Bot-Simulation abgestimmt.
-- **Echtes Handy:** Touch und FPS wurden nur in Chromium mit Handy-Viewport auf einem Desktop-Grafikchip geprüft.
-- **Audio** wurde nie gehört, nur fehlerfrei ausgeführt.
-- **Spielzeiten aus §10.4** (Liga 1 in ~15 Min. usw.) sind nicht gemessen.
-- **Tutorial-Garantie** (erster Power Spike ist ein Punkt) hat keinen eigenen Test.
-- **Neue Schwierigkeit** (Balltempo, Zeitfenster, Aushilfe, Gegner) ist nicht von einem Menschen erprobt; Zahlen in `data/balance.ts` unter `ease`.
-- **Preise und Werte im Shop** sind geschätzt, nicht über eine Karriere durchgespielt.
-- **Upload zu CrazyGames** wurde nicht ausprobiert.
+## Geräte und Spielgefühl
 
-## Offen
-- FIVB-Regeln ohne Umsetzung: Libero, Auswechslungen, Auszeiten, Seitenwechsel, Netzberührung, Zurückspielen aus dem Aussenraum (10.1.2).
-- Der Aufschlag wird nach 8 Sekunden automatisch ausgeführt statt als Fehler gewertet.
-- Ein Rematch behält das Match-Format, mit dem das Match begonnen wurde.
-- Das Tutorial lässt sich wiederholen und gibt jedes Mal Münzen und Bank-Training.
-- Abwehr-Fähigkeiten der Tiers 1–3 helfen gegen Tier-4-Angriffe nur wenig (siehe `REPORT.md` §6).
-- Thousand Palms setzt die KI selten ein.
-- 1920×1080 mit Qualität «High» erreicht auf Intel-Onboard-Grafik nur etwa 44–54 FPS (alter Stand im selben Vergleich 52–59).
-- 2560×1440 mit fest eingestellter Qualität «High» läuft auf Intel-Onboard-Grafik mit etwa 44–48 FPS (vor der Aura-Überarbeitung gleich). «Auto» stuft nach einigen Sekunden herunter.
-- Die Kosmetik-Aurafarbe färbt die Flamme der eigenen Mannschaft; die Farbe der Fähigkeit zeigt sich dann in Einblendung, Aussenaura und Effekten.
-- Impact-Frames, Schnitte und Blitze sind kontrastreich. Es gibt keine eigene Einstellung gegen Blitzlicht, nur Cinematics «Off».
-- Heavenly Ascent: Die Kamera folgt dem Ball; Mitspieler können kurz die Sicht verdecken.
-- Thousand Palms und Awakened Spirit sind aus der weiten Kamera hell und wenig detailreich.
-- Bei 360 px Breite werden lange Teamnamen im Punktestand gekürzt.
-- Im Hochformat wirkt das Feld klein.
-- Der Build erzeugt eine kleine `DebugMenu`-Datei (2,6 KB), die bei `DEBUG = false` nie geladen wird.
-- Debug-Menü: «Trigger ability» spielt nur die Inszenierung, ohne Spielwirkung.
-- Das JavaScript liegt in einem Stück (rund 770 KB, 215 KB gzip).
+- Die Automatik wird in Chromium auf Intel-Grafik getestet. Feste hohe Qualität garantiert keine 60 FPS. Auf echter Mobilhardware stehen FPS, Daumenreichweite, Notch und thermische Drosselung aus.
+- Die Eingaben im Match unterstützen Standard-Gamepads. Für die Menüs ist Maus oder Touch vorgesehen. Das Tutorial zeigt eine abweichende Tastenbelegung an. Teile der statischen Hilfe beschreiben weiterhin die Standardbelegung.
+- Die reduzierte Darstellung ist kein Nachweis der Verträglichkeit für lichtempfindliche Spieler. Auch ohne Inszenierungen gibt es Bewegung und farbige Treffereffekte.
+- Für Musik und Geräusche fehlt eine menschliche Hörprobe. Siehe [Release-Checkliste](RELEASE.md).
+- Drei automatische Durchläufe bilden die reale Dauer einer Karriere mit Niederlagen, Einkäufen und Wiederholungen nicht ab. Marktpreise und neue Schwierigkeit sind noch nicht mit Spielern getestet.
+- Plattformvorschau und Upload sind ausstehend. Der Browser-Test verwendet den lokalen Vite-Server.
+
+## Bewusste Grenzen
+
+- Version 3 unterscheidet einen übersprungenen Einstieg mit späterem Match nicht von einer abgeschlossenen Einführung. Bei v3 mit Tutorial-Flag und gespielten Matches gibt es keine erneute Auszahlung. Neue Spielstände unterscheiden die Fälle.
+- Netzberührungen sind angenähert. Kein Libero, keine Rettung aus der gegnerischen Freizone. Der Seitenwechsel ist relativ zur mitwechselnden Spielperspektive dargestellt. Die freie Pause bleibt neben den Auszeiten erhalten.
+- Die Bank zeigt bis zu vier Plätze mit vereinfachten Figuren. Training und Aufstellung werden im Team-Menü verwaltet.
+- Der Tagesrekord ist lokal. Ein Profilwechsel oder ein verstelltes Gerätedatum kann den Tagesvergleich beeinflussen.
+- Das Debug-Menü ist im normalen Build ausgeschlossen. Die Entwicklerauswahl bereitet den echten Effekt beim nächsten passenden Kontakt vor.

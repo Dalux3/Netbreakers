@@ -72,4 +72,6 @@ Arbeitsweise siehe `CLAUDE.md`: jeder Meilenstein → typecheck/test/build/smoke
 - [ ] **M12.2 Werbe-Buttons** (§16) aktivieren.
 
 ## Später
-Online-Multiplayer (Bots füllen auf), Daily Challenge, Hard-Mode-Karriere, Deutsch.
+Online-Multiplayer (Bots füllen auf), Hard-Mode-Karriere, Deutsch.
+
+Die Daily Challenge ist seit dem 16.12.2026 über Quick Match spielbar. Weitere Änderungen siehe [Changelog](CHANGELOG.md).

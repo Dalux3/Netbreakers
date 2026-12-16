@@ -1,195 +1,56 @@
-# Abschlussbericht – SPIKE AWAKENING (Stand nach der ersten Rückmeldung, 2026-12-07)
+# SPIKE AWAKENING · Testbericht vom 16.12.2026
 
-Alle Meilensteine M0.1 bis M11.4 sind umgesetzt und abgehakt. Phase 12 (Werbung, SDK) wurde nicht begonnen.
-Letzter Lauf: `typecheck` ohne Fehler, 81/81 Tests, `build` ok, `smoke` ok (0 Konsolenfehler, 0 UI-Probleme), Simulation 13/13 Ziele.
+## Was sich beim Spielen ändert
 
-**Wichtig:** Alle Prüfungen sind automatisch. Ein Mensch hat das Spiel noch nicht gespielt. Beginne mit der Checkliste unten.
+Wer das Tutorial erneut öffnet, kann gefahrlos üben. Nur der erste Abschluss vergibt Münzen, Erfolge und Banktraining. Vor dem Rückspiel zeigt der Button das aktuell gewählte Format an. Die Position des Blocks hängt jetzt von der Bewegung beim Absprung ab. Die beiden Timingringe treffen sich im PERFECT-Fenster. Eine zweite Markierung zeigt die erwartete Übernahme an.
 
-## 0. Neu seit der ersten Rückmeldung
-- **Leichter:** langsamerer Ball und breitere Zeitfenster in den ersten Ligen, Mitspieler helfen aus (§5.3a).
-- **Tutorial:** Serve, Defend, Attack, Block; erneut spielbar über «How to Play».
-- **Grafik:** muskulöse Figuren, Publikum in jeder Halle, mehr Effekte.
-- **Kader:** Shop, Einzelwerte, Training auf der Bank (§10.3).
-- **Regelprüfung gegen FIVB 2025–2028:** behoben wurden fehlende Rotation, aufschlagender Libero, falscher erster Aufschlag in Satz 2,
-  der inoffizielle 21er-Deckel, nicht geahndeter Hinterfeld-Angriff und -Block, Bälle unter dem Netz oder ausserhalb der Antenne
-  und ein Angriff im gegnerischen Raum. Nicht abgebildete Regeln stehen in `KNOWN_ISSUES.md`.
+Über **Quick Match → Daily Challenge** beginnt ein kurzer Satz mit einer für den UTC-Tag festen Vorgabe. Der erste Sieg zahlt 100 Münzen. Weitere Versuche verbessern den lokalen Rekord. Der Kader für den Tag ist auch ohne Karrierefortschritt verfügbar.
 
-## 1. Test-Checkliste (nach Wichtigkeit)
-Start mit `npm run dev`. Für den allerersten Start den Browser-Speicher leeren oder ein privates Fenster nehmen.
+In der Pause vor dem Aufschlag stehen Auszeiten und Wechsel zur Verfügung. Die eigene Figur bleibt immer im Spiel. Wer eingewechselt wurde, erhält nach dem Match kein zusätzliches Banktraining. Die kurze erste Liga endet ab acht Punkten mit zwei Punkten Vorsprung. Unter Settings lassen sich Schwierigkeit, Tastenbelegung, Kontrast und die Reduktion von Blitzen und Kamerabewegung einstellen.
 
-### Kritisch
-- [ ] **Erste Minuten:** Tutorial (neuer Spielstand oder «How to Play»). Verstehst du Serve, Defend, Attack und Block? Wird der erste Power Spike ein Punkt?
-- [ ] **Schwierigkeit:** Ist Liga 1 jetzt gut schaffbar? Helfen die Mitspieler zu viel oder zu wenig?
-- [ ] **Kader und Shop:** Spieler kaufen, aufstellen, auf der Bank trainieren. Fühlen sich die Preise richtig an?
-- [ ] **Grundgefühl PC:** Annahme, Zuspiel, Angriff, Lob (antippen), Block, Aufschlag mit Kraftleiste. Fühlen sich die Timing-Fenster fair an?
-- [ ] **Automatischer Spielerwechsel:** Weisst du immer, wen du steuerst? Springt die Auswahl störend?
-- [ ] **Echtes Handy:** Joystick, HIT, JUMP, Fähigkeiten, Wechsel; hoch und quer; ruckelt es?
-- [ ] **Speichern:** Match gewinnen, etwas kaufen, Seite neu laden. Ist alles noch da?
+## Entwicklung und Prüfung
 
-### Wichtig
-- [ ] **Aura-Look:** Gefallen Posen, Flammen, Augen-Einblendung, Schnitte und schräge Kameras? Verdeckt etwas den Ball so lange, dass du nicht reagieren kannst? Ist das Blitzen angenehm?
-- [ ] **Dauer:** Liga 1 Team 1 bis Boss ungefähr 15 Minuten?
-- [ ] **Figuren:** Gefallen Muskeln, Gesichter und Publikum?
-- [ ] **Ton:** Musik im Menü, im Match, bei Satzball; Ballgeräusche; Pfiff; Publikum; Lautstärkeregler.
-- [ ] **Inszenierungen:** Im Training (Pause → Abilities) alle vier Slots durchprobieren, besonders die fünf Ultimates. Zu lang, zu hell, unlesbar?
-- [ ] **Gegner-Fähigkeiten:** Reicht die Warnung, um mit einer Abwehr-Fähigkeit zu reagieren?
-- [ ] **Karriere-Ablauf:** Münzen, Sterne, Freischaltungen (Slot 3, Slot 2, Tiers), Loadout ausrüsten, eigenen Charakter trainieren.
+- Ausgangspunkt `9afa184`. Installation, Typecheck, 81 Tests, Build und Browserlauf erfolgreich. Die Sandbox blockierte anfangs Unterprozesse. Nach der Ausführung mit den nötigen Rechten liefen sie durch. Ein Zwischenlauf brach beim Laden einer Seite ab. Die Produktion lädt inzwischen keine externen Schriftarten.
+- Spielcode `60e702d`. Typecheck, **97 Tests in zehn Dateien** und Build erfolgreich. 32 vorgegebene Startsituationen mit verschiedenen Seeds prüfen den ersten menschlichen Power Spike im Tutorial. Vor der Korrektur konnte die KI bei Seed 1 direkt zurückschlagen.
+- Die entpackte Release-ZIP lief mit blockiertem externem Netzwerk in einem Unterordner. Der Browser prüfte Tutorial, Touch-Pause, Wechsel zu Settings, Umbelegung von HIT auf V, Neuladen, Kontrastoption, reduzierte Effekte, Teamnamen und Tagesaufgabe. Testskript in `scripts/check-release.mjs`.
+- Release ca. 220 KiB. Spielcode 200,31 kB und Three.js 585,44 kB, komprimiert 76,87 und 144,50 kB. Kein DebugMenu-Chunk. Keine Veröffentlichung, Werbung oder SDK.
+- SHA-256 der Release-ZIP `e568bbc2356f536d9b31c47174cfd93371f212cfa0ba5601dc7c175cae768a83`.
 
-### Danach
-- [ ] Highlight-Replay erscheint nach starken Punkten und lässt sich antippen.
-- [ ] Pause mit Esc, Tab wechseln und zurück, Match verlassen.
-- [ ] Quick Match mit anderer Satzlänge, Kosmetik, Erfolge, alle Settings inkl. Reset.
-- [ ] Hallen 2–5 und der Abspann nach dem letzten Boss (Debug-Menü: `DEBUG = true`, «Unlock everything», Gegner wählen; der Abspann kommt nur beim ersten Sieg über «The Immortals»).
-- [ ] Thumbnails über `?thumb` ansehen: gefallen sie dir?
-- [ ] `npm run package` und Upload in die CrazyGames-Vorschau.
+## Rendering
 
-## 2. Was fertig ist
-- **Simulation:** deterministische Ballphysik mit Vorhersage, Regeln, 6 gegen 6 mit Rollen und Formationen, Timing-System, Block, Aufschlag.
-- **KI:** Team- und Spielerlogik, Zielwahl, Schwierigkeit je Liga, menschliche Fehler, Fähigkeiteneinsatz.
-- **24 Fähigkeiten** mit eigener Wirkung und Inszenierung, Stufen 1–5, Cooldowns, Spirit, Tier-Konter, Kurzversion, Gegner-Warnung.
-- **Karriere:** 5 Ligen, 25 Teams, Bosse, Freischaltungen, Münzen, Sterne, Kader mit Shop und Training, Loadout, Abspann.
-- **Modi und Extras:** Tutorial, Quick Match, Training Ground mit Übungen, Highlight-Replay, 10 Trikots, 10 Frisuren, 6 Auren, 5 Bälle, 25 Erfolge.
-- **Darstellung und Ton:** 5 Hallen mit Publikum, muskulöse Toon-Figuren mit Spitzfrisuren und Ausdrücken, prozedurale Animationen mit Aura-Haltungen,
-  Flammen-Auren, Augen-Einblendungen, generative Musik und Sounds.
-- **Release:** Thumbnail-Szene, Fehler-Handler, Auto-Qualität, `release/spike-awakening.zip`, README mit Upload-Anleitung.
+Chromium, Intel Graphics über Direct3D 11. Das Skript `scripts/profile.mjs` testete die alte Fassung dreimal mit wechselnder Reihenfolge bei 1920 × 1080. Jede Probe dauerte 1,8 Sekunden. Ein anderer Browserlauf war zeitweise aktiv, und die Spielszenen änderten sich. Die Werte zeigen Trends, keine isolierten GPU-Zeiten.
 
-## 3. Abweichungen vom Design und vom Arbeitsmodus
-- Commits sind teils über mehrere Meilensteine gebündelt; M5.1 und die Spielwirkungen aller Fähigkeiten wurden vorgezogen.
-- Fähigkeiten-Vorschau ist 2D-Canvas statt 3D-Mini-Cinematic.
-- Block hat keinen eigenen Tastendruck; der Sprungzeitpunkt zählt.
-- Kein Libero; Positionsfehler beim Aufschlag werden verhindert statt gepfiffen.
-- Neu: Ermüdung in langen Ballwechseln.
-- Eine zu schwache Abwehr-Fähigkeit behält die PERFECT-Chance, statt sicher zu scheitern (§7.1).
-- Zielhilfe läuft die letzten Schritte automatisch; das Tutorial hilft zusätzlich.
-- Satzbonus bei Münzen nur ohne Satzverlust (Auslegung von §10.2).
-- Eigene Sounds brauchen einen Eintrag in `public/audio/manifest.json`.
-- Sprache nur Englisch; Daily Challenge, Online, Hard Mode sind wie geplant «später».
-
-Begründungen: `DECISIONS.md`.
-
-## 4. Bekannte Probleme
-Vollständig in `KNOWN_ISSUES.md`. Die wichtigsten: Spielgefühl, echtes Handy, Ton und Spielzeiten sind ungeprüft.
-Einzelne grosse Inszenierungen sind hell oder werden kurz verdeckt.
-
-## 5. Gemessene Performance
-Playwright mit Chromium auf Intel-Grafik (integriert, Direct3D 11). Die Handy-Zeilen sind **Viewports auf diesem Rechner, kein echtes Gerät**.
-60 FPS ist hier die Bildschirm-Obergrenze.
-
-| Szene | FPS | Draw Calls | Qualität |
-|---|---|---|---|
-| Match 1920×1080 | 49–54 | 87–114 | high |
-| School Gym / City / Rooftop / Grand / Temple (1280×720) | 60 | 108 / 101 / 102 / 105 / 107 | high |
-| Höchstwert in den geprüften Inszenierungen | – | 125 | high |
-| Handy hoch 390×844 | 60 | 94 | medium |
-| Handy quer 844×390 | 60 | 94 | medium |
-| Klein 360×640 | 60 | 94 | medium |
-| Gross 2560×1440 («Auto» hat heruntergestuft) | 60 | 91 | medium |
-
-**1920×1080 liegt unter dem Ziel von 60 FPS.** Direkter Vergleich am 07.12., gleiche Bedingungen: alter Stand 52–59 FPS, neuer Stand 44–54 FPS.
-Ohne Bildraten-Begrenzung lagen beide bei 110–130 FPS ohne verlässlichen Unterschied (starkes Messrauschen).
-
-Budget (§18) für Draw Calls (unter 200 Desktop, unter 120 Handy): eingehalten.
-Download: 214 KB übertragen (ohne Google Fonts), Build 768 KB JavaScript (214 KB gzip) und 15 KB CSS; Budget 10 MB.
-Ladezeit bis zur Oberfläche: 0,8 s vom lokalen Server ohne Netzbremse (Budget 4 s). Über das Internet nicht gemessen.
-
-## 6. Bot-Simulation (§9.6)
-`npm run sim`, 504 Matches ohne Grafik, mit vollem Balltempo.
-
-#### Ziele (§9.6)
-| Kennzahl | Wert | Ziel | ok |
-|---|---|---|---|
-| Liga 2 schlägt Liga 1 | 96 % | ≥ 80 % | ja |
-| Liga 3 schlägt Liga 2 | 94 % | ≥ 80 % | ja |
-| Liga 4 schlägt Liga 3 | 96 % | ≥ 80 % | ja |
-| Liga 5 schlägt Liga 4 | 96 % | ≥ 80 % | ja |
-| Boss Liga 1 schlägt eigene Liga | 81 % | ≥ 65 % | ja |
-| Boss Liga 2 schlägt eigene Liga | 83 % | ≥ 65 % | ja |
-| Boss Liga 3 schlägt eigene Liga | 88 % | ≥ 65 % | ja |
-| Boss Liga 4 schlägt eigene Liga | 88 % | ≥ 65 % | ja |
-| Boss Liga 5 schlägt eigene Liga | 77 % | ≥ 65 % | ja |
-| Kontakte je Ballwechsel | 6.69 | 3–8 | ja |
-| Punkte durch Fehler | 27 % | 20–45 % | ja |
-| Hängende Matches / Ballwechsel | 0 | 0 | ja |
-| Jede Fähigkeit wird eingesetzt | 24/24 | 24/24 | ja |
-
-#### Paarungen
-| Paarung | Siegquote |
-|---|---|
-| L2 Harbor Sharks vs L1 Pinecrest Pandas | 92 % |
-| L2 Sunvale Comets vs L1 Maple Hornets | 92 % |
-| L2 Granite Golems vs L1 Brookside Badgers | 100 % |
-| L2 Velvet Vipers vs L1 Lakeview Otters | 100 % |
-| L3 Neon Phantoms vs L2 Harbor Sharks | 100 % |
-| L3 Crimson Tides vs L2 Sunvale Comets | 83 % |
-| L3 Jade Tigers vs L2 Granite Golems | 100 % |
-| L3 Frost Giants vs L2 Velvet Vipers | 92 % |
-| L4 Eclipse Order vs L3 Neon Phantoms | 92 % |
-| L4 Storm Riders vs L3 Crimson Tides | 100 % |
-| L4 Golden Lions vs L3 Jade Tigers | 100 % |
-| L4 Shadow Monks vs L3 Frost Giants | 92 % |
-| L5 Void Walkers vs L4 Eclipse Order | 100 % |
-| L5 Solar Kings vs L4 Storm Riders | 100 % |
-| L5 Mythic Stags vs L4 Golden Lions | 100 % |
-| L5 Astral Knights vs L4 Shadow Monks | 83 % |
-| Boss Ironwood Rhinos vs Pinecrest Pandas | 92 % |
-| Boss Ironwood Rhinos vs Maple Hornets | 75 % |
-| Boss Ironwood Rhinos vs Brookside Badgers | 92 % |
-| Boss Ironwood Rhinos vs Lakeview Otters | 67 % |
-| Boss Northgate Wolves vs Harbor Sharks | 75 % |
-| Boss Northgate Wolves vs Sunvale Comets | 92 % |
-| Boss Northgate Wolves vs Granite Golems | 83 % |
-| Boss Northgate Wolves vs Velvet Vipers | 83 % |
-| Boss Skyreach Titans vs Neon Phantoms | 92 % |
-| Boss Skyreach Titans vs Crimson Tides | 100 % |
-| Boss Skyreach Titans vs Jade Tigers | 83 % |
-| Boss Skyreach Titans vs Frost Giants | 75 % |
-| Boss Dragon Gate Academy vs Eclipse Order | 100 % |
-| Boss Dragon Gate Academy vs Storm Riders | 100 % |
-| Boss Dragon Gate Academy vs Golden Lions | 92 % |
-| Boss Dragon Gate Academy vs Shadow Monks | 58 % |
-| Boss The Immortals vs Void Walkers | 58 % |
-| Boss The Immortals vs Solar Kings | 100 % |
-| Boss The Immortals vs Mythic Stags | 67 % |
-| Boss The Immortals vs Astral Knights | 83 % |
-| Ø Match-Dauer (Spielminuten) | 4.4 |
-
-#### Fähigkeiten (3 Probematches je Fähigkeit)
-| Fähigkeit | Einsätze | Punkte |
+| Variante | FPS je Probe | Median |
 |---|---|---|
-| powerSpike | 22 | 11 |
-| jumpFloat | 12 | 1 |
-| quickSet | 31 | 17 |
-| rollingDig | 19 | 0 |
-| wallUp | 11 | 0 |
-| thunderServe | 13 | 2 |
-| spiralShot | 24 | 12 |
-| feintStrike | 21 | 14 |
-| mirrorStep | 14 | 0 |
-| ironPalms | 16 | 0 |
-| meteorServe | 18 | 8 |
-| phantomSpike | 10 | 4 |
-| gravitySet | 30 | 15 |
-| guardianAura | 11 | 0 |
-| skyFortress | 13 | 0 |
-| dragonSpike | 9 | 1 |
-| stormServe | 10 | 3 |
-| timeStopSet | 13 | 11 |
-| absoluteReceive | 10 | 0 |
-| deadSerious | 9 | 6 |
-| heavenlyAscent | 5 | 5 |
-| blackHole | 8 | 4 |
-| awakenedSpirit | 6 | 2 |
-| thousandPalms | 1 | 0 |
+| High | 35 / 51 / 53 | 51 |
+| Ohne Umrisse | 41 / 56 / 51 | 51 |
+| Ohne Aktualisierung der Tribüne | 51 / 53 / 52 | 52 |
+| Ohne Zeichnen der Partikel | 51 / 51 / 54 | 51 |
+| Direkt ohne Postprocessing | 52 / 60 / 58 | 58 |
+| Ohne Renderaufruf | 60 / 60 / 61 | 60 |
 
-### Wirkung der Abwehr-Fähigkeiten
-Gemessen am 05.12., vor den Regeländerungen vom 07.12., und seither nicht wiederholt.
-Anteil abgewehrter Dragon Spikes (Tier 4), je 150 Matches zwischen gleich starken Teams. Ohne Abwehr-Fähigkeit: 18 %.
+Die Dauer der Hauptthread-Aufgaben lag ohne Renderaufruf bei 106–201 ms pro Probe, mit High bei 436–718 ms. Der direkte Renderpfad spart die Bloom- und Ausgabepässe sowie das zusätzliche Renderziel. Welche davon wie teuer sind, lässt sich daraus nicht einzeln bestimmen. Die grobe JS-Heap-Messung zeigte keine Änderung auf ganze MB. Sie erfasst keine einzelnen GC-Pausen. Automatik reagiert jetzt schon bei anhaltend weniger als 57 FPS auf High. Mittlere und niedrige Stufen begrenzen die Pixelzahl stärker.
 
-| Rolling Dig | Wall Up | Mirror Step | Iron Palms | Guardian Aura | Sky Fortress | Absolute Receive | Thousand Palms |
-|---|---|---|---|---|---|---|---|
-| 21 % | 20 % | 21 % | 19 % | 27 % | 28 % | 54 % | 33 % |
+Der letzte Smoke-Test spielte einen Satz bis 12 zu 15 mit 27 Ballwechseln. Keine Konsolenfehler oder durch den Test erkannten UI-Probleme. Lokal 567 ms bis zur Oberfläche, 220 KiB übertragen. Einzelne Stichproben in Chromium, keine garantierten Mindestwerte. Alle Handyformate wurden am Desktop emuliert.
 
-Die Messung hat vor dem Abschluss zwei Fehler gezeigt, beide behoben: Eine schwache Abwehr-Fähigkeit senkte die Chance
-unter den Wert ohne Fähigkeit, und Thousand Palms schützte beim ersten Kontakt nicht.
-Die Fähigkeiten der unteren Tiers helfen gegen einen Tier-4-Angriff nur wenig. Gegen schwächere Angriffe wurde nicht einzeln gemessen.
-Das Messskript war einmalig und liegt nicht im Repo.
+| Fenster | FPS | Draw Calls | Qualität |
+|---|---:|---:|---|
+| 1920 × 1080 | 59,06 | 127 | high |
+| 390 × 844 | 60,01 | 98 | medium |
+| 844 × 390 | 60,01 | 98 | medium |
+| 360 × 640 | 60,00 | 101 | medium |
+| 2560 × 1440 | 60,00 | 98 | medium |
+
+## Karriere und Balance
+
+504 KI-Matches, 13 von 13 Zielwerten erreicht. 6,74 Kontakte pro Ballwechsel, 27 % Fehlerpunkte, keine Hänger. Höhere Liga gegen tiefere 94–100 %, Bosse gegen eigene Liga 71–90 %. Alle 24 Fähigkeiten wurden verwendet. Thousand Palms wurde achtmal statt einmal ausgelöst. Die Spalte für Fähigkeitspunkte zählt keine geretteten Bälle. Vollständige Ergebnisse in [smoke/sim.md](../smoke/sim.md).
+
+Die fünf Antritte in Liga 1 dauerten im Mittel 15,45 Simulationsminuten. In den drei Läufen lag die Spanne bei 12,17–20,38 Minuten. Das ist keine Messung an Menschen. Die [Entscheidungen](DECISIONS.md) erläutern auch die beiden Wirtschaftsmodelle und die vereinfachten Regeln.
+
+## Was noch menschliches Feedback braucht
+
+1. Mit neuem Profil Tutorial und ein Ligaspiel spielen. Ist klar, wer übernimmt und wann der Ball getroffen werden soll?
+2. Auf einem Handy im Hoch- und Querformat aufschlagen, blocken und zielen. Sind alle Bewegungen mit den Daumen erreichbar?
+3. Die Tagesaufgabe wiederholen, den Ton mit Kopfhörern prüfen und ein Match mit echtem Controller starten.
+
+Die [Release-Checkliste](RELEASE.md) enthält die Hörprobe. [Offene Punkte](KNOWN_ISSUES.md) beschreiben die Grenzen des Tests. Für die nächste Runde sind ein Test auf tatsächlicher Mobilhardware, eine beobachtete Karriere mit Einkäufen und eine Hörprobe mit anschliessender Mix-Korrektur am wertvollsten.

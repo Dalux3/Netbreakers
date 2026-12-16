@@ -5,6 +5,10 @@
 
 ---
 
+## Nachtrag 16.12.2026
+
+Für den aktuellen Stand gelten zusätzlich die [Entscheidungen vom 16.12.](DECISIONS.md). Der kurze Einstieg in Liga 1 endet ab acht Punkten bei zwei Punkten Vorsprung. Tagesaufgabe, Controller, Tastenbelegung, automatische Hilfen, Wechsel, Auszeiten, Blockrichtung und die neuen Darstellungsoptionen sind umgesetzt. Die Abschnitte darunter dokumentieren den ursprünglichen Entwurf.
+
 ## §1 Überblick
 
 | | |

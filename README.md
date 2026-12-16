@@ -36,6 +36,17 @@ Der Smoke-Test startet Chromium mit GPU-Flags für Windows (`--use-angle=d3d11`)
 | Spieler wechseln | Q, Tab | ⇄ |
 | Pause | Esc | Pause-Knopf |
 
+Tasten in Settings umbelegen. Beim Block vor dem Absprung seitlich steuern. Beim Angriff antippen für einen Lob, halten für den harten Schlag. Am goldenen Randziel kann der Ball von den Händen ins Aus prallen.
+
+Standard-Gamepad im Match mit linkem Stick zum Laufen und rechtem zum Zielen, A für HIT, B für JUMP, X für Wechsel, LB/RB/LT/RT für die vier Fähigkeiten und Start für Pause.
+
+## Neue Spieloptionen
+- Quick Match → Daily Challenge für einen festen Tagesgegner und eine tägliche Siegprämie.
+- Career oder Quick Match → Pause zwischen Punkten für Wechsel und Auszeiten.
+- Settings → Difficulty, Reduce flashes & shake und High contrast teams.
+- `node --import tsx scripts/career.ts` prüft Spielzeiten und Kaufkraft. `node scripts/profile.mjs` nach dem Build vergleicht Renderpfade.
+- `node scripts/check-release.mjs release/check` prüft die nach `release/check` entpackte Release-ZIP lokal in Chromium.
+
 ## Debug
 `DEBUG = true` in `src/config.ts` setzen, dann `F1` (Menü), `H` (Hitboxen), `T` (Thumbnail-Szene).
 Die Thumbnail-Szene geht auch ohne Debug über `?thumb` in der Adresse.
@@ -55,7 +66,7 @@ Die IDs stehen in `src/audio/Synth.ts` (`SOUNDS`).
 
 Diese Anleitung wurde nicht mit einem echten Upload geprüft.
 Das Spiel enthält **keine Werbung und kein CrazyGames-SDK**. Das ist Phase 12 in `docs/ROADMAP.md`.
-Die Schriften kommen von Google Fonts; ohne Netz greift die Ersatzschrift.
+Die Oberfläche nutzt lokale Systemschriften. Die Prüfliste steht in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Dokumente
 `docs/GAME_DESIGN.md` (was), `docs/ROADMAP.md` (Reihenfolge), `docs/REPORT.md` (Stand und Test-Checkliste),
