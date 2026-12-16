@@ -1,3 +1,4 @@
+import { scorePoint } from './Scoring';
 import { BALANCE } from '../data/balance';
 import { formationSpot, homeSpot, rotationSpot, toWorld } from './Formation';
 import type { Match } from './Match';
@@ -22,6 +23,8 @@ export function serveSpot(m: Match, p: Player): Point2 {
 
 export function startServe(m: Match): void {
   m.phase = 'serve';
+  m.blockerId = -1;
+  m.blockLean = m.toolSide = 0;
   m.phaseT = 0;
   m.serveCharge = -1;
   m.rallyContacts = m.rallyTicks = 0;
@@ -59,6 +62,7 @@ export const servePower = (m: Match): number => (m.serveCharge < 0 ? 0 : Math.mi
 
 export function stepServe(m: Match): void {
   const p = m.player(m.serverId);
+  if (m.strictServe && m.phaseT > S.autoTicks) return scorePoint(m, other(p.team), 'error', '8 SECOND FAULT');
   if (m.serveCharge >= 0) {
     m.serveCharge++;
     // volle Leiste wird kurz gehalten, dann automatisch geschlagen
@@ -86,7 +90,7 @@ export function stepServe(m: Match): void {
 }
 
 export function releaseServe(m: Match, aim: Point2 | null): void {
-  if (m.phase !== 'serve' || m.serveCharge < 0) return;
+  if (m.phase !== 'serve' || m.serveCharge < 0 || (m.strictServe && m.phaseT > S.autoTicks)) return;
   const p = m.player(m.serverId);
   const power = servePower(m);
   const jumped = p.y > 0.15;

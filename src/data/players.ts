@@ -39,9 +39,9 @@ const ROWS: Row[] = [
   ['kael', 'Kael', 2600, 'Power ace', 'mohawk', '#2f4a8f', '#d99c6c', [14, 11, 12, 9, 8, 7]],
   ['nadia', 'Nadia', 3000, 'Nothing drops', 'ponytail', '#6b2f7d', '#7a4b30', [8, 9, 10, 14, 15, 11]],
   ['orin', 'Orin', 4200, 'Sky hitter', 'cloud', '#dfe3e8', '#ffd9b8', [14, 12, 17, 12, 10, 9]],
-  ['titan', 'Titan', 6500, 'Pure muscle', 'crop', '#c58b3c', '#a86f48', [19, 16, 15, 12, 13, 10]],
+  ['titan', 'Titan', 5900, 'Pure muscle', 'crop', '#c58b3c', '#a86f48', [19, 16, 15, 12, 13, 10]],
   ['seraph', 'Seraph', 8000, 'Flawless', 'long', '#dfe3e8', '#f2c198', [15, 16, 16, 16, 16, 17]],
-  ['zero', 'Zero', 12000, 'The monster', 'flame', '#f2d36b', '#d99c6c', [20, 19, 19, 17, 17, 14]],
+  ['zero', 'Zero', 10500, 'The monster', 'flame', '#f2d36b', '#d99c6c', [20, 19, 19, 17, 17, 14]],
 ];
 
 export const PLAYERS: readonly Recruit[] = ROWS.map(([id, name, price, tag, hair, hairColor, skin, v]) => ({

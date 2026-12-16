@@ -79,10 +79,10 @@ export class Rig {
       const size = [h[3] * HAIR_FIT[0], h[4] * HAIR_FIT[1], h[5] * HAIR_FIT[2]] as const;
       n.position.set(h[0] * HAIR_FIT[0], HEAD_Y + h[1] * HAIR_FIT[1], h[2] * HAIR_FIT[2]);
       n.scale.set(...size);
-      n.rotation.set(h[7] ?? 0, 0, h[6] ?? 0);
+      n.rotation.set(h[7] ?? 0, h[0] * 0.65, (h[6] ?? 0) - h[0] * 0.19);
     }
     for (const [side, s] of [['L', 1], ['R', -1]] as const) {
-      const arm = joint(`arm${side}`, spine, s * 0.35, 0.52);
+      const arm = joint(`arm${side}`, spine, s * 0.334, 0.52);
       part(arm, 'upperArm', look.skin, bulk);
       const fore = joint(`fore${side}`, arm, 0, -0.34);
       part(fore, 'forearm', look.skin, bulk);
@@ -92,7 +92,7 @@ export class Rig {
       part(leg, 'shortsLeg', look.shorts, bulk);
       const shin = joint(`shin${side}`, leg, 0, -0.45);
       part(shin, 'shin', look.skin, bulk);
-      part(shin, 'kneepad', look.trim, bulk);
+      part(shin, 'kneepad', look.trim, bulk * 1.08);
       part(shin, 'shoe', '#f2f2f2');
     }
     const facePatch = loft(SHAPES.head, 16, 12, { arc: [-1.05, 1.05], height: [0.062, 0.272], lift: 0.004 }).translate(0, -EYE.y, -EYE.z);

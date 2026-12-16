@@ -53,13 +53,21 @@ export class CinematicPlayer {
 
   constructor(private s: Stage) {}
 
+  setBatch(batch: CharacterBatch): void { this.s.batch = batch; }
+
   get busy(): boolean {
     return this.active !== null;
   }
 
   /** Bei Nahaufnahmen ist nur dieser Spieler zu sehen (-1 = alle) */
+  get heroShot(): boolean {
+    const a = this.active;
+    return !!a && !a.quiet && !a.released && (a.preset.start.includes('palms') || a.preset.start.includes('spirit'));
+  }
+
   get solo(): number {
-    return this.active && !this.active.released && !this.active.quiet && this.active.preset.camera === 'face' ? this.active.player : -1;
+    if (this.heroShot) return this.active!.player;
+    return this.active && !this.active.quiet && (this.active.preset.camera === 'sky' || (!this.active.released && this.active.preset.camera === 'face')) ? this.active.player : -1;
   }
 
   /** Spieler, der gerade seine Fähigkeiten-Pose zeigt */
@@ -74,7 +82,7 @@ export class CinematicPlayer {
   /** Die Kamera steht vor dem Spieler, das Netz wäre im Weg */
   get frontal(): boolean {
     const a = this.active;
-    return !!a && !a.released && !a.quiet && ['face', 'low', 'orbit'].includes(a.preset.camera);
+    return this.heroShot || !!a && !a.released && !a.quiet && ['face', 'low', 'orbit'].includes(a.preset.camera);
   }
 
   play(id: string, player: number, level: number, enemy: boolean): void {
@@ -236,10 +244,10 @@ export class CinematicPlayer {
         const { obj, mat } = batch.ghost(player, color, 0.55);
         const origin = follow().clone();
         effects.add(obj, life + 0.8, (k, t) => {
-          const s = 2.9 + Math.sin(t * 3) * 0.06;
+          const s = 1.95 + Math.sin(t * 3) * 0.06;
           obj.scale.setScalar(s);
           obj.position.set(origin.x * (1 - s), origin.y * (1 - s) - 0.3, origin.z * (1 - s) + side * 1.3);
-          mat.opacity = 0.55 * Math.min(1, k * 4) * Math.min(1, (1 - k) * 3);
+          mat.opacity = 0.32 * Math.min(1, k * 4) * Math.min(1, (1 - k) * 3);
         });
         break;
       }

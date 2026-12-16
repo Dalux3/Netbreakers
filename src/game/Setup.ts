@@ -11,10 +11,11 @@ import type { Kit } from '../view/Looks';
 import { members } from './Roster';
 import { activeLoadout } from './Shop';
 
-export type MatchKind = 'career' | 'quick' | 'training' | 'tutorial';
+export type MatchKind = 'career' | 'quick' | 'training' | 'tutorial' | 'daily';
 
 export interface MatchConfig {
   kind: MatchKind;
+  daily?: { day: string; seed: number; pace: number };
   opponent: TeamDef;
   bestOf: number;
   target: number;
@@ -24,7 +25,7 @@ export interface MatchConfig {
 
 export function careerConfig(t: TeamDef): MatchConfig {
   const league = LEAGUES[t.league - 1]!;
-  return { kind: 'career', opponent: t, bestOf: league.bestOf, target: BALANCE.rules.setPoints, cap: BALANCE.rules.setCap, arena: league.arena };
+  return { kind: 'career', opponent: t, bestOf: league.bestOf, target: t.league === 1 ? BALANCE.rules.beginnerPoints : BALANCE.rules.setPoints, cap: BALANCE.rules.setCap, arena: league.arena };
 }
 
 export function playerSide(s: SaveData): SideSetup {
@@ -36,6 +37,10 @@ export function playerSide(s: SaveData): SideSetup {
 
 export function sidesFor(s: SaveData, c: MatchConfig): [SideSetup, SideSetup] {
   const home = playerSide(s);
+  if (c.daily) {
+    const preset = sideOf(c.opponent);
+    return [{ ...preset, name: TEXTS.homeTeam, loadout: {slots:['powerSpike','quickSet','rollingDig','thousandPalms'], levels:[3,3,3,3]} }, sideOf(c.opponent)];
+  }
   // Das Tutorial gibt den Abwehr-Slot schon vorab
   if (c.kind === 'tutorial') home.loadout = { slots: ['powerSpike', null, 'rollingDig', null], levels: [1, 1, 1, 1] };
   const away = sideOf(c.opponent);
@@ -44,13 +49,19 @@ export function sidesFor(s: SaveData, c: MatchConfig): [SideSetup, SideSetup] {
 }
 
 export function kitsFor(s: SaveData, c: MatchConfig): [Kit, Kit] {
+  if (s.settings.contrast) return [{ primary:'#0664cf', secondary:'#ffffff' }, { primary:'#ffb000', secondary:'#171325' }];
   const jersey = cosmetic(s.cosmetics.jersey);
   return [
     { primary: jersey.a, secondary: jersey.b, hair: s.cosmetics.hair.split(':')[1] },
-    { primary: c.opponent.primary, secondary: c.opponent.secondary },
+    { primary: c.opponent.primary, secondary: c.opponent.boss ? '#ffcf54' : c.opponent.secondary },
   ];
 }
 
 export function formatFor(c: MatchConfig, format: SaveData['settings']['format']): MatchConfig {
-  return format === 'official' && (c.kind === 'career' || c.kind === 'quick') ? { ...c, ...BALANCE.official } : c;
+  return format === 'official' && (c.kind === 'career' || c.kind === 'quick') ? { ...c, ...BALANCE.official, cap: Infinity } : c;
+}
+
+export function helpFactor(s: SaveData): number {
+  const form = Math.trunc(s.form / 2);
+  return BALANCE.difficulty[s.settings.difficulty] * (1 - form * 0.08);
 }

@@ -84,7 +84,7 @@ export function juice(view: GameView): void {
     const p = m.player(e.playerId);
     if (!m.isHuman(p)) return;
     audio.play('whiff');
-    popups.add('MISS', 'timing miss', p.x, p.y + 2.4, p.z);
+    popups.add(e.reason ?? 'MISS', 'timing miss', p.x, p.y + 2.4, p.z);
   });
   m.events.on('jump', (e) => {
     const p = m.player(e.playerId);
@@ -93,6 +93,7 @@ export function juice(view: GameView): void {
     effects.shockwave(p.x, p.z, '#d8c8aa', 0.75, 0.28);
   });
   m.events.on('block', (e) => {
+    if (m.isHuman(m.player(e.playerId)) && !e.stuff) popups.add('TOUCH', 'timing good', e.x, e.y + 0.8, e.z);
     audio.play('block', e.stuff ? 1.2 : 1);
     director.shake(e.stuff ? 0.26 : 0.1);
     particles.burst(e.x, e.y, e.z, { color: '#ffffff', count: 24, speed: 4.5, size: 0.07, life: 0.35 });

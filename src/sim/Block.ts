@@ -22,7 +22,7 @@ export function checkBlock(m: Match, prevZ: number): void {
   if (b.y < 2.2 || Math.abs(b.x) > BALANCE.court.halfW + 0.3) return;
   const width = BALANCE.reach.blockW * m.abilities.blockMul(team);
   const hands = m.teamPlayers(team).filter(
-    (p) => p.y > 0.15 && Math.abs(p.z) < 1.3 && Math.abs(p.x - b.x) <= width * p.scale && b.y <= p.y + standReach(p) + 0.2,
+    (p) => p.y > 0.15 && Math.abs(p.z) < 1.3 && Math.abs(p.x + (m.blockerId === p.id ? m.blockLean * BALANCE.tactics.lean : 0) - b.x) <= width * p.scale && b.y <= p.y + standReach(p) + 0.2,
   );
   if (!hands.length) return;
   hands.sort((a, c) => timing(a) - timing(c));
@@ -55,7 +55,9 @@ function resolve(m: Match, p: Player, team: TeamId, attacker: TeamId, q: Quality
   const own = sign(team);
   let stuff = false;
   let land: TeamId = team;
-  if (effect.forceStuff || m.rng.chance(stuffChance)) {
+  if (m.toolSide && !effect.forceStuff && q !== 'perfect' && m.rng.chance(BALANCE.tactics.toolChance)) {
+    m.launch(m.toolSide * 15, 3, own * 2);
+  } else if (effect.forceStuff || m.rng.chance(stuffChance)) {
     stuff = true;
     land = attacker;
     const v = Math.max(4, Math.abs(b.vz) * 0.55) * effect.rebound;

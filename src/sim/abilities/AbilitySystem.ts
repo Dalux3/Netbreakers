@@ -240,6 +240,7 @@ export function resolveCounter(roll: number, attackTier: number, shield: number,
   if (unblockable) return shield >= 5;
   if (shield > 0) {
     if (shield >= attackTier) return true;
+    if (attackTier === 4 && roll < BALANCE.tierFourRescue[shield]!) return true;
     if (shield === attackTier - 1 && roll < 0.5) return true;
   }
   // Auch mit zu schwacher Fähigkeit bleibt die PERFECT-Chance: eine Abwehr-Fähigkeit schadet nie

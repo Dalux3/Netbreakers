@@ -127,6 +127,21 @@ async function checkUi(page, name) {
   await page.waitForTimeout(1200);
   await shot(page, 'desktop-training');
 
+  // Auswechslung vor dem ersten Aufschlag sowie Tagesaufgabe.
+  await page.evaluate(() => window.__debug.app.go('quick'));
+  await page.locator('.wide').first().click();
+  await page.evaluate(() => window.__debug.app.session.pause());
+  await page.getByRole('button', { name: /Substitute/i }).click();
+  if (!await page.getByRole('button',{name:/Substitute · 5/i}).count()) problems.push('substitution');
+  await page.getByRole('button',{name:'Resume',exact:true}).click();
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.__debug.app.go('quick'));
+  await page.locator('.card .primary').click();
+  if (!await page.evaluate(() => window.__debug.app.session.config.daily?.seed)) problems.push('daily');
+  await page.waitForTimeout(800);
+  await shot(page, 'daily');
+  await checkUi(page, 'daily');
+
   // 2) Automatischer Satz mit Darstellung
   await page.evaluate(() => {
     window.__result = window.__debug.autoMatch(1, 12);
@@ -163,7 +178,7 @@ async function checkUi(page, name) {
   const all = process.env.SMOKE_CINE === 'all';
   const ids = all
     ? await page.evaluate(() => ['powerSpike', 'jumpFloat', 'quickSet', 'rollingDig', 'wallUp', 'thunderServe', 'spiralShot', 'feintStrike', 'mirrorStep', 'ironPalms', 'meteorServe', 'phantomSpike', 'gravitySet', 'guardianAura', 'skyFortress', 'dragonSpike', 'stormServe', 'timeStopSet', 'absoluteReceive', 'deadSerious', 'heavenlyAscent', 'blackHole', 'awakenedSpirit', 'thousandPalms'])
-    : ['powerSpike', 'dragonSpike', 'deadSerious', 'thousandPalms', 'blackHole', 'awakenedSpirit'];
+    : ['powerSpike', 'dragonSpike', 'deadSerious', 'heavenlyAscent', 'thousandPalms', 'blackHole', 'awakenedSpirit'];
   let worst = 0;
   for (const id of ids) {
     await page.evaluate((x) => {

@@ -35,8 +35,8 @@ const OWN: Record<string, Own> = {
   deadSerious: { pose: 'stare', particles: 'light', sound: { charge: 'silence', hit: 'drop' }, width: 0.5, anticipation: 2.4, travel: 'wide', start: ['flat'], release: ['split', 'sparks'], impact: ['crater'] },
   heavenlyAscent: { particles: 'light', sound: { charge: 'bell', hit: 'drop' }, width: 0.45, camera: 'sky', travel: 'sky', start: ['aura', 'beam', 'clouds'], release: ['beam'], impact: ['crater', 'sparks'] },
   blackHole: { pose: 'cool', particles: 'mist', sound: { charge: 'bass', hit: 'drop' }, width: 0.4, camera: 'low', start: ['aura', 'blackhole'], release: ['blackhole'], grade: 'contrast(1.2) saturate(1.3) brightness(.85)' },
-  awakenedSpirit: { particles: 'light', sound: { charge: 'charge', hit: 'roar' }, width: 0.35, camera: 'wide', start: ['aura', 'spirit'], release: ['spirit'] },
-  thousandPalms: { particles: 'light', sound: { charge: 'gong', hit: 'gong' }, camera: 'wide', start: ['palms'], release: ['palms'] },
+  awakenedSpirit: { particles: 'light', sound: { charge: 'charge', hit: 'roar' }, width: 0.35, camera: 'orbit', frame: undefined, start: ['spirit'], release: ['spirit'] },
+  thousandPalms: { particles: 'light', sound: { charge: 'gong', hit: 'gong' }, camera: 'zoom', frame: undefined, start: ['palms'], release: ['palms'] },
 };
 
 export const PRESETS: Record<string, Preset> = Object.fromEntries(

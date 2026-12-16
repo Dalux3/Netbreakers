@@ -2,9 +2,10 @@ import type { ContactKind, PointReason, Quality } from './types';
 import type { TeamId } from './Rules';
 
 export interface SimEvents {
+  substitution: { playerId: number };
   serveReady: { team: TeamId; playerId: number };
   contact: { playerId: number; team: TeamId; kind: ContactKind; quality: Quality; x: number; y: number; z: number; speed: number; lob: boolean };
-  whiff: { playerId: number };
+  whiff: { playerId: number; reason?: 'EARLY' | 'LATE' | 'OUT OF REACH' };
   jump: { playerId: number };
   block: { playerId: number; team: TeamId; stuff: boolean; x: number; y: number; z: number };
   netHit: { x: number; y: number; z: number };

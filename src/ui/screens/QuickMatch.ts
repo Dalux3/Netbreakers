@@ -1,3 +1,5 @@
+import { dailyMatch } from '../../game/Daily';
+import { BALANCE } from '../../data/balance';
 import { LEAGUES } from '../../data/leagues';
 import { TEAMS } from '../../data/teams';
 import { teamUnlocked } from '../../game/Unlocks';
@@ -13,6 +15,8 @@ interface Choice {
 
 export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf: 1 }): HTMLElement {
   const s = app.save.data;
+  const daily = dailyMatch();
+  const today = s.daily.day === daily.daily!.day;
   const redraw = (patch: Partial<Choice>): void => app.show(quickScreen(app, { ...c, ...patch }));
   const options = <K extends keyof Choice>(label: string, key: K, values: number[]): HTMLElement =>
     h('div', 'row', h('span', '', label), ...values.map((v) => button(String(v), () => redraw({ [key]: v }), c[key] === v ? 'primary' : '')));
@@ -27,9 +31,14 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
     'Quick Match',
     () => app.go('menu'),
     s.coins,
-    options('Points per set', 'points', [7, 15, 25]),
-    options('Best of', 'bestOf', [1, 3]),
+    s.settings.format === 'official' ? h('p','', 'Official · Best of 5 · Sets to 25') : options('Points per set', 'points', [7, 15, 25]),
+    s.settings.format === 'official' ? null : options('Best of', 'bestOf', [1, 3]),
     button(`PLAY vs ${t.name}`, () => app.startMatch({ kind: 'quick', opponent: t, bestOf: c.bestOf, target: c.points, cap: c.points + 6, arena: LEAGUES[t.league - 1]!.arena }), 'primary wide'),
+    h('div', 'card', h('b', '', 'DAILY CHALLENGE · ' + daily.daily!.day + ' UTC'),
+      h('p', '', 'First to 7 · Fixed squad · ' + Math.round(daily.daily!.pace * 100) + '% speed'),
+      h('small', '', 'Win +100 · Ace +25 · Block +15 · Perfect +10 · Point +5'),
+      button('Play vs ' + daily.opponent.name, () => app.startMatch(daily), 'primary'),
+      h('span', '', 'Best ' + (today ? s.daily.best : 0) + (today && s.daily.wins ? ' · Reward claimed' : ' · First win +' + BALANCE.daily.prize + ' coins'))),
     h('div', 'grid', ...cards),
   );
 }

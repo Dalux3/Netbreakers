@@ -18,6 +18,7 @@ const clampAim = (x: number, depth: number): Point2 => ({ x: Math.max(-4.3, Math
 
 /** Zielpunkt: Maus auf dem gegnerischen Feld bzw. Joystick-Richtung (§5.1) */
 function aimFrom(input: Input, view: GameView): Point2 | null {
+  if (input.pad.active) return input.pad.aimX || input.pad.aimY ? clampAim(input.pad.aimX * 4.6, 5 + input.pad.aimY * 3.8) : null;
   if (input.touch) return Math.hypot(input.stickX, input.stickY) > 0.35 ? clampAim(input.stickX * 4.6, 5 + input.stickY * 3.8) : null;
   if (!input.mouseX && !input.mouseY) return null;
   ray.setFromCamera(pointer.set(input.mouseX, input.mouseY), view.renderer.camera);
@@ -44,7 +45,8 @@ export function commandsFrom(m: Match, view: GameView, input: Input, f: InputFra
     if (Math.hypot(plan.x - p.x, plan.z - p.z) < (back ? 4 : 2.4 * m.assist)) ({ dx, dz } = steer(p, plan.x, z));
   }
   out.push({ type: 'move', playerId: id, dx, dz });
-  const aim = aimFrom(input, view);
+  const aim = aimFrom(input, view) ?? (plan.kind === 'attack' && settings.aimAssist ? {x: p.x > 0 ? -2.4 : 2.4, z: -6} : null);
+  view.indicators.aim.material.color.set(Math.abs(aim?.x ?? 0) >= 3.8 ? '#ffe400' : '#ff426a');
   view.indicators.aim.visible = aim !== null;
   if (aim) view.indicators.aim.position.set(aim.x, 0.04, aim.z);
   if (f.jumpPressed) out.push({ type: 'jump', playerId: id });

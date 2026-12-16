@@ -116,17 +116,26 @@ export function qualityFor(errMs: number, scale: number): Quality | null {
 export function pressAction(m: Match, p: Player, aim: Point2 | null): void {
   if (p.whiff > 0 || p.pending || p.stun > 0) return;
   const w = p.window;
-  if (!w) return;
+  if (!w) {
+    if (m.isHuman(p)) {
+      const plan = m.brains[0].plan;
+      const reason = plan.primary !== p.id ? 'OUT OF REACH' : plan.tick > m.tick ? 'EARLY' : 'LATE';
+      m.events.emit('whiff', { playerId: p.id, reason });
+    }
+    return;
+  }
   const err = (m.tick - w.tick) * MS;
   const limit = T.ok * windowScale(m, p);
   if (Math.abs(err) <= limit) {
     // Angriffe warten kurz, damit Antippen (Lob) erkannt werden kann
     const delay = w.kind === 'spike' ? 6 : 0;
     p.pending = { ...w, err, pressTick: m.tick, runTick: Math.max(w.tick, m.tick + delay), aim, released: false };
-  } else if (err < 0 && err > -T.earlyWhiff) {
+  } else if (err >= 0 || err <= -T.earlyWhiff) {
+    if (m.isHuman(p)) m.events.emit('whiff', { playerId:p.id, reason: err < 0 ? 'EARLY' : 'LATE' });
+  } else {
     p.whiff = T.whiffLock;
     setAnim(p, w.kind === 'spike' ? 'spike' : 'bump', 14);
-    m.events.emit('whiff', { playerId: p.id });
+    m.events.emit('whiff', { playerId: p.id, reason: 'EARLY' });
   }
 }
 
@@ -140,7 +149,7 @@ export function runPending(m: Match): void {
     if (!pc || m.tick < pc.runTick) continue;
     p.pending = null;
     if (!canPlay(m, p) || !inReach(m, p, pc)) {
-      m.events.emit('whiff', { playerId: p.id });
+      m.events.emit('whiff', { playerId: p.id, reason: 'OUT OF REACH' });
       continue;
     }
     const quality = pc.auto ?? qualityFor(pc.err, windowScale(m, p)) ?? 'ok';

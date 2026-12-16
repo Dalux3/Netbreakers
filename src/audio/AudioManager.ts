@@ -32,6 +32,10 @@ export class AudioManager {
       return;
     }
     const comp = this.ctx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.knee.value = 12;
+    comp.ratio.value = 5;
+    comp.release.value = 0.24;
     comp.connect(this.ctx.destination);
     this.sfx = this.ctx.createGain();
     this.musicBus = this.ctx.createGain();
@@ -41,6 +45,7 @@ export class AudioManager {
     this.crowd = this.synth.bed(750);
     this.music = new Music(this.synth, this.musicBus);
     this.setVolumes(this.volumes.music, this.volumes.sfx);
+    this.swell(0);
     this.music.play(this.wanted);
     void this.loadFiles();
   }
@@ -59,8 +64,8 @@ export class AudioManager {
 
   setVolumes(music: number, sfx: number): void {
     this.volumes = { music, sfx };
-    if (this.musicBus) this.musicBus.gain.value = music * 0.55;
-    if (this.sfx) this.sfx.gain.value = sfx;
+    if (this.musicBus) this.musicBus.gain.setTargetAtTime(music * 0.42, this.ctx!.currentTime, 0.02);
+    if (this.sfx) this.sfx.gain.setTargetAtTime(sfx * 0.85, this.ctx!.currentTime, 0.02);
   }
 
   play(id: string, pitch = 1): void {
@@ -91,7 +96,7 @@ export class AudioManager {
   /** Publikum schwillt in langen Ballwechseln an (§11) */
   swell(extra: number): void {
     const level = this.crowdBase && this.crowdBase + extra;
-    this.crowd?.gain.setTargetAtTime(level * 0.16, this.ctx!.currentTime, 0.4);
+    this.crowd?.gain.setTargetAtTime(level * 0.12, this.ctx!.currentTime, 0.4);
   }
 
   /** Ultimate: Musik und Publikum kurz ganz still */
@@ -101,9 +106,9 @@ export class AudioManager {
     const g = this.musicBus.gain;
     g.cancelScheduledValues(t);
     g.setTargetAtTime(0, t, 0.05);
-    g.setTargetAtTime(this.volumes.music * 0.55, t + seconds, 0.4);
+    g.setTargetAtTime(this.volumes.music * 0.42, t + seconds, 0.4);
     this.crowd?.gain.setTargetAtTime(0, t, 0.05);
-    this.crowd?.gain.setTargetAtTime(this.crowdBase * 0.16, t + seconds, 0.4);
+    this.crowd?.gain.setTargetAtTime(this.crowdBase * 0.12, t + seconds, 0.4);
   }
 }
 

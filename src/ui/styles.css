@@ -197,3 +197,56 @@ body.touch .power { bottom: 40%; }
 }
 /* Grosse Bildschirme: Bedienelemente mitskalieren */
 @media (min-width: 2200px) and (min-height: 1200px) { #ui { zoom: 1.35; } }
+
+/* Kompakte Spielanzeige mit Platz für zweiteilige Teamnamen */
+:root { --title: Impact, 'Arial Narrow', sans-serif; }
+.title h1, .banner, .btn, .team span, .team strong { text-transform: uppercase; }
+.team em:empty { display:none }
+.role { max-width: 96%; text-align:center; font-size:clamp(11px,3vw,15px) }
+body.contrast .team:first-child { border-bottom-style:double; border-bottom-width:8px }
+body.contrast .timing.perfect { color:#fff36d }
+body.contrast .timing.good { color:#61dfff }
+body.calm .banner, body.calm .hint, body.calm .ability { animation:none !important }
+body.calm .fx-flash { display:none }
+@media (max-width: 680px) {
+  .scoreboard { left: 9px; transform:none; width:calc(100% - 76px) }
+  .team { padding:3px 5px; gap:3px; min-height:45px }
+  .team span { white-space:normal; overflow:visible; font: bold 10px/1.1 system-ui; overflow-wrap:anywhere }
+  .team em { font-size:8px; writing-mode:vertical-lr }
+  .team strong { font-size:21px }
+  .team u { font-size:8px }
+  .btn.wide { font-size:21px }
+  .btn { font-size:18px }
+  .setting .row {gap:4px}
+  .setting .btn.small {font-size:16px;padding:6px 10px}
+  .menu nav .btn {font-size:20px}
+}
+@media (orientation: portrait) {
+  body.touch .abilities { bottom:auto; top:calc(106px + env(safe-area-inset-top)); left:50%; right:auto; transform:translateX(-50%); gap:8px }
+  body.touch .ability { width:50px; height:50px; font: 10px/1 var(--title); padding:0 3px; overflow-wrap:anywhere }
+  body.touch .hint { top:calc(55px + env(safe-area-inset-top)); font-size:13px; padding:3px 6px; letter-spacing:.3px }
+  body.touch .hud:has(.hint.on) :is(.role,.spirit) { visibility:hidden }
+  body.touch .power { top:calc(164px + env(safe-area-inset-top)); bottom:auto; width:42vw }
+  body.touch .role { top:calc(58px + env(safe-area-inset-top)) }
+  body.touch .spirit { top:calc(80px + env(safe-area-inset-top)) }
+  body.touch .touch-layer { position:absolute; inset:0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0 }
+  body.touch .stick { bottom:18px }
+  .banner { font-size:clamp(22px,7.5vw,40px); max-width:96%; white-space:normal }
+}
+@media (orientation:landscape) and (max-height:520px) {
+  .menu nav .btn { font-size:18px }
+  .menu nav { gap:5px }
+  body.touch .touch-layer {position:absolute;inset:0 env(safe-area-inset-right) 0 0}
+}
+
+@media (orientation:portrait){
+  body.touch .touch.jmp {width:58px;height:58px;bottom:117px;font-size:18px}
+  body.touch .touch.swp {width:50px;height:50px;bottom:97px}
+  body.touch .role {background:var(--panel)}
+  .team span {font-size:clamp(10px,2.6vw,14px)}
+}
+@media (max-width:430px) {
+  .ability {width:21vw;height:60px;font-size:12px}
+}
+.team span {white-space:normal}
+body.calm .fx-title.on, body.calm .spirit.full {animation:none}

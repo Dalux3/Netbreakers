@@ -46,13 +46,13 @@ export function poseFor(a: Actor, c: AnimContext): { pose: Pose; face: Expressio
       p.aLz = 0.28;
       p.aRz = -0.28;
       p.fL = p.fR = -1.65;
-      p.y = Math.abs(s) * 0.1 - 0.12;
+      p.y = s * s * 0.14 - 0.15;
       break;
     }
     case 'jump': {
       // Bogenspannung: Schlagarm weit hinten, Gegenarm zeigt auf den Ball
       face = 'determined';
-      const up = a.vy > 0 ? 1 : 0.7;
+      const up = 0.72 + 0.31 * Math.tanh(a.vy + 1.45);
       p.aRx = -3.05;
       p.aRz = -0.8 * up;
       p.fR = -2.05 * up;
@@ -107,7 +107,7 @@ export function poseFor(a: Actor, c: AnimContext): { pose: Pose; face: Expressio
       break;
     case 'dive':
       face = 'determined';
-      p.pitch = 1.44 * Math.min(1, t * 8);
+      p.pitch = 1.44 * Math.min(1, t * 8) - 0.28 * Math.max(0, t - 0.28) * 3;
       p.y = -0.63 * Math.min(1, t * 7);
       p.aRx = -3.15;
       p.aLx = -2.2;
@@ -147,7 +147,16 @@ export function poseFor(a: Actor, c: AnimContext): { pose: Pose; face: Expressio
       break;
     }
     case 'cheer': {
-      const kind = c.id % 3;
+      const kind = c.id % 6;
+      if (kind >= 3) {
+        face = 'joy';
+        const pump = Math.sin(t * 9);
+        both(p, kind === 4 ? -2.8 : -1.4, kind === 3 ? 1.4 : 0.55, -0.6 + pump * 0.42);
+        p.twist = kind === 5 ? pump * 0.55 : -0.2;
+        p.head = -0.35;
+        p.y = Math.max(0, pump) * 0.12;
+        break;
+      }
       const shiver = Math.sin(c.time * 42 + c.id);
       if (kind === 0) {
         // Faust in den Himmel
@@ -188,14 +197,14 @@ export function poseFor(a: Actor, c: AnimContext): { pose: Pose; face: Expressio
       face = 'shocked';
       crouch(p, 0.3, 0.08);
       p.spine = 0.55;
-      p.head = 0.55;
+      p.head = 0.38 + Math.min(t, 0.6) * 0.45;
       p.twist = c.id % 2 ? Math.sin(c.time * 6) * 0.12 : 0;
       both(p, -0.05, 0.1, -0.05);
       break;
     case 'stunned':
       face = 'shocked';
-      p.pitch = -1.05;
-      p.y = -0.58;
+      p.pitch = -1.05 * Math.min(1, t * 8);
+      p.y = -0.58 * Math.min(1, t * 7);
       both(p, -1.1, 1.35, -0.35);
       legs(p, -1.45, 0.7, -0.85, 0.3);
       p.lz = 0.3;

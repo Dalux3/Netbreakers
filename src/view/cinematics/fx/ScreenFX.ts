@@ -2,6 +2,7 @@ import { drawCutIn } from './CutIn';
 
 /** Bildschirm-Effekte als DOM/CSS: Impact-Frame, Speedlines, Schnitte, Augen-Einblendung, Letterbox, Tönung, Schriftzug */
 export class ScreenFX {
+  calm = false;
   private root: HTMLElement;
   private lines: HTMLCanvasElement;
   private flashEl: HTMLElement;
@@ -44,6 +45,7 @@ export class ScreenFX {
   }
 
   flash(color: string, seconds = 0.25): void {
+    if (this.calm) return;
     this.flashEl.style.background = color;
     this.flashEl.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: seconds * 1000, easing: 'ease-out' });
   }
@@ -53,6 +55,7 @@ export class ScreenFX {
     const invert = 'invert(1) saturate(2) contrast(1.5)';
     const mono = 'grayscale(1) contrast(4) brightness(1.15)';
     this.impact = kind === 'invert' ? [invert, mono] : [mono, invert];
+    if (this.calm) return;
     this.filterLeft = this.filterTime = seconds;
   }
 

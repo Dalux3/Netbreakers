@@ -16,6 +16,7 @@ import { settingsScreen } from '../ui/screens/Settings';
 import { teamScreen } from '../ui/screens/Team';
 import { howToScreen } from '../ui/screens/HowTo';
 import { detectQuality, isTouchDevice, Renderer, type Quality } from '../view/Renderer';
+import { finishDaily } from './Daily';
 import { applyResult, finishTutorial } from './Career';
 import { QualityGovernor } from './QualityGovernor';
 import { Session } from './Session';
@@ -84,6 +85,9 @@ export class App {
 
   applySettings(): void {
     const s = this.save.data.settings;
+    document.body.classList.toggle('calm', s.calm);
+    document.body.classList.toggle('contrast', s.contrast);
+    this.input.bindings = s.keys;
     audio.setVolumes(s.music, s.sfx);
     if (s.quality === 'auto' && !this.governor.touched) this.governor.level = detectQuality();
     if (this.renderer.quality !== this.quality() || !this.session) this.renderer.setQuality(this.quality());
@@ -144,8 +148,9 @@ export class App {
         onFinish: (outcome, bestRally, history) => {
           // automatische Testmatches verändern keinen Spielstand
           if (auto) return;
-          const reward = config.kind === 'tutorial' ? finishTutorial(this.save.data, outcome, bestRally)
-            : applyResult(this.save.data, config.kind === 'career' ? config.opponent.id : null, outcome, bestRally);
+          const reward = config.daily ? finishDaily(this.save.data, config.daily.day, outcome)
+            : config.kind === 'tutorial' ? finishTutorial(this.save.data, outcome, bestRally)
+            : applyResult(this.save.data, config.kind === 'career' ? config.opponent.id : null, outcome, bestRally, session.bench.played);
           this.save.save();
           audio.setMusic('menu');
           if (outcome.won) PlatformSDK.happytime();

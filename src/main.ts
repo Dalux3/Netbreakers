@@ -1,5 +1,5 @@
 import './ui/styles.css';
-import { DEBUG, GAME_TITLE } from './config';
+import { GAME_TITLE } from './config';
 import { App } from './game/App';
 import { installDebugHook } from './game/DebugHook';
 import { PlatformSDK } from './platform/PlatformSDK';
@@ -14,6 +14,8 @@ window.addEventListener('unhandledrejection', (e) => {
 
 document.title = GAME_TITLE;
 
+declare const __SPIKE_DEBUG__: boolean;
+
 function boot(): void {
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const app = new App(canvas);
@@ -23,7 +25,7 @@ function boot(): void {
   }
   installDebugHook(app);
   app.start();
-  if (DEBUG) void import('./ui/DebugMenu').then((m) => m.installDebugMenu(app));
+  if (__SPIKE_DEBUG__) void import('./ui/DebugMenu').then((m) => m.installDebugMenu(app));
 }
 
 void PlatformSDK.init().then(() => {

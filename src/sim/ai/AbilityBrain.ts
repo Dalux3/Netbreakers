@@ -46,11 +46,13 @@ export function thinkAbilities(m: Match, team: TeamId, memo: { version: number }
     const kind = m.lastShot.kind;
     const danger = sys.incomingTier(team);
     if (kind === 'serve' || kind === 'spike') {
+      // Auch normale harte Spikes bedrohen ein volles Spirit-Konto.
+      if (sys.def(team, 3)?.id === 'thousandPalms' && (danger >= 2 || kind === 'spike' || bigMoment)
+          && arm(3, bigMoment || danger >= 3 ? 1 : eager)) return;
       const defense = sys.def(team, 2);
       // Optimale KI spart die Abwehr für Angriffe, die sie wirklich kontern kann
       const worth = iq === 0 ? 0.25 : iq === 1 ? (danger ? 0.8 : 0.3) : danger && defense && defense.tier >= danger - 1 ? 1 : 0.12;
       if (defense && (defense.trigger === 'receive' || (kind === 'spike' && defense.trigger === 'block'))) arm(2, worth);
-      if (sys.def(team, 3)?.id === 'thousandPalms' && danger >= 3) arm(3, iq === 2 ? 1 : 0.4);
     } else if (kind === 'set' && trigger(2) === 'block') arm(2, eager * 0.7);
   }
 }

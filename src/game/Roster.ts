@@ -67,9 +67,10 @@ export function setDrill(s: SaveData, id: string, stat: StatKey | null): boolean
 }
 
 /** Nach jedem beendeten Match: wer auf der Bank trainiert, legt einen Punkt zu */
-export function advanceTraining(s: SaveData): string[] {
+export function advanceTraining(s: SaveData, played?: Set<string>): string[] {
   const out: string[] = [];
   for (const id of trainees(s)) {
+    if (played?.has(id)) continue;
     const stat = s.roster.drills[id] as StatKey;
     if (!(stat in s.training) || statsOf(s, id)[stat] >= ECONOMY.maxStat) continue;
     const gains = (s.roster.gains[id] ??= {});

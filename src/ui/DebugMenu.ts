@@ -37,8 +37,21 @@ export function installDebugMenu(app: App): void {
   trigger.addEventListener('change', () => {
     const s = app.session;
     if (!s) return;
-    const p = s.match.player(s.match.control.human ? s.match.control.playerId : 1);
-    s.view.cinematics.play(ability(trigger.value).id, p.id, 5, false);
+    if (!trigger.value) return;
+    const def = ability(trigger.value);
+    const m = s.match;
+    const slot = def.slot;
+    const state = m.abilities.state[0];
+    const team = m.teams[0];
+    team.loadout = {slots:[...team.loadout.slots], levels:[...team.loadout.levels]};
+    team.loadout.slots[slot] = def.id;
+    team.loadout.levels[slot] = 5;
+    state.armed[slot] = false;
+    state.cooldown[slot] = 0;
+    if (slot === 3) state.spirit = 100;
+    m.abilities.toggle(0, slot);
+    s.hud?.banner(def.name + ' armed · ' + def.trigger, 'good');
+    trigger.value = '';
   });
   panel.append(opponent, trigger);
   btn('Thumbnail (T)', () => (location.search = '?thumb'));

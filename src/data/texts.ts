@@ -5,8 +5,8 @@ export const TEXTS = {
   tutorial: {
     serve: '1/4 SERVE — hold {action} to charge, release in the gold zone',
     receive: '2/4 DEFEND — {move} into the circle, press {action} when the ball arrives',
-    attack: '3/4 ATTACK — your setter lifts the ball: {jump} to jump, then {action} to spike',
-    block: '4/4 BLOCK — they attack: stand at the net and {jump} as they hit',
+    attack: '3/4 ATTACK — jump with {jump}, then hold {action} to spike',
+    block: '4/4 BLOCK — at the net, press {jump} as they hit',
     now: 'NOW: {action}!',
     nowSpike: 'NOW: {action} to SPIKE!',
     match: 'Great! Now win the set: at most 3 hits per side.',

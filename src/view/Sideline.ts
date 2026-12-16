@@ -1,0 +1,71 @@
+import * as THREE from 'three';
+import type { Match } from '../sim/Match';
+import { GeoBuilder } from './GeoBuilder';
+import { canvasTexture } from './ToonMaterials';
+
+/** Offizielle, Bank und Banner teilen sich die Geometrie je Farbe. */
+export function sideline(group: THREE.Group, m: Match, colors: string[], reserves: string[]): () => void {
+  const b = new GeoBuilder();
+  const starters = m.teamPlayers(0).map(p => p.name);
+  const names = [...starters,...reserves];
+  const navy = '#19213e', skin = '#de996a', white = '#fff6dc';
+  const person = (x: number, z: number, jersey: string, base = 0, seat = false) => {
+    const h = base + (seat ? 0.56 : 0.93);
+    b.add(new THREE.CapsuleGeometry(0.22,0.34,3,8).translate(x,h+0.3,z), jersey);
+    b.add(new THREE.SphereGeometry(0.17,8,6).translate(x,h+0.84,z), skin);
+    b.add(new THREE.SphereGeometry(0.18,8,6).scale(1,0.65,1).translate(x,h+0.93,z), navy);
+    for (const s of [-1,1]) {
+      b.box(navy,0.16,h-base,0.16,x+(seat ? -0.32 : 0),base+(h-base)/2,z+s*0.13);
+      if (seat) b.box(navy,0.39,0.18,0.16,x-0.17,h,z+s*0.13);
+      b.box(skin,0.11,0.55,0.12,x-0.06,h+0.25,z+s*0.28);
+    }
+  };
+  b.box(navy,0.8,1.35,0.8,-5.54,0.675,0);
+  person(-5.54,0,white,1.35);
+  for (const side of [-1,1]) {
+    person(side*5.75,side*10.45,white);
+    b.box('#ed4c43',0.32,0.38,0.04,side*5.5,0.87,side*10.45+0.3);
+    b.box(colors[side > 0 ? 1 : 0]!,1.5,3.4,0.09,side*5.4,5.3,-13.55);
+    b.box(white,1.5,0.18,0.12,side*5.4,4,-13.55);
+  }
+  person(6.85,1.4,navy);
+  b.box(navy,0.6,0.48,4.1,7.15,0.24,4.8);
+  reserves.slice(0,4).forEach((_,i) => person(7.15,3.35+i*0.94,colors[0]!,0,true));
+  b.build(group);
+  const map = canvasTexture(768,240,()=>{});
+  const g = map.image.getContext('2d')!;
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(6.4,2), new THREE.MeshBasicMaterial({ map }));
+  board.position.set(0,5.15,-13.2);
+  group.add(board);
+  let last = '';
+  m.events.on('substitution', () => { last = ''; });
+  return () => {
+    const r = m.rules;
+    const flipped = r.courtSide;
+    const score = (flipped ? [...r.points].reverse() : r.points).join('    :    ');
+    const key = score + '/' + r.history.length;
+
+    if (last === key) return;
+    last = key;
+    const active = m.teamPlayers(0).map(p => p.name);
+    const bench = names.filter(n => !active.includes(n)).slice(0,4);
+    g.fillStyle = navy;
+    g.fillRect(0,0,768,240);
+    g.fillStyle = white;
+    g.textAlign = 'center';
+    g.font = 'bold 100px monospace';
+    g.fillText(score,384,153);
+    for (const team of [0,1]) {
+      const x = team === flipped ? 0 : 384;
+      g.fillStyle = colors[team]!;
+      g.fillRect(x,0,384,10);
+      g.fillStyle = white;
+      g.font = 'bold 32px sans-serif';
+      g.fillText(m.teams[team as 0|1].name.toUpperCase(),x+192,49,350);
+    }
+    g.font = 'bold 26px sans-serif';
+    g.fillStyle = '#ffcb54';
+    g.fillText(bench.length ? 'BENCH   /   ' + bench.join('   ·   ') : 'SPIKE   AWAKENING',384,212,735);
+    map.needsUpdate = true;
+  };
+}

@@ -15,6 +15,18 @@ export class Control {
     public mode: SwitchMode,
   ) {}
 
+  /** Nächste Zuweisung bereits während der Reaktionszeit der Team-KI zeigen. */
+  preview(m: Match): number {
+    if (!this.human || this.mode === 'manual' || m.phase !== 'rally' || m.tick < this.lockUntil) return -1;
+    const plan = m.brains[0].plan;
+    if (plan.kind === 'set' || plan.kind === 'attack') return m.brains[0].focusPlayer();
+    if (m.lastShot?.team === 0 && m.lastShot.kind === 'set' && m.setPlan?.team === 0)
+      return m.setPlan.attackerId;
+    if (!m.autoSet && m.lastShot?.team === 0 && m.lastShot.kind === 'bump' && m.touches.count === 1 && m.lastShot.playerId !== 0)
+      return 0;
+    return m.brains[0].focusPlayer();
+  }
+
   update(m: Match): void {
     if (!this.human) return;
     if (m.phase === 'serve' && m.rules.serving === 0) return this.set(m, m.serverId);

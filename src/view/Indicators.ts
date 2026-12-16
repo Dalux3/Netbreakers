@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { windowScale, qualityFor } from '../sim/Contacts';
 import { Prediction } from '../sim/BallPredictor';
 import type { Match } from '../sim/Match';
 import type { Frame } from './Frame';
@@ -16,16 +17,17 @@ export class Indicators {
   private markers = [ring(0.34, 0.46, '#ffffff', 0.9), ring(0.34, 0.46, '#c58cff', 0.8), ring(0.34, 0.46, '#c58cff', 0.8)];
   private control = ring(0.46, 0.6, '#ffe14d', 0.95);
   private arrow = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.32, 4).rotateX(Math.PI), glow('#ffe14d', 0.95));
+  private next = ring(0.59, 0.69, '#4ceaff', 0.94);
+  private lane = new THREE.Mesh(new THREE.BoxGeometry(0.9,0.07,0.16), glow('#44ffff',0.95));
   private timing = ring(0.93, 1, '#ffffff', 0.95);
   private perfect = ring(0.5, 0.56, '#ffd700', 0.7);
   readonly aim = ring(0.22, 0.3, '#ff5d5d', 0.85);
   private pred = new Prediction();
   private version = -1;
   private computedAt = 0;
-  showAim = false;
 
   constructor() {
-    this.group.add(...this.markers, this.control, this.arrow, this.timing, this.perfect, this.aim);
+    this.group.add(this.next, this.lane, ...this.markers, this.control, this.arrow, this.timing, this.perfect, this.aim);
     for (const m of this.group.children) m.renderOrder = 2;
   }
 
@@ -53,10 +55,19 @@ export class Indicators {
     const human = m.control.human;
     this.control.visible = this.arrow.visible = human;
     this.timing.visible = this.perfect.visible = false;
-    this.aim.visible = this.aim.visible && this.showAim && human;
+    this.aim.visible = this.aim.visible && human && (rally || m.phase === 'serve');
     if (!human) return;
     const p = m.player(m.control.playerId);
     const a = f.actors[p.id]!;
+    const plan = m.brains[0].plan;
+    const next = m.control.preview(m);
+    this.next.visible = rally && next >= 0 && next !== p.id;
+    if (this.next.visible) this.next.position.set(f.actors[next]!.x, 0.04, f.actors[next]!.z);
+    this.lane.visible = rally && plan.kind === 'block' && plan.blockers.includes(p.id);
+    const lean = p.y > 0 ? m.blockLean : Math.abs(p.moveX) > 0.35 ? Math.sign(p.moveX) : 0;
+    this.lane.position.set(a.x + lean * 0.45, a.y + 2.28, a.z);
+    this.arrow.material.depthTest = false;
+    this.arrow.renderOrder = 8;
     this.control.position.set(a.x, 0.03, a.z);
     this.control.rotation.y = time * 2;
     this.arrow.position.set(a.x, a.y + 2.55 + Math.sin(time * 6) * 0.07, a.z);
@@ -65,10 +76,13 @@ export class Indicators {
     const dt = (w.tick - m.tick) / 60;
     if (dt > 1 || dt < -0.2) return;
     this.timing.visible = this.perfect.visible = true;
-    const y = w.kind === 'spike' ? a.y + 0.1 : 0.05;
+    const y = a.y + 0.13;
+    const q = qualityFor(dt * 1000, windowScale(m, p));
+    this.perfect.scale.setScalar(1.35);
+    this.timing.material.depthTest = this.perfect.material.depthTest = false;
     this.timing.position.set(a.x, y, a.z);
     this.perfect.position.set(a.x, y, a.z);
-    this.timing.scale.setScalar(0.53 + Math.max(0, dt) * 1.9);
-    this.timing.material.color.set(Math.abs(dt) <= 0.05 * m.assist ? '#ffd700' : Math.abs(dt) <= 0.12 * m.assist ? '#7dff7a' : '#ffffff');
+    this.timing.scale.setScalar(0.73 + (q === 'perfect' ? 0 : Math.abs(dt) * 2));
+    this.timing.material.color.set(q === 'perfect' ? '#ffd700' : q === 'good' ? '#35eaff' : '#ffffff');
   }
 }

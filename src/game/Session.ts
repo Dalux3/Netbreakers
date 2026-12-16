@@ -1,4 +1,5 @@
 import { audio } from '../audio/AudioManager';
+import { keyName } from '../core/Bindings';
 import type { Input } from '../core/Input';
 import type { TimeScale } from '../core/TimeScale';
 import { BALANCE } from '../data/balance';
@@ -12,7 +13,9 @@ import { GameView } from '../view/GameView';
 import type { Renderer } from '../view/Renderer';
 import type { Outcome } from './Economy';
 import { commandsFrom } from './Controls';
-import { kitsFor, sidesFor, type MatchConfig } from './Setup';
+import { helpFactor, kitsFor, sidesFor, type MatchConfig } from './Setup';
+import { Bench } from './Bench';
+import { bench, nameOf, trainees } from './Roster';
 import { Tutorial } from './Tutorial';
 
 export interface SessionDeps {
@@ -33,6 +36,7 @@ export interface SessionHooks {
 /** Ein laufendes Match: verbindet Simulation, Darstellung, HUD und Eingabe */
 export class Session {
   readonly match: Match;
+  readonly bench: Bench;
   readonly view: GameView;
   hud: Hud | null;
   private colors: [string, string];
@@ -53,52 +57,89 @@ export class Session {
     const s = deps.save;
     const sides = sidesFor(s, config);
     const training = config.kind === 'training';
+    const factor = opts.human && (config.kind === 'career' || config.kind === 'quick') ? helpFactor(s) : 1;
     this.match = new Match({
       sides, bestOf: config.bestOf, target: config.target, cap: config.cap, human: opts.human,
-      switchMode: s.settings.switchMode, seed: opts.seed ?? (Math.random() * 1e9) | 0,
-      firstServe: config.kind === 'tutorial' ? 0 : training ? 1 : Math.random() < 0.5 ? 0 : 1,
+      switchMode: s.settings.switchMode, seed: config.daily?.seed ?? opts.seed ?? (Math.random() * 1e9) | 0,
+      firstServe: config.daily ? (config.daily.seed % 2 ? 1 : 0) : config.kind === 'tutorial' ? 0 : training ? 1 : Math.random() < 0.5 ? 0 : 1,
       // Einsteiger bekommen einen langsameren Ball
-      pace: !opts.human ? 1 : config.kind === 'tutorial' ? BALANCE.ease.tutorialPace : BALANCE.ease.pace[config.opponent.league - 1]!,
+      pace: config.daily ? config.daily.pace : !opts.human ? 1 : config.kind === 'tutorial' ? BALANCE.ease.tutorialPace : Math.min(1.18, BALANCE.ease.pace[config.opponent.league - 1]! / Math.sqrt(factor)),
     });
     const m = this.match;
-    m.assist = BALANCE.ease.assist[config.opponent.league - 1]! * (s.settings.aimAssist ? 1.25 : 1);
+    this.bench = new Bench(s, m);
+    m.strictServe = config.bestOf === 5;
+    m.assist = config.daily ? 1.5 : factor * BALANCE.ease.assist[config.opponent.league - 1]! * (s.settings.aimAssist ? 1.25 : 1);
     if (training) {
       m.practice = true;
       m.abilities.free = true;
     }
     const kits = kitsFor(s, config);
     const ball = cosmetic(s.cosmetics.ball);
-    this.view = new GameView(deps.renderer, m, deps.timeScale, { arena: config.arena, kits, ball: { a: ball.a, b: ball.b }, outline: deps.outline, crowd: deps.crowd });
-    this.view.cinematics.mode = s.settings.cinematics;
+    this.view = new GameView(deps.renderer, m, deps.timeScale, { arena: config.arena,
+      reserves: config.daily ? [] : [...new Set([...trainees(s), ...bench(s)])].slice(0,4).map(nameOf),
+      boss: opts.human && config.opponent.boss && !s.settings.calm && s.settings.cinematics !== 'off', kits, ball: { a: ball.a, b: ball.b }, outline: deps.outline, crowd: deps.crowd });
+    this.view.director.calm = this.view.screen.calm = s.settings.calm;
+    this.view.cinematics.mode = s.settings.calm ? 'off' : s.settings.cinematics;
     this.view.cinematics.teamAura = cosmetic(s.cosmetics.aura).a;
-    this.view.indicators.showAim = s.settings.aimAssist;
     this.colors = [kits[0].primary, kits[1].primary];
     this.hud = hooks ? new Hud(m, this.colors, deps.input, () => this.pause()) : null;
     this.view.setCamera(hooks ? s.settings.camera : 'menu');
     if (config.kind === 'tutorial') this.tutorial = new Tutorial(m, deps.timeScale, (text) => this.hud?.banner(text, 'good', 1.2));
     if (hooks) {
       audio.setMusic('match');
+      if (this.view.entrance) { this.hud?.banner('BOSS · ' + config.opponent.name, 'hot', 2); this.view.arena.excite(1); audio.play('gong'); }
+      if (config.daily) {
+        audio.play('bell');
+        this.hud?.banner('DAILY · ' + Math.round(config.daily.pace * 100) + '% SPEED', 'hot');
+      }
       audio.setCrowd(this.view.arena.def.crowd ? 0.25 + this.view.arena.def.crowd * 0.07 : 0.08);
     }
+    m.events.on('substitution', e => {
+      this.view.changePlayer(kits, e.playerId);
+      this.hud?.banner(m.player(e.playerId).name + ' IN', 'good');
+    });
     this.listen();
   }
 
   private listen(): void {
     const m = this.match;
     let rally = 0;
-    m.events.on('contact', () => this.hooks && audio.swell(Math.min(0.5, ++rally * 0.04)));
+    let deficit = 0;
+    let side = m.rules.courtSide;
+    const drama = (label: string) => {
+      this.hud?.banner(label, 'hot', 1);
+      this.view.arena.excite(1);
+      this.view.director.punch(0.15);
+      audio.setMusic('tension');
+      audio.swell(0.6);
+    };
+    m.events.on('contact', () => {
+      if (!this.hooks) return;
+      audio.swell(Math.min(0.5, ++rally * 0.04));
+      if (!m.practice && rally === BALANCE.tactics.rally) drama('LONG RALLY!');
+    });
     m.events.on('serveReady', (e) => {
       rally = 0;
       if (this.hooks) audio.swell(0);
       const r = m.rules;
       const tense = [0, 1].some((t) => r.isSetPoint(t as TeamId));
       if (this.hooks) audio.setMusic(tense && !m.practice ? 'tension' : 'match');
-      if (m.practice) return;
-      if (r.isMatchPoint(0) || r.isMatchPoint(1)) this.hud?.banner('MATCH POINT!', 'hot');
-      else if (tense) this.hud?.banner('SET POINT!', 'hot');
+      if (m.practice || !this.hooks) return;
+      if (side !== r.courtSide) { side = r.courtSide; this.hud?.banner('CHANGE ENDS', 'good', 1); return; }
+      if (r.isMatchPoint(0) || r.isMatchPoint(1)) drama('MATCH POINT!');
+      else if (tense) drama('SET POINT!');
+      else if (deficit >= 4 && r.points[0] >= r.points[1]) {
+        deficit = 0;
+        drama('COMEBACK!');
+      }
       else if (m.control.human && e.team === 0 && r.points[0] + r.points[1] === 0) this.hud?.banner('YOUR SERVE');
     });
     m.events.on('point', (e) => {
+      deficit = Math.max(deficit, m.rules.points[1] - m.rules.points[0]);
+      if (this.hooks && Math.min(Math.abs(Math.abs(e.x)-4.5), Math.abs(Math.abs(e.z)-9)) < 0.2) {
+        audio.swell(0.7);
+        this.view.arena.excite(0.75);
+      }
       this.bestRally = Math.max(this.bestRally, e.contacts);
       const label = { ace: 'ACE!', attack: 'POINT!', block: 'BLOCKED!', error: 'FAULT' }[e.reason];
       this.hud?.banner(e.detail ?? label, e.team === 0 ? 'good' : 'bad', 1.2);
@@ -107,6 +148,7 @@ export class Session {
       if (this.hooks && this.replays && spectacular && !m.practice && !this.tutorial && m.phase === 'point') this.replayIn = 1;
       if (this.config.kind === 'training') m.rules.serving = this.drillSide;
     });
+    m.events.on('setEnd', () => { deficit = 0; });
     m.events.on('setEnd', (e) => this.hud?.banner(e.team === 0 ? 'SET WON!' : 'SET LOST', e.team === 0 ? 'good' : 'bad', 2.6));
     m.events.on('matchEnd', () => (this.finishIn = this.hooks ? 0.8 : 0.05));
   }
@@ -118,6 +160,7 @@ export class Session {
     if (this.hooks) {
       const f = this.deps.input.poll();
       if (f.pausePressed) return this.pause();
+      if (this.view.entrance) { if (f.actionPressed) this.view.entrance = 0; return; }
       commands = commands.concat(commandsFrom(m, this.view, this.deps.input, f, this.deps.save.settings));
     }
     m.step(commands);
@@ -141,7 +184,10 @@ export class Session {
   }
 
   private tutorialHint(): string {
-    const keys = TEXTS.keys[this.deps.input.touch ? 'touch' : 'pc'];
+    const input = this.deps.input;
+    const label = (code: string) => keyName(input.bindings[code] ?? code);
+    const keys = input.touch ? TEXTS.keys.touch : input.pad.active ? {action:'A', jump:'B', move:'Stick'} :
+      { action: label('Space'), jump: label('ShiftLeft'), move: ['KeyW','KeyA','KeyS','KeyD'].map(label).join(' ') };
     return this.tutorial!.hint.replace(/\{(\w+)\}/g, (_, k: keyof typeof keys) => keys[k]);
   }
 
@@ -154,8 +200,10 @@ export class Session {
   resume(): void {
     this.paused = false;
     this.deps.input.poll();
-    this.view.cinematics.mode = this.deps.save.settings.cinematics;
-    this.view.indicators.showAim = this.deps.save.settings.aimAssist;
+    const settings = this.deps.save.settings;
+    if (settings.calm) this.view.cinematics.reset();
+    this.view.director.calm = this.view.screen.calm = settings.calm;
+    this.view.cinematics.mode = settings.calm ? 'off' : settings.cinematics;
     this.view.setCamera(this.deps.save.settings.camera);
     this.match.control.mode = this.deps.save.settings.switchMode;
     document.getElementById('ui')!.replaceChildren(this.hud!.root);

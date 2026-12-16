@@ -20,6 +20,8 @@ export class CameraDirector {
   focus: Focus = { x: 0, y: 1, z: 0 };
   /** Blickrichtung des fokussierten Teams (+1 / -1) */
   side = 1;
+  calm = false;
+  portraitHero = false;
   private shakeAmount = 0;
   private time = 0;
   private shotT = 0;
@@ -51,11 +53,13 @@ export class CameraDirector {
   }
 
   shake(amount: number): void {
+    if (this.calm) return;
     this.shakeAmount = Math.min(0.6, Math.max(this.shakeAmount, amount));
   }
 
   /** Ruckartiger Zoom beim Treffer */
   punch(amount: number): void {
+    if (this.calm) return;
     this.kick = Math.min(1, amount * 2.2);
   }
 
@@ -112,6 +116,11 @@ export class CameraDirector {
         l.set(0, 2.5, -2 * s);
         fov = 55;
       }
+      if (this.portraitHero) {
+        p.set(f.x + 0.7, f.y + 1.65, f.z - s * 5.7);
+        l.set(f.x, f.y + 1.85, f.z);
+        fov = 49;
+      }
       if (aspect < 1) fov = Math.min(80, fov / Math.max(0.6, aspect * 1.25));
     } else if (this.mode === 'menu') {
       const a = Math.sin(this.time * 0.09) * 0.9 + 0.5;
@@ -131,11 +140,12 @@ export class CameraDirector {
       l.set(ball.x * 0.25, 0.6 + Math.min(2, ball.y * 0.12), -0.6 + ball.z * 0.12);
       fov = fovFor(aspect, 6.2, 18.5);
       if (aspect < 0.8) {
-        p.set(ball.x * 0.35, 13.5, 21.5);
-        l.set(ball.x * 0.4, 0, 0.2);
+        p.set(THREE.MathUtils.clamp(ball.x * 0.09, -0.4, 0.4), 12.8, 18.4);
+        fov = Math.max(59, fovFor(aspect, 5.8, 18.5));
+        l.set(p.x, 0, 2.4 + THREE.MathUtils.clamp(ball.z * 0.05, -0.4, 0.4));
       }
     }
-    fov -= this.kick * 9;
+    fov -= this.kick * (aspect < 0.8 ? 2 : 9);
     if (Math.abs(this.camera.fov - fov) > 0.05) {
       this.camera.fov += (fov - this.camera.fov) * 0.2;
       this.camera.updateProjectionMatrix();

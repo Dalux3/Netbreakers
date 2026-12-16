@@ -82,12 +82,18 @@ export const props = {
 
   /** Hunderte leuchtende Hände-Nachbilder */
   palms(fx: Effects, x: number, z: number, side: number, color: string, life: number): void {
-    const geo = new THREE.BoxGeometry(0.17, 0.24, 0.06);
-    const mesh = new THREE.InstancedMesh(geo, glow(color, 0.8), 220);
+    const geo = mergeGeometries([
+      new THREE.BoxGeometry(0.13,0.12,0.045),
+      ...[0.076,0.105,0.116,0.092].map((h,i) => new THREE.BoxGeometry(0.024,h,0.034)
+        .rotateZ((1.5-i)*0.08).translate((i-1.5)*0.036,0.05+h/2,0)),
+      new THREE.BoxGeometry(0.04,0.09,0.034).rotateZ(0.64).translate(-0.079,0.02,0),
+    ]);
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({color, transparent:true, depthWrite:false}), 220);
     const seeds = Array.from({ length: 220 }, (_, i) => ({ a: (i % 22) / 21, r: 1.1 + Math.floor(i / 22) * 0.22, phase: Math.random() * 6 }));
     const m = new THREE.Matrix4();
     mesh.frustumCulled = false;
-    mesh.position.set(x, 1.2, z + side * 0.4);
+    mesh.position.set(x, 1.2, z - side * 0.45);
+    for (let i=0;i<220;i++) mesh.setColorAt(i, new THREE.Color().setScalar(i%3 ? 0.67 : 1));
     fx.add(mesh, life, (k, t) => {
       seeds.forEach((s, i) => {
         const ang = Math.PI * s.a;
@@ -97,7 +103,7 @@ export const props = {
         mesh.setMatrixAt(i, m);
       });
       mesh.instanceMatrix.needsUpdate = true;
-      (mesh.material as THREE.MeshBasicMaterial).opacity = 0.8 * fade(k);
+      (mesh.material as THREE.MeshBasicMaterial).opacity = 0.61 * fade(k);
     });
   },
 

@@ -3,14 +3,14 @@
 |---|---|---|---|
 | Liga 2 schlägt Liga 1 | 96 % | ≥ 80 % | ja |
 | Liga 3 schlägt Liga 2 | 94 % | ≥ 80 % | ja |
-| Liga 4 schlägt Liga 3 | 96 % | ≥ 80 % | ja |
-| Liga 5 schlägt Liga 4 | 96 % | ≥ 80 % | ja |
+| Liga 4 schlägt Liga 3 | 98 % | ≥ 80 % | ja |
+| Liga 5 schlägt Liga 4 | 100 % | ≥ 80 % | ja |
 | Boss Liga 1 schlägt eigene Liga | 81 % | ≥ 65 % | ja |
 | Boss Liga 2 schlägt eigene Liga | 83 % | ≥ 65 % | ja |
 | Boss Liga 3 schlägt eigene Liga | 88 % | ≥ 65 % | ja |
-| Boss Liga 4 schlägt eigene Liga | 88 % | ≥ 65 % | ja |
-| Boss Liga 5 schlägt eigene Liga | 77 % | ≥ 65 % | ja |
-| Kontakte je Ballwechsel | 6.69 | 3–8 | ja |
+| Boss Liga 4 schlägt eigene Liga | 90 % | ≥ 65 % | ja |
+| Boss Liga 5 schlägt eigene Liga | 71 % | ≥ 65 % | ja |
+| Kontakte je Ballwechsel | 6.74 | 3–8 | ja |
 | Punkte durch Fehler | 27 % | 20–45 % | ja |
 | Hängende Matches / Ballwechsel | 0 | 0 | ja |
 | Jede Fähigkeit wird eingesetzt | 24/24 | 24/24 | ja |
@@ -29,11 +29,11 @@
 | L4 Eclipse Order vs L3 Neon Phantoms | 92 % |
 | L4 Storm Riders vs L3 Crimson Tides | 100 % |
 | L4 Golden Lions vs L3 Jade Tigers | 100 % |
-| L4 Shadow Monks vs L3 Frost Giants | 92 % |
+| L4 Shadow Monks vs L3 Frost Giants | 100 % |
 | L5 Void Walkers vs L4 Eclipse Order | 100 % |
 | L5 Solar Kings vs L4 Storm Riders | 100 % |
 | L5 Mythic Stags vs L4 Golden Lions | 100 % |
-| L5 Astral Knights vs L4 Shadow Monks | 83 % |
+| L5 Astral Knights vs L4 Shadow Monks | 100 % |
 | Boss Ironwood Rhinos vs Pinecrest Pandas | 92 % |
 | Boss Ironwood Rhinos vs Maple Hornets | 75 % |
 | Boss Ironwood Rhinos vs Brookside Badgers | 92 % |
@@ -49,10 +49,10 @@
 | Boss Dragon Gate Academy vs Eclipse Order | 100 % |
 | Boss Dragon Gate Academy vs Storm Riders | 100 % |
 | Boss Dragon Gate Academy vs Golden Lions | 92 % |
-| Boss Dragon Gate Academy vs Shadow Monks | 58 % |
+| Boss Dragon Gate Academy vs Shadow Monks | 67 % |
 | Boss The Immortals vs Void Walkers | 58 % |
-| Boss The Immortals vs Solar Kings | 100 % |
-| Boss The Immortals vs Mythic Stags | 67 % |
+| Boss The Immortals vs Solar Kings | 92 % |
+| Boss The Immortals vs Mythic Stags | 50 % |
 | Boss The Immortals vs Astral Knights | 83 % |
 | Ø Match-Dauer (Spielminuten) | 4.4 |
 
@@ -74,12 +74,12 @@
 | gravitySet | 30 | 15 |
 | guardianAura | 11 | 0 |
 | skyFortress | 13 | 0 |
-| dragonSpike | 9 | 1 |
-| stormServe | 10 | 3 |
+| dragonSpike | 10 | 4 |
+| stormServe | 10 | 4 |
 | timeStopSet | 13 | 11 |
 | absoluteReceive | 10 | 0 |
 | deadSerious | 9 | 6 |
 | heavenlyAscent | 5 | 5 |
 | blackHole | 8 | 4 |
-| awakenedSpirit | 6 | 2 |
-| thousandPalms | 1 | 0 |
+| awakenedSpirit | 7 | 4 |
+| thousandPalms | 8 | 0 |

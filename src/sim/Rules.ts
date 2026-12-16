@@ -35,6 +35,14 @@ export class Rules {
     return a >= this.cap || (a >= target && a - b >= 2);
   }
 
+  // Spielfeldkoordinaten bleiben relativ zum eigenen Team.
+  get courtSide(): number {
+    const ended = this.points.some((v,i) => this.wins(v, this.points[1-i]!));
+    const finished = this.history.length - Number(ended && this.history.length > 0);
+    const deciding = this.bestOf > 1 && finished === this.bestOf - 1;
+    return (finished + Number(deciding && Math.max(...this.points) >= 8)) % 2;
+  }
+
   get setsNeeded(): number {
     return Math.floor(this.bestOf / 2) + 1;
   }

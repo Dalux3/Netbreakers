@@ -16,7 +16,7 @@ export interface Arena {
   update(dt: number, time: number): void;
 }
 
-export function buildArena(id: string, density: number): Arena {
+export function buildArena(id: string, density: number, colors?: string[]): Arena {
   const def = ARENAS[id] ?? ARENAS.gym!;
   const group = new THREE.Group();
   const scenery = new THREE.Group();
@@ -140,7 +140,7 @@ export function buildArena(id: string, density: number): Arena {
   }
   b.build(scenery);
 
-  const crowd = def.crowd ? new Crowd(def.crowd, density) : null;
+  const crowd = def.crowd ? new Crowd(def.crowd, density, colors) : null;
   if (crowd) scenery.add(crowd.group);
 
   return {

@@ -33,7 +33,7 @@ export class Crowd {
   private idleT = 0;
 
   /** rows Reihen an den Seiten und hinter der gegnerischen Grundlinie */
-  constructor(rows: number, density = 1) {
+  constructor(rows: number, density = 1, teams?: string[]) {
     const rng = new Rng(11);
     const seat = (x: number, y: number, z: number, ry: number): void => {
       this.fans.push({ x: x + rng.range(-0.08, 0.08), y, z: z + rng.range(-0.08, 0.08), ry: ry + rng.range(-0.3, 0.3), phase: rng.range(0, 6.3), size: rng.range(0.88, 1.12), keen: rng.chance(0.18) ? 1 : 0 });
@@ -51,7 +51,7 @@ export class Crowd {
       m.count = this.fans.length;
       m.frustumCulled = false;
       const c = new THREE.Color();
-      for (let i = 0; i < this.fans.length; i++) m.setColorAt(i, c.set(rng.pick(colors)).multiplyScalar(rng.range(dim, 1)));
+      for (let i = 0; i < this.fans.length; i++) m.setColorAt(i, c.set(teams && colors === SHIRTS && i % 4 ? teams[Number(this.fans[i]!.x > 0)]! : rng.pick(colors)).multiplyScalar(rng.range(dim, 1)));
       this.group.add(m);
       return m;
     };
@@ -103,9 +103,10 @@ export class Crowd {
     });
     for (const m of [this.body, this.head, this.hair, this.arms]) m.instanceMatrix.needsUpdate = true;
     const pos = this.flashes.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const calm = document.body.classList.contains('calm');
     for (let i = 0; i < FLASHES; i++) {
       const f = this.fans[Math.floor(Math.random() * this.fans.length)];
-      if (f && Math.random() < mood * 0.22) pos.setXYZ(i, f.x, f.y + 0.7, f.z);
+      if (!calm && f && Math.random() < mood * 0.22) pos.setXYZ(i, f.x, f.y + 0.7, f.z);
       else pos.setXYZ(i, 0, -99, 0);
     }
     pos.needsUpdate = true;

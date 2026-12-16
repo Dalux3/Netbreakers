@@ -76,7 +76,15 @@ export class Hud {
     });
     if (m.control.human) {
       const p = m.player(m.control.playerId);
-      set(this.role, `YOU: ${p.name} · ${ROLE_NAMES[p.role]}${isFrontRow(m, p) ? '' : ' · BACK ROW'}`);
+      const plan = m.brains[0].plan;
+      const next = m.control.preview(m);
+      const lane = p.y > 0 ? m.blockLean : p.moveX;
+      const cue = next >= 0 && next !== p.id ? 'NEXT · ' + m.player(next).name
+        : plan.kind === 'block' ? 'BLOCK ' + (lane < -0.35 ? '◀ LEFT' : lane > 0.35 ? 'RIGHT ▶' : '◆ CENTER')
+        : plan.kind === 'attack' ? 'TAP · LOB   HOLD · SPIKE' : '';
+      if (m.strictServe && m.phase === 'serve' && m.rules.serving === 0) set(this.role, 'SERVE · ' + Math.ceil((BALANCE.serve.autoTicks - m.phaseT)/60) + 's');
+      else if (cue && m.phase === 'rally') set(this.role, '▼ ' + p.name + '   /   ' + cue);
+      else set(this.role, `YOU: ${p.name} · ${ROLE_NAMES[p.role]}${isFrontRow(m, p) ? '' : ' · BACK ROW'}`);
     }
     const serving = m.phase === 'serve' && m.control.human && m.serverId === m.control.playerId;
     this.power.classList.toggle('on', serving);

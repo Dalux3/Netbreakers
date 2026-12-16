@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { TimeScale } from '../core/TimeScale';
 import type { Match } from '../sim/Match';
+import { sideline } from './Sideline';
 import { buildArena, type Arena } from './Arena';
 import { poseFor } from './Animations';
 import { applyPose } from './Pose';
@@ -25,6 +26,8 @@ export interface ViewOptions {
   /** Debug/Qualität */
   outline: boolean;
   crowd: number;
+  reserves?: string[];
+  boss?: boolean;
 }
 
 const HISTORY = 230;
@@ -37,7 +40,7 @@ export class GameView {
   readonly popups = new Popups();
   readonly indicators = new Indicators();
   readonly ball: BallView;
-  readonly batch: CharacterBatch;
+  batch: CharacterBatch;
   readonly arena: Arena;
   readonly cinematics: CinematicPlayer;
   readonly screen: ScreenFX;
@@ -45,6 +48,8 @@ export class GameView {
   private history: Frame[] = [];
   private replay: { frames: Frame[]; t: number; done: () => void } | null = null;
   private time = 0;
+  private board: () => void;
+  entrance = 0;
   private yaw: number[] = [];
   private wasAir: boolean[] = [];
   private squash: number[] = [];
@@ -55,7 +60,11 @@ export class GameView {
     readonly timeScale: TimeScale,
     opts: ViewOptions,
   ) {
-    this.arena = buildArena(opts.arena, opts.crowd);
+    const colors = opts.kits.map(k => k.primary);
+    this.arena = buildArena(opts.arena, opts.crowd, colors);
+    this.board = sideline(this.arena.scenery, match, colors, opts.reserves ?? []);
+    this.entrance = opts.boss ? 2 : 0;
+    match.events.on('ability', () => this.arena.excite(0.9));
     this.batch = new CharacterBatch(looksFor(match, opts.kits).map((l) => new Rig(l)));
     this.batch.outline.visible = opts.outline;
     this.ball = new BallView(opts.ball);
@@ -132,11 +141,14 @@ export class GameView {
     this.ball.update(frame.ball, scaled, this.replay || m.phase !== 'rally' ? [] : (decoy?.ghosts ?? []), progress);
     this.indicators.group.visible = !this.replay && !this.cinematics.busy;
     this.indicators.update(m, frame, this.time);
+    this.board();
+    this.entrance = Math.max(0, this.entrance - dt);
     this.arena.update(dt, this.time);
     this.cinematics.update(dt);
     this.effects.update(dt);
     this.particles.update(scaled);
     this.screen.update(dt);
+    this.director.portraitHero = this.cinematics.heroShot;
     this.director.update(dt, frame.ball);
     this.popups.update(dt, this.renderer.camera);
     this.renderer.render();
@@ -156,6 +168,12 @@ export class GameView {
       const posed = posing === i;
       const { pose, face, snap } = poseFor(a, { time: this.time, id: i, blocking: Math.abs(a.z) < 1.4 && !attacking, power: posed ? 1 : 0, style: this.cinematics.pose });
       // die Fähigkeiten-Pose schnappt trotz Zeitlupe sofort ein
+      if (this.entrance && p.team === 1) {
+        pose.aRx = Math.sin(this.time * 11 + i);
+        pose.lL = -pose.aRx * 0.65;
+        pose.lR = -pose.lL;
+      }
+      if (p.id === m.blockerId && a.y > 0 && Math.abs(a.z) < 1.4) pose.aLz = pose.aRz = -m.blockLean * 0.45;
       applyPose(rig, pose, 1 - Math.exp(-(posed ? realDt : dt) * snap));
       rig.setExpression(face);
       let want = Math.atan2(frame.ball.x - a.x, frame.ball.z - a.z);
@@ -175,10 +193,28 @@ export class GameView {
       const size = p.scale * 0.96;
       rig.root.scale.set((size * (2 - stretch) + size) / 2, size * stretch, (size * (2 - stretch) + size) / 2);
       if (solo >= 0 && solo !== i) rig.root.scale.setScalar(0);
-      rig.root.position.set(a.x, a.y, a.z);
+      rig.root.position.set(a.x, a.y, a.z - (p.team ? 6 * (this.entrance / 2) ** 2 : 0));
       rig.root.rotation.y = this.yaw[i]!;
     });
     this.batch.update();
+  }
+
+  changePlayer(kits: [Kit, Kit], id: number): void {
+    const old = this.batch;
+    this.root.remove(old.group);
+    const rigs = [...old.rigs];
+    rigs[id] = new Rig(looksFor(this.match, kits)[id]!);
+    this.batch = new CharacterBatch(rigs);
+    this.batch.outline.visible = old.outline.visible;
+    this.root.add(this.batch.group);
+    this.cinematics.setBatch(this.batch);
+    old.group.traverse(o => {
+      if (o instanceof THREE.InstancedMesh) o.dispose();
+      if (o instanceof THREE.Mesh) {
+        if (!o.geometry.userData.shared) o.geometry.dispose();
+        o.material.dispose();
+      }
+    });
   }
 
   dispose(): void {
@@ -194,6 +230,7 @@ export class GameView {
         (mat as THREE.MeshBasicMaterial).map?.dispose();
         mat.dispose();
       }
+      if (mesh instanceof THREE.InstancedMesh) mesh.dispose();
       if (mesh.isMesh && !mesh.geometry.userData.shared) mesh.geometry.dispose();
     });
   }

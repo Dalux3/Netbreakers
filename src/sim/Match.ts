@@ -17,7 +17,7 @@ import { checkBlock } from './Block';
 import { pressAction, releaseAction, runPending, updateWindows } from './Contacts';
 import { Control, type SwitchMode } from './Control';
 import { holdBall, releaseServe, startServe, stepServe } from './Serve';
-import { endByBall, nextAfterPause } from './Scoring';
+import { endByBall, nextAfterPause, scorePoint } from './Scoring';
 
 export interface SideSetup {
   name: string;
@@ -91,6 +91,10 @@ export class Match {
   /** Zeitfenster-Faktor für den Menschen (Zielhilfe/Tutorial) */
   assist = 1;
   /** Tutorial: erster Fähigkeiten-Spike des Menschen ist sicher ein Punkt */
+  strictServe = false;
+  blockLean = 0;
+  blockerId = -1;
+  toolSide = 0;
   guaranteeSpike = false;
   /** Tutorial: das Zuspiel übernimmt die KI, der Mensch wird Angreifer */
   autoSet = false;
@@ -115,6 +119,7 @@ export class Match {
     this.hero = opts.sides[0].hero ?? 0;
     this.control.playerId = this.hero;
     startServe(this);
+    if (this.control.human && this.rules.serving === 0) this.control.playerId = this.serverId;
   }
 
   private createPlayers(team: TeamId, rng: Rng, side: SideSetup): void {
@@ -134,6 +139,12 @@ export class Match {
         anim: 'idle', animT: rng.int(100), animLock: 0, stun: 0, whiff: 0, jumpTick: 0, takeoff: 9, window: null, pending: null,
       });
     });
+  }
+
+  substitute(slot: number, member: Member): void {
+    if (slot === this.hero || slot < 0 || slot >= 6 || (this.phase !== 'point' && this.phase !== 'serve')) return;
+    Object.assign(this.player(slot), member);
+    this.events.emit('substitution', { playerId: slot });
   }
 
   teamPlayers(team: TeamId): Player[] {
@@ -166,6 +177,14 @@ export class Match {
     const commands = [...external, ...this.brains[0].think(), ...this.brains[1].think()];
     for (const c of commands) this.apply(c);
     for (const p of this.players) stepPlayer(p, p.stats);
+    if (this.strictServe && this.phase === 'rally') {
+      // Nur aktive Sprünge mit Vorwärtsbewegung an der Netzgrenze zählen.
+      for (const p of this.players) {
+        const side = sign(p.team);
+        if (p.y > 0.15 && p.z * side <= 0.22 && p.vz * side < -1 && Math.abs(p.x) < 4.5)
+          return scorePoint(this, other(p.team), 'error', 'NET TOUCH');
+      }
+    }
 
     if (this.phase === 'serve') {
       holdBall(this);
@@ -188,7 +207,13 @@ export class Match {
       p.moveZ = c.dz;
     } else if (c.type === 'jump') {
       if (this.phase === 'serve' && p.id !== this.serverId) return;
-      if (jump(p, p.stats, this.abilities.jumpMul(p.team))) this.events.emit('jump', { playerId: p.id });
+      if (jump(p, p.stats, this.abilities.jumpMul(p.team))) {
+        if (this.isHuman(p)) {
+          this.blockerId = p.id;
+          this.blockLean = Math.abs(p.moveX) > 0.35 ? Math.sign(p.moveX) : 0;
+        }
+        this.events.emit('jump', { playerId: p.id });
+      }
     } else if (this.phase === 'serve') {
       if (p.id !== this.serverId) return;
       if (c.phase === 'press') {

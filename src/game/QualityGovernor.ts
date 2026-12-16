@@ -11,7 +11,7 @@ export class QualityGovernor {
   constructor(private app: App) {}
 
   update(dt: number): void {
-    if (this.app.save.data.settings.quality !== 'auto' || document.hidden) return;
+    if (this.app.save.data.settings.quality !== 'auto' || document.hidden || this.app.session?.paused) return;
     const limit = this.level === 'high' ? 57 : (isTouchDevice() ? 30 : 52);
     this.slow = this.app.loop.fps < limit ? this.slow + dt : Math.max(0, this.slow - dt * 2);
     if (this.slow < 2.5 || this.level === 'low') return;

@@ -1,3 +1,4 @@
+import { Pad, translate } from './Bindings';
 export interface InputFrame {
   moveX: number;
   moveY: number;
@@ -20,23 +21,27 @@ export class Input {
   mouseX = 0;
   mouseY = 0;
   touch = false;
+  bindings: Record<string, string> = {};
+  pad = new Pad();
 
   attach(target: HTMLElement): void {
     window.addEventListener('keydown', (e) => {
-      if (['Space', 'Tab', 'ShiftLeft', 'ShiftRight'].includes(e.code)) e.preventDefault();
+      const code = translate(this.bindings, e.code);
+      if (['Space', 'Tab', 'ShiftLeft', 'ShiftRight'].includes(code)) e.preventDefault();
       if (e.repeat) return;
-      this.keys.add(e.code);
+      this.keys.add(code);
       this.touch = false;
-      if (e.code === 'Space') this.press('action');
-      if (e.code.startsWith('Shift')) this.press('jump');
-      if (e.code === 'KeyQ' || e.code === 'Tab') this.press('switch');
-      if (e.code === 'Escape' || e.code === 'KeyP') this.press('pause');
-      const m = /^Digit([1-4])$/.exec(e.code);
+      if (code === 'Space') this.press('action');
+      if (code.startsWith('Shift')) this.press('jump');
+      if (code === 'KeyQ' || code === 'Tab') this.press('switch');
+      if (code === 'Escape' || code === 'KeyP') this.press('pause');
+      const m = /^Digit([1-4])$/.exec(code);
       if (m) this.edges.ability = Number(m[1]) - 1;
     });
     window.addEventListener('keyup', (e) => {
-      this.keys.delete(e.code);
-      if (e.code === 'Space') this.release();
+      const code = translate(this.bindings, e.code);
+      this.keys.delete(code);
+      if (code === 'Space') this.release();
     });
     window.addEventListener('blur', () => this.keys.clear());
     target.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -68,10 +73,25 @@ export class Input {
   }
 
   /** Liefert den Zustand und setzt die Flanken zurück. */
+  private blocked = false;
+  private readPad(): Gamepad | undefined {
+    if (this.blocked) return;
+    try { return navigator.getGamepads?.().find(p => p?.mapping === 'standard') ?? undefined; }
+    catch { this.blocked = true; return; }
+  }
+
   poll(): InputFrame {
+    const pad = this.pad.update(this.readPad());
+    if (this.pad.active) this.touch = false;
+    if (pad.hit) this.press('action');
+    if (pad.release) this.release();
+    if (pad.jump) this.press('jump');
+    if (pad.change) this.press('switch');
+    if (pad.pause) this.press('pause');
+    if (pad.ability >= 0) this.useAbility(pad.ability);
     const k = (a: string, b: string): number => (this.keys.has(a) || this.keys.has(b) ? 1 : 0);
-    let x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + this.stickX;
-    let y = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') + this.stickY;
+    let x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + this.stickX + pad.x;
+    let y = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') + this.stickY + pad.y;
     const len = Math.hypot(x, y);
     if (len > 1) {
       x /= len;

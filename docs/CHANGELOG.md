@@ -44,3 +44,13 @@
 - Einmalige Belohnung, getrennt vom Überspringen. Spielstand v4, Starterfähigkeiten auch vor dem ersten Neuladen.
 - Erster Power Spike gegen Gegenangriffe abgesichert. Revanche verwendet aktuelles Format und ursprüngliche Kurzauswahl.
 - Auto-Qualität reagiert früher auf langsame Frames, limitiert Renderfläche und gibt alte Postprocessing-Pässe frei.
+
+## 2026-12-16 – Match, Karriere und Release
+
+- Neue Tagesaufgabe in Quick Match. Gegner, Kader, Tempo und Aufschlag für den Tag festgelegt. Bestwert und Tagesgewinn werden lokal gespeichert.
+- Easy, Normal und Hard, adaptive Hilfe, Blockrichtung beim Absprung, Randziel für Block-Aus, Timing- und Wechselanzeige. Zusätzliche Rückmeldung bei langen Ballwechseln und Aufholjagden.
+- Neue Hallelemente mit Live-Tafel, Offiziellen, Bank und Fanblöcken. Einlauf für Bosse. Überarbeitete Kamera, Animationen, Körperdetails und Inszenierungen.
+- Liga 1 im kurzen Karriereformat bis acht. Angepasste Preise für Titan und Zero. Neue Simulation der Spielzeit und Kaufkraft in `scripts/career.ts`.
+- Auszeiten und Wechsel über Pause. Offizielles Format mit Aufschlagfrist, angenäherter Netzregel und ohne Punktedeckel. Stärkere Abwehr gegen Tier 4, frühere Nutzung von Thousand Palms.
+- Gamepad, Tastaturbelegung, Kontrastoption und reduzierte Effekte. Platz für lange Teamnamen. Audiopegel und Kompression angepasst.
+- Lokale Schriftarten, Three.js als eigener Chunk, kein DebugMenu im Release-Build. Browserprüfung um Bankwechsel und Tagesaufgabe erweitert.

@@ -2,7 +2,7 @@ import { ability } from '../../data/abilities';
 import { ARENAS } from '../../data/arenas';
 import { LEAGUES } from '../../data/leagues';
 import { TEAMS, type TeamDef } from '../../data/teams';
-import { careerConfig } from '../../game/Setup';
+import { careerConfig, formatFor } from '../../game/Setup';
 import { nextOpponent, teamUnlocked } from '../../game/Unlocks';
 import type { App } from '../../game/App';
 import { button, h, screen, stars } from '../dom';
@@ -37,7 +37,7 @@ export function careerScreen(app: App, league?: number): HTMLElement {
 }
 
 export function preMatch(app: App, t: TeamDef): HTMLElement {
-  const config = careerConfig(t);
+  const config = formatFor(careerConfig(t), app.save.data.settings.format);
   const moves = t.loadout.slots.flatMap((id, i) => (id ? [`${ability(id).name} Lv ${t.loadout.levels[i]}`] : []));
   return screen(
     t.boss ? 'Boss Match' : 'Match',
@@ -52,7 +52,7 @@ export function preMatch(app: App, t: TeamDef): HTMLElement {
       h('blockquote', '', `“${t.captain.lines[0]} ${t.captain.lines[1]}”`, h('cite', '', `— Captain ${t.captain.name}`)),
       h('p', '', moves.length ? `Moves: ${moves.join(' · ')}` : 'Moves: none'),
       h('p', '', `${ARENAS[config.arena]!.name} · Best of ${config.bestOf} · Sets to ${config.target}`),
-      h('div', 'row', button('Loadout', () => app.go('team')), button('PLAY', () => app.startMatch(config), 'primary')),
+      h('div', 'row', button('Loadout', () => app.go('team')), button('PLAY', () => app.startMatch(careerConfig(t)), 'primary')),
     ),
   );
 }

@@ -105,6 +105,8 @@ export function performContact(m: Match, p: Player, pc: PendingContact, quality:
   else if (pc.kind === 'set') s = setShot(m, p, pc.aim, quality);
   else ({ s, shanked } = bumpShot(m, p, pc.aim, quality, before, incoming));
 
+  // Am äusseren Zielrand bewusst über die Hände ins Aus spielen.
+  m.toolSide = m.isHuman(p) && pc.kind === 'spike' && !lob && pc.aim && Math.abs(pc.aim.x) >= BALANCE.tactics.edge ? Math.sign(pc.aim.x) : 0;
   m.touches.register(p.team, p.id);
   m.lastShot = { team: p.team, kind: s.kind, playerId: p.id, incoming };
   m.attack = null;

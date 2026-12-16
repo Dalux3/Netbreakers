@@ -60,6 +60,7 @@ export function faceTexture(kind: Expression): THREE.CanvasTexture {
         g.shadowBlur = 0;
       } else {
         poly(g, '#ffffff', eye);
+        poly(g, 'rgba(48,28,77,.23)', [[o(19), top-4],[o(-13),top+drop],[o(-9),top+drop+3],[o(14),top+3]]);
         const small = kind === 'shocked';
         const iw = small ? 3 : 5;
         const mid = top + h / 2 + drop / 4;
@@ -74,6 +75,7 @@ export function faceTexture(kind: Expression): THREE.CanvasTexture {
       const by = kind === 'shocked' ? 15 : 22;
       poly(g, INK, [[o(24), by - lift - 5], [o(-14), by + lift - 4], [o(-16), by + lift + 5], [o(8), by - lift / 4 + 1]]);
     }
+    poly(g, 'rgba(74,24,19,.42)', [[64,49],[60,60],[67,61],[63,58]]);
     if (kind === 'joy') poly(g, INK, [[44, 66], [84, 66], [72, 84], [56, 84]]);
     else if (kind === 'shocked') poly(g, INK, [[58, 68], [70, 68], [74, 80], [64, 88], [54, 80]]);
     else if (kind === 'aura') {
