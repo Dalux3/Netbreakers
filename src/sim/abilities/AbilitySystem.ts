@@ -116,7 +116,7 @@ export class AbilitySystem {
       const fx = this.spend(team, slot, p);
       const level = this.level(team, slot);
       fx.apply?.({ match: this.m, player: p, level, k: potency(level), shot });
-      const sure = this.m.guaranteeSpike && shot.kind === 'spike' && this.m.isHuman(p);
+      const sure = def.id === 'powerSpike' && this.m.guaranteeSpike && shot.kind === 'spike' && this.m.isHuman(p);
       if (sure) Object.assign(shot, { lob: false, apex: 0, clearNet: true, tx: shot.tx > 0 ? 3.2 : -3.2, tz: -6.5, ty: 0.1 });
       if (shot.kind === 'serve' || shot.kind === 'spike') {
         if (def.slot !== 2) {

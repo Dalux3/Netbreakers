@@ -26,6 +26,7 @@ export class Renderer {
 
   setQuality(q: Quality): void {
     this.quality = q;
+    this.composer?.passes.forEach(pass => pass.dispose());
     this.composer?.dispose();
     this.composer = null;
     if (q === 'high') {
@@ -41,7 +42,7 @@ export class Renderer {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const cap = this.quality === 'high' ? 2 : this.quality === 'medium' ? 1.5 : 1;
-    const ratio = Math.min(window.devicePixelRatio, cap);
+    const ratio = Math.min(window.devicePixelRatio, cap, Math.sqrt((this.quality === 'high' ? 2304000 : this.quality === 'medium' ? 1600000 : 900000) / (w * h)));
     this.gl.setPixelRatio(ratio);
     this.gl.setSize(w, h);
     this.composer?.setPixelRatio(ratio);

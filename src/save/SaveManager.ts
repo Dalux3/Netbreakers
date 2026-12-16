@@ -5,6 +5,10 @@ import type { CinematicMode } from '../view/cinematics/CinematicPlayer';
 import { migrate, SAVE_VERSION, withDefaults } from './migrations';
 
 export interface Settings {
+  difficulty: 'easy' | 'normal' | 'hard';
+  calm: boolean;
+  contrast: boolean;
+  keys: Record<string, string>;
   music: number;
   sfx: number;
   quality: 'auto' | 'high' | 'medium' | 'low';
@@ -18,8 +22,11 @@ export interface Settings {
 
 export interface SaveData {
   version: number;
+  form: number;
+  daily: { day: string; best: number; wins: number };
   coins: number;
   tutorialDone: boolean;
+  tutorialPaid: boolean;
   /** Werte des eigenen Charakters */
   training: Stats;
   roster: {
@@ -44,8 +51,8 @@ export interface SaveData {
 
 export const defaultSave = (): SaveData => ({
   version: SAVE_VERSION,
-  coins: 0,
-  tutorialDone: false,
+  form: 0, daily: { day: '', best: 0, wins: 0 }, coins: 0,
+  tutorialDone: false, tutorialPaid: false,
   training: { power: 2, serve: 2, jump: 2, speed: 2, reception: 2, setting: 2 },
   roster: { owned: [], lineup: [...DEFAULT_LINEUP], gains: {}, drills: {} },
   abilities: {},
@@ -54,7 +61,7 @@ export const defaultSave = (): SaveData => ({
   cosmetics: { jersey: 'jersey:dawn', hair: 'hair:spikes', aura: 'aura:orange', ball: 'ball:classic', owned: [] },
   achievements: [],
   totals: { matches: 0, wins: 0, aces: 0, blocks: 0, perfects: 0, abilityUses: 0, abilityPoints: 0, coinsEarned: 0, comebacks: 0, cleanWins: 0, bestRally: 0 },
-  settings: { music: 0.6, sfx: 0.8, quality: 'auto', camera: 'broadcast', switchMode: 'both', cinematics: 'full', aimAssist: true, format: 'short', language: 'en' },
+  settings: { difficulty: 'normal', calm: false, contrast: false, keys: {}, music: 0.6, sfx: 0.8, quality: 'auto', camera: 'broadcast', switchMode: 'both', cinematics: 'full', aimAssist: true, format: 'short', language: 'en' },
 });
 
 const KEY = 'spike-awakening-save';
@@ -72,7 +79,7 @@ export class SaveManager {
   load(): void {
     try {
       const text = this.store?.getItem(KEY);
-      if (!text) return;
+      if (!text) return this.ensureStarters();
       this.data = withDefaults(defaultSave(), migrate(JSON.parse(text)));
       if (!this.data.abilities.powerSpike) this.data.abilities.powerSpike = 1;
     } catch (e) {

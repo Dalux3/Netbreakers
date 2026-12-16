@@ -49,3 +49,10 @@ export function applyResult(s: SaveData, teamId: string | null, o: Outcome, best
   }
   return { coins, stars, unlocks, achievements: checkAchievements(s), training: advanceTraining(s) };
 }
+
+export function finishTutorial(s: SaveData, o: Outcome, best: number): Reward {
+  s.tutorialDone = true;
+  if (s.tutorialPaid) return { coins: 0, stars: 0, training: [], achievements: [], unlocks: ['Practice · reward already claimed'] };
+  s.tutorialPaid = true;
+  return applyResult(s, TEAMS[0]!.id, o, best);
+}

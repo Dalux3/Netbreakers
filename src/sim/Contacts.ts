@@ -21,6 +21,8 @@ export function teamTouches(m: Match, p: Player): number {
 }
 
 export function canPlay(m: Match, p: Player): boolean {
+  // Im Tutorial darf auch ein gegnerischer Gegenangriff den garantierten Punkt nicht abfangen.
+  if (m.attack?.unblockable && m.attack.abilityId === 'powerSpike') return false;
   return m.phase === 'rally' && p.stun === 0 && m.touches.canTouch(p.team, p.id);
 }
 

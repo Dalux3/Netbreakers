@@ -1,9 +1,11 @@
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 type Raw = Record<string, unknown>;
 
 /** MIGRATIONS[n] hebt einen Stand von Version n auf n+1 */
 export const MIGRATIONS: Record<number, (d: Raw) => Raw> = {
+  // Alte Stände unterschieden Abbruch und Abschluss nicht. Ohne Match gab es keine Auszahlung.
+  3: (d) => ({ ...d, tutorialPaid: !!d.tutorialDone && Number((d.totals as Raw)?.matches ?? 0) > 0 }),
   // v1 speicherte Fähigkeiten als Liste, v2 als Stufen je Fähigkeit
   1: (d) => ({ ...d, abilities: Array.isArray(d.abilities) ? Object.fromEntries((d.abilities as string[]).map((id) => [id, 1])) : d.abilities }),
   // v3: Aufschlag ist ein eigener Wert (vorher Teil von Power)

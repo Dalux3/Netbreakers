@@ -16,10 +16,10 @@ import { settingsScreen } from '../ui/screens/Settings';
 import { teamScreen } from '../ui/screens/Team';
 import { howToScreen } from '../ui/screens/HowTo';
 import { detectQuality, isTouchDevice, Renderer, type Quality } from '../view/Renderer';
-import { applyResult } from './Career';
+import { applyResult, finishTutorial } from './Career';
 import { QualityGovernor } from './QualityGovernor';
 import { Session } from './Session';
-import { careerConfig, type MatchConfig } from './Setup';
+import { careerConfig, formatFor, type MatchConfig } from './Setup';
 import { nextOpponent } from './Unlocks';
 
 export type ScreenName = 'menu' | 'career' | 'quick' | 'team' | 'shop' | 'help' | 'settings';
@@ -134,8 +134,8 @@ export class App {
   startMatch(config: MatchConfig, auto = false, seed?: number): Session {
     this.endSession();
     this.inMatch = true;
-    const official = this.save.data.settings.format === 'official' && (config.kind === 'career' || config.kind === 'quick');
-    if (official && !auto) config = { ...config, ...BALANCE.official };
+    const original = config;
+    if (!auto) config = formatFor(original, this.save.data.settings.format);
     const session: Session = new Session(
       this.deps(),
       config,
@@ -144,13 +144,12 @@ export class App {
         onFinish: (outcome, bestRally, history) => {
           // automatische Testmatches verändern keinen Spielstand
           if (auto) return;
-          if (config.kind === 'tutorial') this.save.data.tutorialDone = true;
-          const career = config.kind === 'career' || config.kind === 'tutorial';
-          const reward = applyResult(this.save.data, career ? config.opponent.id : null, outcome, bestRally);
+          const reward = config.kind === 'tutorial' ? finishTutorial(this.save.data, outcome, bestRally)
+            : applyResult(this.save.data, config.kind === 'career' ? config.opponent.id : null, outcome, bestRally);
           this.save.save();
           audio.setMusic('menu');
           if (outcome.won) PlatformSDK.happytime();
-          this.show(resultsScreen(this, config, outcome, reward, history));
+          this.show(resultsScreen(this, original, outcome, reward, history));
         },
       },
       { human: !auto, seed },

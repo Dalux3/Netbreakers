@@ -36,7 +36,7 @@ export class Tutorial {
     m.guaranteeSpike = true;
     m.events.on('contact', (e) => {
       const mine = m.isHuman(m.player(e.playerId));
-      if (e.kind === 'spike' && mine) this.spiked = true;
+      if (!m.guaranteeSpike) this.spiked = true;
       if (this.lesson === 'serve' && e.team === 1) this.solve();
       if (this.lesson === 'receive' && mine && e.kind === 'bump') this.solve();
       if (this.lesson === 'attack' && mine && e.kind === 'spike') this.solve();

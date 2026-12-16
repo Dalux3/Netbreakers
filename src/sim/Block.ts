@@ -10,6 +10,7 @@ const ZONE = 0.3;
 
 /** Prüft, ob der Ball gerade durch die Hände eines Blockers fliegt */
 export function checkBlock(m: Match, prevZ: number): void {
+  if (m.attack?.unblockable && m.attack.abilityId === 'powerSpike') return;
   const shot = m.lastShot;
   if (!shot || (shot.kind !== 'spike' && shot.kind !== 'bump')) return;
   const attacker = shot.team;

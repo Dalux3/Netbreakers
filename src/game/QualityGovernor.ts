@@ -1,5 +1,5 @@
 import type { Quality } from '../view/Renderer';
-import { detectQuality } from '../view/Renderer';
+import { detectQuality, isTouchDevice } from '../view/Renderer';
 import type { App } from './App';
 
 /** Auto-Qualität (§18): bei anhaltend niedriger Bildrate eine Stufe herunter */
@@ -12,9 +12,9 @@ export class QualityGovernor {
 
   update(dt: number): void {
     if (this.app.save.data.settings.quality !== 'auto' || document.hidden) return;
-    const limit = this.level === 'high' ? 48 : 27;
-    this.slow = this.app.loop.fps < limit ? this.slow + dt : 0;
-    if (this.slow < 4 || this.level === 'low') return;
+    const limit = this.level === 'high' ? 57 : (isTouchDevice() ? 30 : 52);
+    this.slow = this.app.loop.fps < limit ? this.slow + dt : Math.max(0, this.slow - dt * 2);
+    if (this.slow < 2.5 || this.level === 'low') return;
     this.slow = 0;
     this.touched = true;
     this.level = this.level === 'high' ? 'medium' : 'low';

@@ -50,3 +50,7 @@ export function kitsFor(s: SaveData, c: MatchConfig): [Kit, Kit] {
     { primary: c.opponent.primary, secondary: c.opponent.secondary },
   ];
 }
+
+export function formatFor(c: MatchConfig, format: SaveData['settings']['format']): MatchConfig {
+  return format === 'official' && (c.kind === 'career' || c.kind === 'quick') ? { ...c, ...BALANCE.official } : c;
+}

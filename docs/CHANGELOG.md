@@ -39,3 +39,8 @@
   Aura-Haltungen vor Fähigkeiten, gezackte Flammen-Auren, Augen-Einblendung, Augenblitz, Trefferstern, Schnitt-Streifen,
   Zackenringe, verästelte Blitze, Splitter statt Würfelpartikel, schräge Kameras, neuer Fähigkeiten-Schriftzug.
 - Fix: Abwehr-Fähigkeiten verschlechtern die Abwehr nicht mehr; Thousand Palms wirkt ab dem ersten Kontakt.
+
+## 2026-12-16 – Tutorial und Darstellung
+- Einmalige Belohnung, getrennt vom Überspringen. Spielstand v4, Starterfähigkeiten auch vor dem ersten Neuladen.
+- Erster Power Spike gegen Gegenangriffe abgesichert. Revanche verwendet aktuelles Format und ursprüngliche Kurzauswahl.
+- Auto-Qualität reagiert früher auf langsame Frames, limitiert Renderfläche und gibt alte Postprocessing-Pässe frei.
