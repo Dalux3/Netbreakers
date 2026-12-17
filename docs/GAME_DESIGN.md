@@ -395,3 +395,11 @@ Kosmetik (10 Trikots, 10 Frisuren, 6 Aura-Farben, 5 Bälle), Achievements (25), 
 - Zielhilfe führt den zuständigen Spieler ohne Eingabe die letzten Schritte (ergänzt §5).
 - Sprache: nur Englisch.
 - Zu schwache Abwehr-Fähigkeit behält die PERFECT-Chance wie ohne Fähigkeit (ändert §7.1).
+
+## Ergänzung vom 17.12.2026
+
+- Ab zwei eigenen PERFECT-Kontakten erscheint die Serie. Pro Stufe steigt der Ton um einen Halbton, bis maximal eine Oktave. Ein schwächerer eigener Kontakt, Fehlschlag oder Gegenpunkt setzt sie zurück. Drei Punkte des Teams in Folge aktivieren ON FIRE.
+- 100 Spirit aktivieren Awakening für 15 Sekunden Ballwechselzeit. Spike-Grundtempo ×1,22 und Annahmereichweite ×1,30. Bei ausgerüstetem Ultimate gibt erst der Verbrauch der Ladung die nächste Aufladung frei.
+- Ein erfolgreicher Kontakt zählt 0,25 MVP-Punkte, ein perfekter stattdessen 2. Ein direkter Block bringt 2 zusätzlich und ein zugeordneter Punkt 5. Bei Gleichstand entscheiden die zugeordneten Punkte. Ein reiner Regelfehler erhält keinen Schützen.
+- Pro gewertetem Match gibt es 20 XP, pro Sieg 30 weitere und pro PERFECT einen XP. 100 XP ergeben eine Stufe. Ein neuer Karrieresieg gegen ein Team ohne Stern bringt einmalig 25 Münzen pro Ligastufe zusätzlich. Das bezahlte Tutorial zählt als erstes Karrierespiel. Trainingswiederholungen und Tagesaufgaben behalten ihre eigenen Regeln.
+- Graue, blaue, violette und goldene Transferkarten beginnen bei 400, 650, 1600 und 5000 Münzen. Jeder Transfer zeigt bei einem zu seiner Spezialität passenden PERFECT seinen eigenen Signaturzug.

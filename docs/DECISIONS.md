@@ -49,3 +49,14 @@ Datum, Entscheidung, Grund.
 - **Seitenwechsel** sind auf Hallentafel und Anzeige sichtbar. Koordinaten bleiben relativ zum eigenen Team, damit Eingaben und Blickrichtung stabil bleiben. Libero bleibt optional ausgelassen. Die Rettung über den Aussenraum (10.1.2) entfällt, da Spieler die Mittellinie nicht überqueren und die Kamera die gegnerische Freizone nicht zuverlässig zeigt. Solche Bälle bleiben aus.
 - **Darstellung** mit lokalen Systemschriften. Damit blockiert keine externe Schriftanfrage den Start. Der reduzierte Modus deaktiviert Inszenierungen, Fotoblitze, Bildschirmblitze und Kamerastösse. Er ersetzt keine medizinische Prüfung.
 - **Build** trennt Three.js vom Spiel für unabhängiges Browser-Caching. Beide Teile werden beim Start benötigt. Das Debug-Menü wird per Build-Konstante entfernt. Die Debug-Auswahl löst die Fähigkeit beim nächsten passenden Kontakt aus, damit der echte Effekt mit korrekter Ballphysik entsteht.
+
+## 2026-12-17
+
+- Die Simulation führt je Team den letzten Kontakt und übergibt die Schützennummer an die Ansicht. So bleiben direkte Treffer, abgefälschte Bälle und Fehler auch nach einem Spielerwechsel unterscheidbar.
+- Die Combo gehört dem gesteuerten Spieler über automatische Wechsel hinweg. Sonst würden KI-Kontakte das eigene Timing bewerten. ON FIRE gehört der Mannschaft und endet spätestens beim Satzwechsel.
+- 900 aktive Simulationstakte für Awakening verhindern, dass eine Pause oder ein Replay den Bonus verbraucht. Bei ausgerüstetem Ultimate bleibt dessen Ladung separat verfügbar. Ohne Ultimate lädt Spirit nach dem Bonus wieder von vorn.
+- Der Geschwindigkeitsrekord gilt pro Match und für das eigene Team. Die Wertung für den Team-MVP bleibt bei Auswechslungen am Namen hängen, weil die Platznummer neu vergeben wird.
+- Für die Erstgewinnkiste dient der vorhandene Sternestand als Beleg. Der Bonus ist schon vor der Animation im lokalen Guthaben, damit ein sofortiges Rematch nichts kostet. XP stammen aus der gespeicherten Bilanz. Bestehende Profile profitieren ohne Migration.
+- Die Seltenheit ordnet bestehende Preisklassen ein. Signaturen würdigen passende PERFECT-Kontakte. So bekommen Transfers einen wiedererkennbaren Moment ohne zusätzliche Stärke neben ihren Werten.
+- Ein wiederverwendetes 3D-Studio rendert Karten und MVP-Posen in einen begrenzten Bildcache. Die Spielansicht teilt Geometrie zwischen Kader, Bank und Offiziellen. Vereinfachte Gelenkspiegelungen brauchen einen zusätzlichen Zeichenaufruf.
+- Für Dead Serious öffnet sich eine gezackte Fuge mit animierten Platten, Licht und Wolken. So bleibt das Feld für die Ballphysik intakt. Dragon Spike führt einen beweglichen Kiefer bei der Freigabe am Ball entlang.

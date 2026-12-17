@@ -1,3 +1,24 @@
+# SPIKE AWAKENING · Testbericht vom 17.12.2026
+
+## Spielablauf
+
+Der letzte erfolgreiche Kontakt bestimmt, auf wen die Kamera nach dem Punkt schwenkt. Ein PERFECT am Matchball erhält eine eigene Kamerafahrt mit Tonpause. Drei Punkte in Folge lösen ON FIRE aus. Mit vollem Spirit ändert sich für 15 Sekunden aktiver Ballwechselzeit auch die Spielstärke. Im Team-Menü zeigen 12 Transferkarten Porträts und Signaturen. Die erste Niederlage eines Karrieregegners bringt eine Kiste. Die Auszahlung erfolgt schon vor dem Öffnen.
+
+## Geprüft unter Windows mit Intel-Grafik
+
+- TypeScript und Produktionsbuild erfolgreich. 106 Tests in 11 Dateien. Die neun zusätzlichen Tests prüfen unter anderem Punktzuordnung, Serien, eine echte Spike-Berechnung, Reichweite, Bonuszeit, Signaturen und einmalige Auszahlung.
+- 504 Bot-Partien, 13 von 13 Zielen erfüllt. 6,82 Kontakte pro Ballwechsel, 28 % Fehlerpunkte, 24 von 24 Fähigkeiten eingesetzt. [Simulation](../smoke/sim.md)
+- Vollständiger Chromium-Lauf mit 21 Ballwechseln, Satzstand 6 zu 15, keine protokollierten Browser- oder UI-Fehler. Bei 1920 × 1080 wurden 59,0 FPS, 116 Zeichenaufrufe und 671 ms lokale Ladezeit gemessen. Die fünf Arenen lagen bei 1280 × 720 um 60 FPS. Die mobilen Ansichten liefen auf derselben PC-Grafik. Die Werte stammen aus dem Lauf vor der letzten Anpassung der Netzsichtbarkeit und der Schulterkamera für die Aufschlaghand.
+- Für das Spielgefühl wurden gezielt Zustände im isolierten Browserprofil gesetzt. Dazu gehören alle vier Trefferstufen, Kamerapositionen, Kauf, Awakening, Ergebnis, Boss und zwei Spezialangriffe. Das Skript prüft zusätzlich, ob die Zahlung bei einem Kauf stimmt, die Kiste keine zweite Auszahlung erzeugt und das Netz nach einer Kameradurchfahrt wieder erscheint.
+- Die entpackte Release-Datei lief lokal in einem Unterverzeichnis bei gesperrten externen Anfragen. Getestet wurden Tutorial, Touch, Pause, Kontrast, reduzierte Effekte, geänderte Taste nach Neuladen und die Tagesaufgabe.
+- Sieben Klangtests bei 48 kHz. Die isolierten Signale für OK und Spike erreichten im 1,8-Sekunden-Fenster Effektivwerte von 0,018 und 0,049. Das Matchballsignal war zwischen 60 und 240 ms stumm und zwischen 320 und 440 ms wieder messbar. Zufällige Rauschanteile verändern die Messwerte.
+
+## Reproduzieren
+
+Nach `npm run build` erzeugt `node scripts/showcase.mjs` 16 Aufnahmen unter `smoke/show-*.png`. `node scripts/check-sound.mjs` rendert die Klangrezepte in einem OfflineAudioContext. Für das komplette Match und die Geräteansichten gibt es `npm run smoke`. Die [offenen Prüfungen](KNOWN_ISSUES.md) umfassen eine Hörprobe und Tests auf echten Smartphones und Controllern.
+
+---
+
 # SPIKE AWAKENING · Testbericht vom 16.12.2026
 
 ## Was sich beim Spielen ändert

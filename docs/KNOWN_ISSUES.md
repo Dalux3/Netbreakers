@@ -1,4 +1,4 @@
-# Offene Prüfungen · 16.12.2026
+# Offene Prüfungen · 17.12.2026
 
 ## Geräte und Spielgefühl
 
@@ -11,8 +11,11 @@
 
 ## Bewusste Grenzen
 
+- Der Körperbau beeinflusst die Silhouette. Die Kollisionsregeln bleiben von den optischen Proportionen unabhängig. Spiegelbilder verwenden vereinfachte Formen. Der Hallenriss ist ein zeitlich begrenzter Effekt.
+- Die Porträts zeigen gerenderte 3D-Posen. Der Kameraausschnitt beim Jubel und die Trefferstufen wurden auch mit kontrolliert gesetzten Spielzuständen fotografiert. Diese Bilder belegen keine natürliche Häufigkeit der Szenen.
+
 - Version 3 unterscheidet einen übersprungenen Einstieg mit späterem Match nicht von einer abgeschlossenen Einführung. Bei v3 mit Tutorial-Flag und gespielten Matches gibt es keine erneute Auszahlung. Neue Spielstände unterscheiden die Fälle.
 - Netzberührungen sind angenähert. Kein Libero, keine Rettung aus der gegnerischen Freizone. Der Seitenwechsel ist relativ zur mitwechselnden Spielperspektive dargestellt. Die freie Pause bleibt neben den Auszeiten erhalten.
-- Die Bank zeigt bis zu vier Plätze mit vereinfachten Figuren. Training und Aufstellung werden im Team-Menü verwaltet.
+- Die Bank zeigt bis zu vier Plätze mit Spielermodellen in Standardfrisur. Die Namen auf der Tafel folgen dem aktuellen Kader. Training und Aufstellung werden im Team-Menü verwaltet.
 - Der Tagesrekord ist lokal. Ein Profilwechsel oder ein verstelltes Gerätedatum kann den Tagesvergleich beeinflussen.
 - Das Debug-Menü ist im normalen Build ausgeschlossen. Die Entwicklerauswahl bereitet den echten Effekt beim nächsten passenden Kontakt vor.

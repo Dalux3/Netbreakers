@@ -54,3 +54,11 @@
 - Auszeiten und Wechsel über Pause. Offizielles Format mit Aufschlagfrist, angenäherter Netzregel und ohne Punktedeckel. Stärkere Abwehr gegen Tier 4, frühere Nutzung von Thousand Palms.
 - Gamepad, Tastaturbelegung, Kontrastoption und reduzierte Effekte. Platz für lange Teamnamen. Audiopegel und Kompression angepasst.
 - Lokale Schriftarten, Three.js als eigener Chunk, kein DebugMenu im Release-Build. Browserprüfung um Bankwechsel und Tagesaufgabe erweitert.
+
+## 2026-12-17 – Punkte, Serien und Rivalen
+
+- Korrekte Zuordnung von Angriff, Block und missglückter gegnerischer Annahme. Neuer Bildausschnitt für Aufschlag, Angriff, Hochformat und Jubel. Die Hallentafel zeigt Namen und Matchball.
+- Vier Trefferstufen, Ballverformung, Leuchtspur, Einschlagspuren, neue Klänge, PERFECT-Serie, ON FIRE und 15 Sekunden Awakening. Unterschiedliche Reaktionen auf gewonnene und verlorene Punkte.
+- Neue Körperproportionen, Hände, Haarbewegung und Mimik. Dunklere Tribüne, Feldlicht und Spiegelungen. Neue Inszenierung für Dragon Spike und Dead Serious.
+- Team-MVP, XP, Erstgewinnkiste, Transferporträts, Signaturzüge, Kaufanimation, Sparziel und Boss-Szenen.
+- Neue Regressionstests und zwei lokale Browserprüfungen für inszenierte Spielsituationen und Web-Audio.
