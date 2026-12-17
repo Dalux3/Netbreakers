@@ -73,8 +73,10 @@ export const SOUNDS: Record<string, Recipe> = {
     s.noise(0.04, 2400, 0.12, 'highpass');
   },
   spike: (s, p) => {
-    s.noise(0.16, 3200, 0.6, 'lowpass', 300);
-    s.tone(150 * p, 0.2, 'square', 0.25, 50);
+    // Kurzer Handkontakt, tiefer Körper und gestaffelte Hallreflexionen.
+    s.noise(0.064,4400*p,0.82,'bandpass',1150);
+    s.tone(206*p,0.32,'sine',0.68,48);
+    for (const d of [0.055,0.103,0.172]) s.noise(0.36,1600,0.016/d,'bandpass',410,d);
   },
   serve: (s, p) => {
     s.noise(0.1, 2200, 0.45, 'lowpass', 500);
@@ -94,7 +96,14 @@ export const SOUNDS: Record<string, Recipe> = {
     s.tone(2300, 0.28, 'square', 0.08, 2250);
     s.tone(2380, 0.28, 'square', 0.06, 2330);
   },
+  dull: s => { s.noise(0.1,550,0.45); s.tone(115,0.16,'sine',0.34,54); },
+  gasp: s => {
+    for (const f of [140,155,178,211,285]) s.tone(f,0.47,'triangle',0.043,f*1.45,0.03);
+    s.noise(0.46,390,0.26,'bandpass',950,0,0.19);
+  },
+  shatter: s => [1320,2110,3420,4700].forEach((f,i)=>s.tone(f,0.28,'sine',0.09,f*0.69,i*0.03)),
   cheer: (s) => {
+    for (const f of [165,214,259,311,413,522]) s.tone(f,1.1,'triangle',0.034,f*1.28,Math.random()*0.14);
     s.noise(1.6, 900, 0.3, 'bandpass', 1500, 0, 0.35);
     s.noise(1.3, 2200, 0.1, 'bandpass', 1800, 0.1, 0.3);
   },
@@ -103,7 +112,7 @@ export const SOUNDS: Record<string, Recipe> = {
     s.tone(990, 0.08, 'square', 0.08);
     s.tone(1480, 0.16, 'square', 0.08, 1480, 0.07);
   },
-  perfect: (s) => [1047, 1319, 1568].forEach((f, i) => s.tone(f, 0.22, 'triangle', 0.16, f, i * 0.045)),
+  perfect: (s,p) => [1047, 1319, 1568].forEach((f, i) => s.tone(f*p, 0.22, 'triangle', 0.16, f*p, i * 0.045)),
   good: (s) => s.tone(780, 0.1, 'triangle', 0.12),
   ok: (s) => s.tone(420, 0.1, 'triangle', 0.1),
   whiff: (s) => s.noise(0.18, 1200, 0.15, 'bandpass', 250),

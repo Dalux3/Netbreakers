@@ -28,7 +28,7 @@ export function buildCourt(def: ArenaDef): THREE.Group {
       g.stroke();
     }
   });
-  const court = new THREE.Mesh(new THREE.PlaneGeometry(halfW * 2, halfL * 2).rotateX(-Math.PI / 2), toon(0xffffff, { map: floor }));
+  const court = new THREE.Mesh(new THREE.PlaneGeometry(halfW * 2, halfL * 2).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({map:floor,specular:0x889abf,shininess:38}));
   const outer = new THREE.Mesh(new THREE.PlaneGeometry(24, 34).rotateX(-Math.PI / 2), toon(def.outer));
   outer.position.y = -0.012;
   group.add(court, outer);

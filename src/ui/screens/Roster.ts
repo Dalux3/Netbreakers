@@ -1,5 +1,6 @@
+import { portrait, recruitLook } from '../../view/Portrait';
 import { ROLE_NAMES, ROSTER } from '../../data/characters';
-import { HERO, PLAYERS, type StatKey } from '../../data/players';
+import { HERO, PLAYERS, SIGNATURES, type StatKey } from '../../data/players';
 import type { Stats } from '../../data/teams';
 import { TEXTS } from '../../data/texts';
 import { ECONOMY } from '../../game/Economy';
@@ -93,15 +94,28 @@ export function marketTab(s: SaveData, act: Act): HTMLElement {
       'grid',
       ...PLAYERS.filter((p) => p.price > 0).map((p) => {
         const mine = owned.includes(p.id);
+        const move=SIGNATURES[p.id]![1];
+        const rarity = p.price>=5000?'Legendary':p.price>=1600?'Epic':p.price>=650?'Rare':'Common';
+        const sign=()=>{
+          const bought=buyPlayer(s,p.id);
+          act(bought);
+          if(!bought) return;
+          const modal=h('dialog','reveal '+rarity,h('h2','',p.name),portrait(recruitLook(p),'joy'),
+            h('p','',rarity+' · '+move),button('Join team',()=>modal.close(),'primary'));
+          modal.onclose=()=>modal.remove();
+          document.body.append(modal);
+          modal.showModal();
+        };
         const st = mine ? statsOf(s, p.id) : p.stats;
         return h(
           'div',
-          `card player${mine ? ' selected' : ''}`,
+          `card player ${rarity}${mine ? ' selected' : ''}`,
+          portrait(recruitLook(p)),h('small','rarity',rarity),
           h('b', '', p.name),
-          h('small', '', p.tag),
+          h('small', '', 'Signature · '+move),
           h('span', 'overall', `OVR ${overall(st)}`),
           statGrid(st),
-          button(mine ? 'Signed ✓' : `Buy 🪙 ${p.price}`, () => act(buyPlayer(s, p.id)), mine ? 'small' : 'small primary', mine || s.coins < p.price),
+          button(mine ? 'Signed ✓' : `Buy 🪙 ${p.price}`, sign, mine ? 'small' : 'small primary', mine || s.coins < p.price),
         );
       }),
     ),

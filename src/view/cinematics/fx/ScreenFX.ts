@@ -47,14 +47,14 @@ export class ScreenFX {
   flash(color: string, seconds = 0.25): void {
     if (this.calm) return;
     this.flashEl.style.background = color;
-    this.flashEl.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: seconds * 1000, easing: 'ease-out' });
+    this.flashEl.animate([{ opacity: 0.52 }, { opacity: 0 }], { duration: Math.min(seconds,0.05) * 1000, easing: 'ease-out' });
   }
 
   /** Kurzer Doppelschlag aus Inversion und hartem Schwarz-Weiss (einmalig, kein Stroboskop) */
   impactFrame(kind: 'invert' | 'mono', seconds = 0.09): void {
     const invert = 'invert(1) saturate(2) contrast(1.5)';
     const mono = 'grayscale(1) contrast(4) brightness(1.15)';
-    this.impact = kind === 'invert' ? [invert, mono] : [mono, invert];
+    this.impact = kind === 'invert' ? [invert, mono] : [mono, mono];
     if (this.calm) return;
     this.filterLeft = this.filterTime = seconds;
   }
@@ -109,7 +109,7 @@ export class ScreenFX {
     this.titleEl.classList.remove('on');
     void this.titleEl.offsetWidth;
     this.titleEl.classList.add('on');
-    this.titleLeft = seconds;
+    this.titleLeft = Math.min(0.6,seconds);
   }
 
   clear(): void {

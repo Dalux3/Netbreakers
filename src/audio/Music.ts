@@ -27,6 +27,7 @@ const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
 /** Generative Musik mit Vorausplanung (Step-Sequencer, 16tel) */
 export class Music {
   mode: MusicMode = 'off';
+  fire = false;
   private step = 0;
   private next = 0;
 
@@ -57,6 +58,10 @@ export class Music {
       const d = this.next - now;
       const s = this.synth;
       const b = this.bus;
+      if (this.fire && this.mode !== 'menu' && i%4 === 2) {
+        s.tone(170,0.18,'triangle',0.35,58,d,b);
+        s.noise(0.09,650,0.15,'bandpass',260,d,0.004,b);
+      }
       if (t.kick[i] === 'x') s.tone(130, 0.14, 'sine', 0.5, 40, d, b);
       if (t.snare[i] === 'x') s.noise(0.13, 1900, 0.22, 'bandpass', 1400, d, 0.002, b);
       if (t.hat[i] === 'x') s.noise(0.04, 8000, 0.07, 'highpass', 8000, d, 0.002, b);

@@ -13,7 +13,7 @@ export interface Arena {
   scenery: THREE.Group;
   background: THREE.Color | THREE.Texture;
   excite(n: number): void;
-  update(dt: number, time: number): void;
+  update(dt: number, time: number, awake:boolean): void;
 }
 
 export function buildArena(id: string, density: number, colors?: string[]): Arena {
@@ -139,6 +139,22 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
     }));
   }
   b.build(scenery);
+  const dimmed: [THREE.Color,THREE.Color][]=[];
+  scenery.traverse(o=>{
+    if(o instanceof THREE.Mesh && o.material.color){
+      const c=o.material.color.multiplyScalar(.34);
+      dimmed.push([c,c.clone()]);
+    }
+  });
+  if(background instanceof THREE.Color) dimmed.push([background,background.clone()]);
+  let exposure=1;
+  const spot=new THREE.SpotLight(0xfff4db,95,22,.85,.84);
+  spot.position.set(-2,11,1);
+  const dust=new THREE.BufferGeometry();
+  const motes=Array.from({length:180},(_,i)=>new THREE.Vector3(Math.sin(i*37)*4,i%31*.21,Math.cos(i*17)*7));
+  dust.setFromPoints(motes);
+  const haze=new THREE.Points(dust,new THREE.PointsMaterial({size:.028,transparent:true,opacity:.36,depthWrite:false}));
+  group.add(spot,haze);
 
   const crowd = def.crowd ? new Crowd(def.crowd, density, colors) : null;
   if (crowd) scenery.add(crowd.group);
@@ -149,7 +165,14 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
     scenery,
     background,
     excite: (n) => crowd?.excite(n),
-    update: (dt, time) => {
+    update: (dt, time, awake) => {
+      const next=Math.max(.09,Math.min(1,exposure+dt*(awake?-4:2)));
+      if(next!==exposure){
+        exposure=next;
+        for(const [c,original] of dimmed) c.copy(original).multiplyScalar(exposure);
+        spot.intensity=95+(1-exposure)*84;
+      }
+      haze.position.y=.36*Math.sin(time*.64);
       crowd?.update(dt, time);
       for (const a of animated) a(time);
     },

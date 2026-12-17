@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import { canvasTexture } from './ToonMaterials';
 
-export type Expression = 'neutral' | 'determined' | 'serious' | 'aura' | 'joy' | 'shocked';
+export type Expression = 'neutral' | 'determined' | 'serious' | 'aura' | 'joy' | 'shocked' | 'roar' | 'teeth' | 'blank' | 'sweat' | 'grin';
 
 const cache = new Map<Expression, THREE.CanvasTexture>();
 const INK = '#150c10';
@@ -25,7 +25,7 @@ function line(g: CanvasRenderingContext2D, width: number, pts: Points): void {
 }
 
 /** Höhe des Auges und wie stark die innere Ecke nach unten gezogen ist */
-const EYE = { neutral: [14, 3], determined: [13, 8], serious: [10, 10], aura: [10, 11], shocked: [20, -2], joy: [0, 0] } as const;
+const EYE = { roar:[17,12], teeth:[11,9], blank:[19,0], sweat:[18,-2], grin:[10,6], neutral: [14, 3], determined: [13, 8], serious: [10, 10], aura: [10, 11], shocked: [20, -2], joy: [0, 0] } as const;
 
 /** Kantige Anime-Gesichter, prozedural auf Canvas gezeichnet (§12) */
 export function faceTexture(kind: Expression): THREE.CanvasTexture {
@@ -61,6 +61,7 @@ export function faceTexture(kind: Expression): THREE.CanvasTexture {
       } else {
         poly(g, '#ffffff', eye);
         poly(g, 'rgba(48,28,77,.23)', [[o(19), top-4],[o(-13),top+drop],[o(-9),top+drop+3],[o(14),top+3]]);
+        if(kind==='blank') continue;
         const small = kind === 'shocked';
         const iw = small ? 3 : 5;
         const mid = top + h / 2 + drop / 4;
@@ -76,7 +77,19 @@ export function faceTexture(kind: Expression): THREE.CanvasTexture {
       poly(g, INK, [[o(24), by - lift - 5], [o(-14), by + lift - 4], [o(-16), by + lift + 5], [o(8), by - lift / 4 + 1]]);
     }
     poly(g, 'rgba(74,24,19,.42)', [[64,49],[60,60],[67,61],[63,58]]);
-    if (kind === 'joy') poly(g, INK, [[44, 66], [84, 66], [72, 84], [56, 84]]);
+    if(kind==='roar'){
+      poly(g,INK,[[40,76],[48,64],[79,64],[87,75],[75,94],[52,94]]);
+      poly(g,'white',[[47,73],[51,67],[77,67],[81,73]]);
+      poly(g,'#ee4561',[[52,87],[68,81],[78,86],[73,91],[55,91]]);
+    } else if(kind==='sweat'){
+      poly(g,'#b5ffff',[[106,49],[112,69],[106,75],[101,68]]);
+      line(g,4,[[50,80],[64,74],[78,80]]);
+    } else if(kind==='blank') line(g,3,[[55,80],[73,80]]);
+    else if(kind==='teeth'||kind==='grin'){
+      const y=kind==='grin'?61:73;
+      poly(g,INK,[[40,72],[70,71],[89,y],[78,83],[50,84]]);
+      poly(g,'white',[[46,75],[70,74],[83,y+5],[76,80],[52,81]]);
+    } else if (kind === 'joy') poly(g, INK, [[44, 66], [84, 66], [72, 84], [56, 84]]);
     else if (kind === 'shocked') poly(g, INK, [[58, 68], [70, 68], [74, 80], [64, 88], [54, 80]]);
     else if (kind === 'aura') {
       poly(g, INK, [[47, 74], [66, 76], [84, 68], [76, 83], [57, 83]]);

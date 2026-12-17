@@ -14,7 +14,11 @@ export class Hud {
   private sets: HTMLElement[];
   private serveDots: HTMLElement[];
   private spirit = h('i');
-  private spiritBar = h('div', 'spirit', this.spirit, h('span', '', 'SPIRIT'));
+  private spiritBar = h('div', 'spirit', this.spirit);
+  private chain = h('div','chain');
+  private velocity = h('div','velocity');
+  private bonus = h('div','bonus');
+  private spiritText = h('span','','SPIRIT');
   private role = h('div', 'role');
   private hintEl = h('div', 'hint');
   private bannerEl = h('div', 'banner');
@@ -53,7 +57,8 @@ export class Hud {
     const pause = button('II', onPause, 'pause');
     this.root = h('div', 'hud', h('div', 'scoreboard', side(0), side(1)), pause, this.spiritBar, this.role, this.hintEl, this.bannerEl, this.power, bar, touchControls(input));
     if (!m.control.human) this.root.classList.add('spectate');
-    if (!m.abilities.def(0, 3)) this.spiritBar.style.display = 'none';
+    this.spiritBar.append(this.spiritText);
+    this.root.append(this.chain,this.velocity,this.bonus);
   }
 
   update(m: Match, dt: number): void {
@@ -62,8 +67,16 @@ export class Hud {
       set(this.sets[i]!, m.rules.bestOf > 1 ? '▮'.repeat(m.rules.sets[i]) + '▯'.repeat(m.rules.setsNeeded - m.rules.sets[i]) : '');
       this.serveDots[i]!.style.visibility = m.rules.serving === i ? 'visible' : 'hidden';
     }
+    const flow = m.momentum;
+    const awake = Math.max(...flow.awake);
+    this.root.classList.toggle('fire', flow.hot(0));
+    this.root.classList.toggle('charged', flow.combo[0]! >= 2);
+    this.root.classList.toggle('awakened', awake > 0);
+    set(this.spiritText,awake ? (flow.awake[0] ? '' : 'RIVAL ') + 'AWAKENING ' + Math.ceil(awake/60) + 's' : 'SPIRIT');
+    const hot = flow.hot(0) ? 'ON FIRE  ' + flow.streak[0] : flow.hot(1) ? 'RIVAL ON FIRE' : '';
+    set(this.chain,[hot,flow.combo[0]!>=2 ? 'PERFECT ×'+flow.combo[0] : ''].filter(Boolean).join(' · '));
     const s = m.abilities.state[0];
-    this.spirit.style.width = `${s.spirit}%`;
+    this.spirit.style.width = `${flow.awake[0] ? 100*flow.awake[0]/BALANCE.momentum.awakeTicks : s.spirit}%`;
     this.spiritBar.classList.toggle('full', s.spirit >= 100);
     this.abilities.forEach((a, slot) => {
       const def = m.abilities.def(0, slot);
@@ -95,6 +108,23 @@ export class Hud {
     if (this.bannerTimer > 0 && (this.bannerTimer -= dt) <= 0) this.bannerEl.classList.remove('on');
   }
 
+  speed(speed:number,record:boolean):void {
+    set(this.velocity,(record ? 'NEW RECORD · ' : '')+Math.round(speed*3.6)+' km/h');
+    this.velocity.getAnimations().forEach(a=>a.cancel());
+    this.velocity.animate([{opacity:1,transform:'translateY(12px)'},{opacity:1,offset:0.7},{opacity:0,transform:'translateY(-12px)'}],900);
+  }
+
+  earn(value:number, x:number, y:number):void {
+    if (!value) return;
+    set(this.bonus,'+'+value+' 🪙');
+    if (document.body.classList.contains('calm')) return;
+    const coin = h('b','fly-coin','🪙');
+    this.root.append(coin);
+    const end = this.bonus.getBoundingClientRect();
+    const flight = coin.animate([{transform:'translate('+x+'px,'+y+'px) scale(1.7)'},{transform:'translate('+end.x+'px,'+end.y+'px) scale(0.7)'}],{duration:550,easing:'ease-in'});
+    flight.onfinish=()=>coin.remove();
+  }
+
   hint(text: string): void {
     set(this.hintEl, text);
     this.hintEl.classList.toggle('on', !!text);
@@ -105,7 +135,7 @@ export class Hud {
     this.bannerEl.className = `banner ${cls}`;
     void this.bannerEl.offsetWidth;
     this.bannerEl.classList.add('on');
-    this.bannerTimer = seconds;
+    this.bannerTimer = ['tip','replay','rival'].includes(cls) ? seconds : Math.min(seconds,0.6);
   }
 }
 

@@ -1,24 +1,27 @@
 import * as THREE from 'three';
+import { Rig } from './CharacterRig';
 import type { Match } from '../sim/Match';
 import { GeoBuilder } from './GeoBuilder';
 import { canvasTexture } from './ToonMaterials';
 
 /** Offizielle, Bank und Banner teilen sich die Geometrie je Farbe. */
-export function sideline(group: THREE.Group, m: Match, colors: string[], reserves: string[]): () => void {
+export function sideline(group: THREE.Group, m: Match, colors: string[], reserves: string[], officials: Rig[]): () => void {
   const b = new GeoBuilder();
   const starters = m.teamPlayers(0).map(p => p.name);
   const names = [...starters,...reserves];
   const navy = '#19213e', skin = '#de996a', white = '#fff6dc';
   const person = (x: number, z: number, jersey: string, base = 0, seat = false) => {
-    const h = base + (seat ? 0.56 : 0.93);
-    b.add(new THREE.CapsuleGeometry(0.22,0.34,3,8).translate(x,h+0.3,z), jersey);
-    b.add(new THREE.SphereGeometry(0.17,8,6).translate(x,h+0.84,z), skin);
-    b.add(new THREE.SphereGeometry(0.18,8,6).scale(1,0.65,1).translate(x,h+0.93,z), navy);
-    for (const s of [-1,1]) {
-      b.box(navy,0.16,h-base,0.16,x+(seat ? -0.32 : 0),base+(h-base)/2,z+s*0.13);
-      if (seat) b.box(navy,0.39,0.18,0.16,x-0.17,h,z+s*0.13);
-      b.box(skin,0.11,0.55,0.12,x-0.06,h+0.25,z+s*0.28);
+    const r=new Rig({jersey,trim:'#ffae48',skin,shorts:navy,hair:'crop',hairColor:navy,scale:.92,number:0});
+    r.root.position.set(x,base,z);
+    r.root.rotation.y=Math.atan2(-x,seat?0:-z);
+    r.joints.armR.rotation.z=-.22;
+    r.joints.armL.rotation.z=.22;
+    if(seat){
+      r.joints.body.position.y=.64;
+      r.joints.legL.rotation.x=r.joints.legR.rotation.x=-1.57;
+      r.joints.shinL.rotation.x=r.joints.shinR.rotation.x=1.57;
     }
+    officials.push(r);
   };
   b.box(navy,0.8,1.35,0.8,-5.54,0.675,0);
   person(-5.54,0,white,1.35);
@@ -42,7 +45,8 @@ export function sideline(group: THREE.Group, m: Match, colors: string[], reserve
   return () => {
     const r = m.rules;
     const flipped = r.courtSide;
-    const score = (flipped ? [...r.points].reverse() : r.points).join('    :    ');
+    const score = m.momentum.scorer >= 0 ? m.player(m.momentum.scorer).name.toUpperCase()
+      : r.isMatchPoint(0) || r.isMatchPoint(1) ? 'MATCH POINT' : m.momentum.hot(0) || m.momentum.hot(1) ? 'ON FIRE' : 'AWAKENING';
     const key = score + '/' + r.history.length;
 
     if (last === key) return;
@@ -54,7 +58,7 @@ export function sideline(group: THREE.Group, m: Match, colors: string[], reserve
     g.fillStyle = white;
     g.textAlign = 'center';
     g.font = 'bold 100px monospace';
-    g.fillText(score,384,153);
+    g.fillText(score,384,153,690);
     for (const team of [0,1]) {
       const x = team === flipped ? 0 : 384;
       g.fillStyle = colors[team]!;

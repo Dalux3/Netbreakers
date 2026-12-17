@@ -250,3 +250,61 @@ body.calm .fx-flash { display:none }
 }
 .team span {white-space:normal}
 body.calm .fx-title.on, body.calm .spirit.full {animation:none}
+
+/* Seitenleisten lassen den Ball in der Mitte frei. */
+.hud .banner:not(.tip):not(.replay), .fx-title, .fx-title.enemy {
+  top:auto; left:0; right:auto; bottom:21%; padding:0; max-width:40vw;
+}
+.hud .banner:not(.tip):not(.replay) {
+  font:italic clamp(18px,3vw,46px)/1.1 var(--title); background:#130e24ed;
+  padding:.25em .7em; border-right:5px solid currentColor; letter-spacing:1px; text-shadow:2px 2px #12091b;
+}
+.fx-title span {font-size:clamp(16px,2.7vw,42px);padding:.3em .7em;letter-spacing:1px;white-space:normal}
+.fx-title,.fx-title.enemy {bottom:32%}
+.chain,.velocity,.bonus {position:absolute;top:12px;left:12px;font:italic 24px/1.1 var(--title);color:#ffd858;text-shadow:2px 2px #160d28}
+.velocity {top:90px;opacity:0;color:white}
+.bonus {top:46px;font-size:19px}
+.fly-coin {position:absolute;top:0;left:0;font-size:20px}
+.hud.charged {box-shadow:inset 0 0 40px #ffe14d88}
+.hud.fire {box-shadow:inset 0 -12px 65px #ff4a00a8}
+.hud.fire .chain {color:#ffb02d; text-shadow:0 2px #400712,0 0 14px red}
+.hud.awakened {box-shadow:inset 0 0 55px #1bdaf28a}
+.hud.awakened .spirit {background:#005579;border-color:#84ffff}
+.hud.awakened .spirit span {letter-spacing:1px}
+body.calm .fx-title.on {transform:none;opacity:1}
+@media (max-width:1000px) {
+  .chain,.velocity,.bonus {font-size:15px;left:7px;top:83px;max-width:24vw}
+  .bonus {top:123px}
+  .velocity {top:157px}
+}
+@media (orientation:portrait) {
+  .chain,.velocity,.bonus {top:111px;left:3px;max-width:17vw;font-size:12px;letter-spacing:0}
+  .velocity {left:auto;right:3px;text-align:right}
+  .bonus {top:149px}
+  .hud .banner:not(.tip):not(.replay), .fx-title, .fx-title.enemy {bottom:30%;max-width:46vw}
+  .fx-title,.fx-title.enemy {bottom:40%}
+}
+
+/* Studio und Siegerehrung */
+.Common{--tone:#bcc4cf}.Rare{--tone:#51aeff}.Epic{--tone:#c084ff}.Legendary,.opened{--tone:#ffce59}
+.portrait{width:138px;max-width:100%;display:block;margin:auto;background:radial-gradient(ellipse at bottom,var(--tone,#3883aa),transparent 72%);border-bottom:3px solid var(--tone,#70eaff)}
+.team-card .portrait{width:92px}.team-card:disabled .portrait{filter:brightness(.12)}
+.player .rarity,.reveal h2,.opened{color:var(--tone);letter-spacing:2px;text-transform:uppercase}
+.player[class]{border-color:var(--tone)}
+.reveal{margin:auto;background:#101431;color:white;border:2px solid var(--tone);text-align:center;padding:28px;border-radius:18px}
+.reveal::backdrop{background:#070818de}.reveal .portrait{width:min(290px,60vw)}
+.medalist,.reveal[open],.opened,.medal{animation:stamp .42s cubic-bezier(.22,1.6,.45,1) backwards}
+.medal{display:inline-block;color:#ffcb38;font-size:36px;animation-delay:.22s}.medal:nth-child(2){animation-delay:.43s}.medal:last-child{animation-delay:.64s}
+.level{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;accent-color:#25efce;font-weight:bold}
+.level progress{width:min(45vw,260px)}
+.results{gap:6px}.medalist{color:#ffd873}.medalist .portrait{width:clamp(80px,17vh,180px);--tone:#ffa720}
+.chest{border-color:#ffce59;animation:stamp .4s 1.3s backwards}.chest.opened{opacity:1;animation-delay:0s}
+@keyframes stamp{from{opacity:0;transform:scale(1.4) rotate(-8deg)}to{opacity:1;transform:none}}
+
+@media(min-width:1040px){.grid.path{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.team-card.boss:disabled{opacity:.76}
+.ability-bar:empty{display:none}
+
+.chest:before{content:'';display:inline-block;vertical-align:middle;width:31px;height:22px;margin-right:10px;background:linear-gradient(90deg,transparent 37%,#ffdb66 37% 63%,transparent 63%) center/100% 9px no-repeat,linear-gradient(#e28b32 35%,#402040 36% 48%,#ad4d28 49%);border:2px solid #ffd86b;border-radius:6px 6px 2px 2px}
+.chest.opened:before{content:'★';background:none;border:none}
+body.calm :is(.chest,.medal,.medalist,.reveal){animation:none}

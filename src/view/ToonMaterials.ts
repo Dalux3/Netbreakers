@@ -22,7 +22,7 @@ export function rimToon(color: THREE.ColorRepresentation): THREE.MeshToonMateria
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0);
-      outgoingLight += diffuseColor.rgb * rim * 0.9 + vec3(rim * 0.12);
+      outgoingLight += diffuseColor.rgb * rim * 0.9 + vec3(rim * 0.28);
       #include <opaque_fragment>`,
     );
   };

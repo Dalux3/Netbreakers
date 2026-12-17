@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { canvasTexture, glow, toon } from './ToonMaterials';
+import { canvasTexture, glow } from './ToonMaterials';
 import { Trail } from './cinematics/fx/Trail';
 
 const RADIUS = 0.105;
@@ -12,6 +12,13 @@ export interface BallSkin {
 /** Gut sichtbarer Ball mit Bodenschatten, Spur und Geisterbällen (§12) */
 export class BallView {
   readonly group = new THREE.Group();
+  private squash = 0;
+  private axis = new THREE.Vector3();
+  private forward = new THREE.Vector3(0,0,1);
+  private crater = new THREE.Mesh(new THREE.RingGeometry(0.06,0.73,13).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:0x311d33,opacity:0.56,transparent:true,depthWrite:false}));
+  strike(): void { this.squash = 0.085; }
+  mark(x:number,z:number): void { this.crater.visible = true; this.crater.position.set(x,0.024,z); }
+  clear(): void { this.crater.visible = false; this.trail.reset(); }
   private mesh: THREE.Mesh;
   private shadow: THREE.Mesh;
   private ghosts: THREE.Mesh[] = [];
@@ -31,8 +38,8 @@ export class BallView {
         g.fill();
       }
     });
-    const geo = new THREE.SphereGeometry(RADIUS * 1.45, 20, 14);
-    this.mesh = new THREE.Mesh(geo, toon(0xffffff, { map, emissive: new THREE.Color(0x222222) }));
+    const geo = new THREE.SphereGeometry(RADIUS * 1.65, 20, 14);
+    this.mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, color:new THREE.Color(1.45,1.4,1.35) }));
     const hull = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x101018, side: THREE.BackSide }));
     hull.scale.setScalar(1.14);
     this.mesh.add(hull);
@@ -42,13 +49,17 @@ export class BallView {
       g.visible = false;
       this.ghosts.push(g);
     }
-    this.group.add(this.mesh, this.shadow, this.trail.mesh, ...this.ghosts);
+    this.crater.visible = false;
+    this.group.add(this.crater, this.mesh, this.shadow, this.trail.mesh, ...this.ghosts);
   }
 
   update(b: { x: number; y: number; z: number; vx: number; vy: number; vz: number }, dt: number, ghostOffsets: number[], progress: number): void {
     this.mesh.position.set(b.x, b.y, b.z);
-    this.mesh.rotation.x += b.vz * dt * 3;
-    this.mesh.rotation.z -= b.vx * dt * 3;
+    this.squash = Math.max(0,this.squash-dt);
+    this.axis.set(b.vx,b.vy,b.vz);
+    const stretch = 1+Math.min(0.68,Math.max(0,this.axis.length()-10)*0.043)-this.squash*9;
+    this.mesh.scale.set(1/Math.sqrt(stretch),1/Math.sqrt(stretch),stretch);
+    if (this.axis.lengthSq()>0.01) this.mesh.quaternion.setFromUnitVectors(this.forward,this.axis.normalize());
     this.shadow.position.set(b.x, 0.012, b.z);
     this.shadow.scale.setScalar(Math.max(0.45, 1.5 - b.y * 0.2));
     this.ghosts.forEach((g, i) => {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { audio } from '../audio/AudioManager';
-import { ROSTER } from '../data/characters';
+import { BALANCE } from '../data/balance';
+import { hitTier } from '../sim/Momentum';
 import { impactStar } from './cinematics/fx/AuraFX';
 import type { GameView } from './GameView';
 
@@ -13,6 +14,17 @@ export function juice(view: GameView): void {
   let lastShout = 0;
   /** Der letzte Schlag war hart: Bodeneinschlag wird grösser */
   let heavy = false;
+  let crater = false;
+  m.events.on('serveReady', () => {
+    view.ball.clear();
+    heavy = crater = false;
+    audio.drums(m.momentum.hot(0));
+  });
+  m.events.on('awakening', e => {
+    const p = m.player(e.team ? 7 : m.control.playerId);
+    effects.shockwave(p.x,p.z,'#81fcff',4,0.65);
+    audio.play('gong');
+  });
   const shout = (player: number, text: string): void => {
     if (m.tick - lastShout < 150) return;
     lastShout = m.tick;
@@ -33,14 +45,16 @@ export function juice(view: GameView): void {
     const mine = m.isHuman(p);
     const perfect = e.quality === 'perfect';
     const hard = (e.kind === 'spike' && !e.lob) || (e.kind === 'serve' && e.speed > 17);
-    heavy = hard;
-    audio.play(e.kind, PITCH[e.quality]);
-    particles.burst(e.x, e.y, e.z, { color: perfect ? '#ffd700' : '#ffffff', count: perfect ? 26 : 12, speed: 3, size: 0.065, life: 0.35 });
+    const tier = hitTier(e,m.rules.isMatchPoint(e.team));
+    heavy = hard && tier !== 'ok';
+    crater = heavy && (perfect || e.speed >= BALANCE.momentum.burnSpeed);
+    audio.play(tier === 'ok' ? 'dull' : e.kind, PITCH[e.quality]);
+    if (tier && tier !== 'ok') audio.play('gasp');
+    if(tier!=='ok') particles.burst(e.x, e.y, e.z, { color: perfect ? '#ffd700' : '#ffffff', count: perfect ? 26 : 12, speed: 3, size: 0.065, life: 0.35 });
     if (mine || !m.control.human) popups.add(e.quality.toUpperCase(), `timing ${e.quality}`, e.x, e.y + 0.7, e.z);
     if (mine && perfect) {
-      audio.play('perfect');
-      view.screen.flash('#ffd700', 0.18);
-      view.timeScale.set('perfect', 0.45, 0.22);
+      audio.play('perfect', 2 ** (Math.min(12,m.momentum.combo[0]!-1)/12));
+      if (!tier) view.timeScale.set('perfect', 0.45, 0.17);
     }
     // Jeder Kontakt hat seine eigene Handschrift
     if (e.kind === 'bump') {
@@ -56,21 +70,24 @@ export function juice(view: GameView): void {
       impactStar(effects, e, perfect ? '#ffb21f' : '#9fd8ff', hard ? 1.6 : 0.9);
     }
     if (hard) {
-      view.ball.trail.style(perfect ? '#ff9d1f' : '#6fd6ff', perfect ? 0.14 : 0.09, 0.9);
-      director.shake(0.14 + Math.max(0, e.speed - 18) * 0.012);
+      view.ball.strike();
+      view.ball.trail.style(crater ? '#ff7816' : '#8cdeff', crater ? 0.19 : 0.115, 0.88);
     }
-    if (e.kind === 'spike' && !e.lob) {
-      view.timeScale.set('spike', 0.05, 0.06);
-      director.punch(perfect ? 0.28 : 0.12);
-      impactStar(effects, e, perfect ? '#ffb21f' : '#9fd8ff', perfect ? 2.4 : 1.6);
-      effects.lightning(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(p.x, p.y + 1.4, p.z), perfect ? '#ffd24a' : '#9fd8ff', 0.18, 0.035);
-      // nicht über dem Menü-Hintergrund
-      if (m.control.human) view.screen.speedLines(perfect ? '#ffd24a' : '#ffffff', perfect ? 0.45 : 0.25);
-      if (!view.cinematics.busy) {
-        // Aura-Stoss des Angreifers
-        const rig = view.batch.rigs[e.playerId]!;
-        effects.aura(() => rig.root.position, p.team === 0 ? '#ffc21a' : '#ff4d5e', perfect ? 0.7 : 0.4, perfect ? 1 : 0.75);
-        view.cinematics.ghost(e.playerId, '#ffd24a', 0.4, 0.4);
+    if (tier === 'ok') {
+      particles.burst(e.x,e.y,e.z,{color:'#c1a694',count:11,speed:2,size:0.09,life:0.24,gravity:2});
+    } else if (tier) {
+      impactStar(effects,e,perfect ? '#ffbd32' : '#a2e6ff',perfect ? 2.5 : 1.15);
+      director.shake(perfect ? 0.24 : 0.08);
+      if (perfect) {
+        view.timeScale.set('spike',0,0.12);
+        if (!view.cinematics.busy && m.control.human) view.screen.impactFrame('mono',0.05);
+        effects.shockwave(e.x,e.z,'#ffcd59',2.4,0.45,e.y);
+        effects.aura(()=>view.batch.rigs[p.id]!.root.position,'#ff9021',0.4,0.85);
+        if (tier === 'clutch') {
+          view.timeScale.set('clutch',0.14,0.68);
+          view.focus(p.id,0.54,true);
+          audio.climax();
+        }
       }
     }
     const left = m.touches.count;
@@ -103,7 +120,7 @@ export function juice(view: GameView): void {
       director.punch(0.25);
       if (m.control.human) view.screen.speedLines('#7fd4ff', 0.3);
       view.arena.excite(0.6);
-      popups.add('BLOCK!', 'timing perfect', e.x, e.y + 0.8, e.z);
+      if(m.isHuman(m.player(e.playerId)) && e.quality==='perfect') audio.play('perfect',2**(Math.min(12,m.momentum.combo[0]!-1)/12));
       view.timeScale.set('spike', 0.05, 0.09);
     } else shout(e.playerId, 'Block!');
   });
@@ -115,7 +132,8 @@ export function juice(view: GameView): void {
     audio.play('land');
     effects.shockwave(e.x, e.z, e.inside ? '#ffffff' : '#8d93a6', heavy ? 2.6 : 1.3, heavy ? 0.55 : 0.4);
     particles.burst(e.x, 0.1, e.z, { color: '#d8c8aa', count: heavy ? 30 : 14, speed: heavy ? 3.4 : 1.8, size: 0.13, life: 0.6, gravity: 1.5, up: heavy ? 1.8 : 0.6 });
-    if (heavy && e.inside) {
+    if (crater && e.inside) {
+      view.ball.mark(e.x,e.z);
       const color = m.lastShot?.team === 0 ? '#ffc21a' : '#ff4d5e';
       impactStar(effects, { x: e.x, y: 0.3, z: e.z }, color, 2.2);
       effects.shockwave(e.x, e.z, color, 1.7, 0.4);
@@ -125,16 +143,33 @@ export function juice(view: GameView): void {
   });
   m.events.on('point', (e) => {
     view.timeScale.set('point', 0.3, e.reason === 'ace' || e.ability ? 0.7 : 0.4);
+    const home = e.team === 0;
+    const id = e.scorer;
+    if (id >= 0) {
+      view.focus(id,1.05);
+      const p = m.player(id);
+      if (home) popups.add('Nice!', 'shout', p.x,p.y+2.36,p.z,0.75);
+    }
+    audio.drums(m.momentum.hot(0));
+    if (m.momentum.broken) {
+      audio.play('shatter');
+      particles.burst(e.x,1,e.z,{color:'#abfaff',count:42,speed:6,size:0.125,life:0.64,gravity:7});
+    }
+    if (!home) {
+      if (!director.calm) view.screen.colorGrade('saturate(0.23) brightness(0.86)',0.78);
+      audio.duck(0.9);
+      audio.play('lose');
+      return;
+    }
+    if (m.control.human) view.screen.flash('#fff4ce',0.042);
     view.arena.excite(0.9 + Math.min(1, e.contacts / 14));
     audio.play('whistle');
-    audio.play(m.control.human && e.team === 1 ? 'lose' : 'point');
+    audio.play('point');
     if (view.arena.def.crowd) audio.play('cheer');
     // Konfetti über der Hälfte des Punktgewinners
     const z = e.team === 0 ? 5 : -5;
     for (const [i, color] of ['#ffcf3f', '#ff4d6d', '#4dd2ff'].entries()) particles.burst((i - 1) * 3, 3.6, z, { color, count: 22, speed: 2.6, size: 0.09, life: 1.6, gravity: 2.4, up: 1.5, spread: 1.4 });
     if (view.arena.def.id === 'grand') for (const x of [-8, 8]) particles.burst(x, 1.2, -11.5, { color: x < 0 ? '#ffcf3f' : '#ff4d6d', count: 70, speed: 4, size: 0.12, life: 2.2, gravity: 2.5, up: 6 });
-    const scorer = m.teamPlayers(e.team)[e.contacts % ROSTER.length]!;
-    if (e.reason !== 'error') shout(scorer.id, 'Nice!');
   });
   m.events.on('ability', (e) => view.cinematics.play(e.id, e.playerId, e.level, m.control.human && e.team === 1));
   m.events.on('abilityArmed', (e) => {

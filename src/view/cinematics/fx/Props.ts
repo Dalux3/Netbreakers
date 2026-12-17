@@ -26,17 +26,61 @@ export const props = {
     });
   },
 
+  fissure(fx:Effects,x:number,side:number):void {
+    const g=new THREE.Group();
+    const rift=new THREE.Shape();
+    // Durchgehende Bruchkante vom Parkett bis unters Hallendach
+    const seam=Array.from({length:36},(_,i)=>new V(.35*Math.sin(i*4),i*.85,0));
+    seam.forEach((v,i)=>i?rift.lineTo(v.x+.42,v.y):rift.moveTo(v.x+.42,v.y));
+    seam.reverse().forEach(v=>rift.lineTo(v.x-.42,v.y));
+    const geo=new THREE.ShapeGeometry(rift);
+    const light=glow('#fff7bc');
+    const floor=new THREE.Mesh(geo,light);
+    floor.rotation.x=-side*Math.PI/2;
+    floor.position.set(x,.04,side*13);
+    const wall=new THREE.Mesh(geo,light);
+    wall.position.set(x,0,-side*12);
+    g.add(floor,wall);
+    const halves=[-1,1].map(d=>{
+      const pieces=Array.from({length:22},(_,i)=>new THREE.BoxGeometry(1.3,.38,1.14)
+        .rotateZ(d*Math.cos(i*9)*.38).translate(x+d*.98,-.22,i-11));
+      const slab=new THREE.Mesh(mergeGeometries(pieces)!,toon(0x423653));
+      g.add(slab);
+      return slab;
+    });
+    fx.add(g,1.45,k=>{
+      const gap=snap(Math.min(1,k*4))*fade(k);
+      floor.scale.x=wall.scale.x=gap*2;
+      halves.forEach((s,i)=>s.position.set((i?1:-1)*gap,gap*.48-.23,0));
+      light.opacity=gap;
+    });
+  },
+
   /** Drachenförmige Energie, die sich um den Spieler windet */
-  dragon(fx: Effects, at: THREE.Vector3Like, color: string, life: number): void {
+  dragon(fx: Effects, at: THREE.Vector3Like, color: string, life: number, side:number, chase?:()=>THREE.Vector3Like): void {
     const g = new THREE.Group();
     const mat = glow(color, 0.62);
     const body = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1), mat, 46);
     body.frustumCulled = false;
     const head = new THREE.Group();
-    head.add(new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 5).rotateX(Math.PI / 2), mat));
+    const scales=toon(color);
+    const skull=new THREE.Mesh(new THREE.IcosahedronGeometry(.57,1).scale(1,.85,1.2),scales);
+    const lower=new THREE.Group();
+    head.add(skull,lower);
+    for(const d of [-1,1]){
+      const jaw=new THREE.Mesh(new THREE.BoxGeometry(.66,.18,.98).translate(0,d*.27,.77),scales);
+      const teeth=[-1,1].flatMap(s=>Array.from({length:5},(_,i)=>new THREE.ConeGeometry(.064,i===4?.31:.17,5)
+        .rotateZ(d===1?Math.PI:0).translate(.267*s,d*.13,.47+i*.17)));
+      jaw.add(new THREE.Mesh(mergeGeometries(teeth)!,new THREE.MeshBasicMaterial({color:0xfff5d6})));
+      (d===1?head:lower).add(jaw);
+      const eye=new THREE.Mesh(new THREE.OctahedronGeometry(.16).scale(.55,.44,1.4),glow('#fff42e'));
+      eye.position.set(d*.43,.21,.28);
+      eye.rotation.z=d*.33;
+      head.add(eye);
+    }
     for (const s of [-1, 1]) {
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.5, 4), glow('#ffd23f'));
-      horn.position.set(s * 0.2, 0.28, -0.2);
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.14, 5), glow('#ffd23f'));
+      horn.position.set(s * 0.32, 0.64, -0.55);
       horn.rotation.x = -0.8;
       head.add(horn);
     }
@@ -47,16 +91,24 @@ export const props = {
     const e = new THREE.Euler();
     const s = new V();
     fx.add(g, life, (k, t) => {
-      const lead = t * 5.5 + 1;
+      const lead = 1+4.8*k;
+      lower.rotation.x=.68*(1-Math.min(1,k*2.6));
+      if(chase){
+        g.position.copy(chase());
+        g.position.z+=side*1.25;
+      }
+      const spine=(i:number)=>chase?new V(Math.sin(i*.33)*i*.018,Math.cos(i*.25)*i*.021,side*i*.17):point(Math.max(0,lead-i*.095));
       for (let i = 0; i < 46; i++) {
-        const size = 0.2 - i * 0.0033;
+        const size = .34-i*.006;
         // verdrehte, längliche Schuppen mit Rückenstacheln an jeder dritten
         m.makeRotationFromEuler(e.set(i * 0.7, t * 6 + i, i * 0.4)).scale(s.set(size * 0.85, size * (i % 3 ? 1.35 : 2.2), size * 0.85));
-        body.setMatrixAt(i, m.setPosition(point(Math.max(0, lead - i * 0.12))));
+        body.setMatrixAt(i,m.setPosition(spine(i)));
       }
       body.instanceMatrix.needsUpdate = true;
-      head.position.copy(point(lead + 0.2));
-      head.lookAt(g.localToWorld(point(lead + 0.7)));
+      head.position.copy(chase?new V():point(lead + 0.2));
+      if(chase) head.rotation.y=side>0?Math.PI:0;
+      else head.lookAt(g.localToWorld(point(lead + .7)));
+      head.scale.setScalar(Math.min(1,fade(k)*2));
       mat.opacity = 0.62 * fade(k);
     });
   },

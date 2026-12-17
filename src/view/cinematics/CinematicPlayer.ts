@@ -194,7 +194,7 @@ export class CinematicPlayer {
         props.wall(effects, at.x, side * 0.2, color, life);
         break;
       case 'dragon':
-        props.dragon(effects, at.clone().setY(at.y + 1), color, life);
+        props.dragon(effects, at.clone().setY(at.y + 1), color, life,side,a?.released?this.s.ball:undefined);
         break;
       case 'blackhole':
         props.blackHole(effects, () => (a?.released ? this.s.ball() : at.clone().setY(3.2)), life);
@@ -212,6 +212,7 @@ export class CinematicPlayer {
         props.clouds(effects, '#fff6e0', false, life);
         break;
       case 'split':
+        props.fissure(effects,at.x,side);
         props.clouds(effects, '#e8ecf5', true, 2.6, 5.6);
         break;
       case 'storm':

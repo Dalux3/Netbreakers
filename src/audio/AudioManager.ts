@@ -7,6 +7,7 @@ export class AudioManager {
   private synth: Synth | null = null;
   private sfx: GainNode | null = null;
   private musicBus: GainNode | null = null;
+  private master: GainNode | null = null;
   private music: Music | null = null;
   private crowd: GainNode | null = null;
   private files = new Map<string, AudioBuffer>();
@@ -36,7 +37,8 @@ export class AudioManager {
     comp.knee.value = 12;
     comp.ratio.value = 5;
     comp.release.value = 0.24;
-    comp.connect(this.ctx.destination);
+    this.master = this.ctx.createGain();
+    comp.connect(this.master).connect(this.ctx.destination);
     this.sfx = this.ctx.createGain();
     this.musicBus = this.ctx.createGain();
     this.sfx.connect(comp);
@@ -80,6 +82,21 @@ export class AudioManager {
     } else SOUNDS[id]?.(this.synth, pitch);
   }
 
+  drums(on:boolean):void { if (this.music) this.music.fire = on; }
+
+  climax():void {
+    if (!this.ctx || !this.master || !this.synth) return;
+    const t = this.ctx.currentTime;
+    const gain = this.master.gain;
+    gain.cancelScheduledValues(t);
+    gain.setValueAtTime(1,t);
+    gain.linearRampToValueAtTime(0,t+0.015);
+    gain.setValueAtTime(0,t+0.26);
+    gain.linearRampToValueAtTime(1,t+0.29);
+    this.synth.tone(165,0.72,'sine',0.95,31,0.29);
+    this.synth.noise(0.85,4500,0.85,'lowpass',180,0.29);
+  }
+
   private crowdBase = 0;
 
   setMusic(mode: MusicMode): void {
@@ -89,6 +106,7 @@ export class AudioManager {
 
   /** Publikumsrauschen 0..1 */
   setCrowd(level: number): void {
+    if (!level) this.drums(false);
     this.crowdBase = level;
     this.swell(0);
   }

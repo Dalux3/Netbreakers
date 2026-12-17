@@ -1,3 +1,5 @@
+import { PLAYERS, SIGNATURES } from '../data/players';
+import { captainLook } from '../view/Portrait';
 import { audio } from '../audio/AudioManager';
 import { keyName } from '../core/Bindings';
 import type { Input } from '../core/Input';
@@ -11,7 +13,7 @@ import type { TeamId } from '../sim/Rules';
 import { Hud } from '../ui/Hud';
 import { GameView } from '../view/GameView';
 import type { Renderer } from '../view/Renderer';
-import type { Outcome } from './Economy';
+import { ECONOMY, type Outcome } from './Economy';
 import { commandsFrom } from './Controls';
 import { helpFactor, kitsFor, sidesFor, type MatchConfig } from './Setup';
 import { Bench } from './Bench';
@@ -66,6 +68,10 @@ export class Session {
       pace: config.daily ? config.daily.pace : !opts.human ? 1 : config.kind === 'tutorial' ? BALANCE.ease.tutorialPace : Math.min(1.18, BALANCE.ease.pace[config.opponent.league - 1]! / Math.sqrt(factor)),
     });
     const m = this.match;
+    if(config.opponent.boss){
+      const {hair,hairColor,skin}=captainLook(config.opponent);
+      Object.assign(m.player(7),{hair,hairColor,skin,name:config.opponent.captain.name});
+    }
     this.bench = new Bench(s, m);
     m.strictServe = config.bestOf === 5;
     m.assist = config.daily ? 1.5 : factor * BALANCE.ease.assist[config.opponent.league - 1]! * (s.settings.aimAssist ? 1.25 : 1);
@@ -104,8 +110,31 @@ export class Session {
   private listen(): void {
     const m = this.match;
     let rally = 0;
+    let bonus = 0;
+    const showBonus = (x:number,z:number) => {
+      if (this.config.kind === 'daily' || this.config.kind === 'training' || this.tutorial && this.deps.save.tutorialPaid) return;
+      const rec = m.teams[0].record;
+      const value = rec.aces*ECONOMY.ace + rec.perfects*ECONOMY.perfect + rec.abilityPoints*ECONOMY.abilityPoint;
+      if (value <= bonus || !m.control.human) return;
+      const at = this.view.projectFloor(x,z);
+      this.hud?.earn(value,at.x,at.y);
+      bonus = value;
+    };
     let deficit = 0;
     let side = m.rules.courtSide;
+    const signature=(id:number,kind:string)=>{
+      const p=m.player(id);
+      if(p.team || !this.hud) return;
+      const recruit=PLAYERS.find(r=>r.name===p.name);
+      const move=recruit && SIGNATURES[recruit.id];
+      if(move && move[0]===kind){
+        this.hud.banner(p.name+' · '+move[1],'hot');
+        this.view.effects.shockwave(p.x,p.z,'#ffec8c',1.8,.4);
+      }
+    };
+    m.events.on('block',e=>{
+      if(e.quality==='perfect') signature(e.playerId,'block');
+    });
     const drama = (label: string) => {
       this.hud?.banner(label, 'hot', 1);
       this.view.arena.excite(1);
@@ -113,8 +142,13 @@ export class Session {
       audio.setMusic('tension');
       audio.swell(0.6);
     };
-    m.events.on('contact', () => {
+    m.events.on('contact', e => {
       if (!this.hooks) return;
+      if (e.kind === 'spike' && !e.lob) this.hud?.speed(e.speed,m.momentum.record);
+      if (!e.team && e.quality === 'perfect') {
+        showBonus(e.x,e.z);
+        if(!e.lob) signature(e.playerId,e.kind);
+      }
       audio.swell(Math.min(0.5, ++rally * 0.04));
       if (!m.practice && rally === BALANCE.tactics.rally) drama('LONG RALLY!');
     });
@@ -135,6 +169,7 @@ export class Session {
       else if (m.control.human && e.team === 0 && r.points[0] + r.points[1] === 0) this.hud?.banner('YOUR SERVE');
     });
     m.events.on('point', (e) => {
+      if (!e.team) showBonus(e.x,e.z);
       deficit = Math.max(deficit, m.rules.points[1] - m.rules.points[0]);
       if (this.hooks && Math.min(Math.abs(Math.abs(e.x)-4.5), Math.abs(Math.abs(e.z)-9)) < 0.2) {
         audio.swell(0.7);
@@ -150,7 +185,15 @@ export class Session {
     });
     m.events.on('setEnd', () => { deficit = 0; });
     m.events.on('setEnd', (e) => this.hud?.banner(e.team === 0 ? 'SET WON!' : 'SET LOST', e.team === 0 ? 'good' : 'bad', 2.6));
-    m.events.on('matchEnd', () => (this.finishIn = this.hooks ? 0.8 : 0.05));
+    m.events.on('matchEnd', e => {
+      const rival = this.config.opponent.boss && e.winner===0 && this.view.cinematics.mode!=='off';
+      this.finishIn=this.hooks ? rival ? 2.1 : .8 : .05;
+      if (rival) {
+        this.view.entrance=0;
+        this.view.focus(7,2);
+        this.hud?.banner(m.player(7).name+' · I was too slow…','rival',1.8);
+      }
+    });
   }
 
   step(): void {

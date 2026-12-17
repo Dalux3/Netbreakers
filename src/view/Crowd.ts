@@ -47,7 +47,14 @@ export class Crowd {
       for (let x = -9; x <= 9; x += 0.66 / density) seat(x, y, -14.2 - r * 0.85, 0);
     }
     const mesh = (geo: THREE.BufferGeometry, colors: readonly string[], dim: number): THREE.InstancedMesh => {
-      const m = new THREE.InstancedMesh(geo, toon(0xffffff), Math.max(1, this.fans.length));
+      const silhouette=toon(0xffffff);
+      silhouette.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+          float edge=pow(1.0-abs(dot(normal,normalize(vViewPosition))),2.0);
+          outgoingLight=vec3(.006,.008,.024)+diffuseColor.rgb*(.018+.42*edge);
+          #include <opaque_fragment>`);
+      };
+      const m = new THREE.InstancedMesh(geo, silhouette, Math.max(1, this.fans.length));
       m.count = this.fans.length;
       m.frustumCulled = false;
       const c = new THREE.Color();
@@ -67,7 +74,7 @@ export class Crowd {
 
     const points = new THREE.BufferGeometry();
     points.setAttribute('position', new THREE.BufferAttribute(new Float32Array(FLASHES * 3).fill(-99), 3));
-    this.flashes = new THREE.Points(points, new THREE.PointsMaterial({ color: '#ffffff', size: 0.34, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    this.flashes = new THREE.Points(points, new THREE.PointsMaterial({ color: '#ffffff', size: 0.105, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     this.flashes.frustumCulled = false;
     this.group.add(this.flashes);
     this.place(0);

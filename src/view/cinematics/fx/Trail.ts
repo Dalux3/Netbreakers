@@ -40,7 +40,7 @@ export class Trail {
     if (this.left > 0) this.left -= dt;
     else {
       this.color.set('#ffffff');
-      this.width = 0.06;
+      this.width = 0.095;
     }
     const last = this.pts[0];
     if (last && last.distanceTo(head) > 2.5) this.pts = [];

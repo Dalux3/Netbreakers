@@ -22,6 +22,10 @@ export class CameraDirector {
   side = 1;
   calm = false;
   portraitHero = false;
+  shoulder: Focus | null = null;
+  attacker: Focus | null = null;
+  spotlight: Focus | null = null;
+  orbit = 0;
   private shakeAmount = 0;
   private time = 0;
   private shotT = 0;
@@ -68,7 +72,7 @@ export class CameraDirector {
     this.kick *= Math.exp(-dt * 6);
     this.shotT += dt;
     this.compute(ball);
-    const k = 1 - Math.exp(-dt * (this.shot === 'none' ? 4 : 11));
+    const k = 1 - Math.exp(-dt * (this.shot === 'none' ? (this.spotlight ? 9 : 7) : 11));
     this.pos.lerp(this.wantPos, k);
     this.look.lerp(this.wantLook, k);
     this.camera.position.copy(this.pos);
@@ -131,18 +135,40 @@ export class CameraDirector {
       p.set(7.8, 2.4 + Math.min(2, this.shotT * 0.5), (ball.z > 0 ? -1 : 1) * 4 + 3);
       l.set(ball.x * 0.8, Math.max(1, ball.y * 0.8), ball.z * 0.8);
       fov = aspect < 1 ? 68 : 45;
+    } else if (this.spotlight && !this.calm) {
+      const a = this.spotlight;
+      p.set(a.x + Math.sin(this.orbit)*3.25, a.y+1.45, a.z+Math.cos(this.orbit)*3.25);
+      l.set(a.x, a.y+1.41, a.z);
+      fov = aspect < 0.8 ? 55 : 36;
     } else if (this.mode === 'side') {
       p.set(19, 7, ball.z * 0.18);
       l.set(0, 1.3, ball.z * 0.22);
       fov = fovFor(aspect, 11.5, 20);
     } else {
-      p.set(ball.x * 0.18, 8.4, 18.4 + ball.z * 0.08);
-      l.set(ball.x * 0.25, 0.6 + Math.min(2, ball.y * 0.12), -0.6 + ball.z * 0.12);
+      const attack = this.calm ? null : this.attacker;
+      p.set(ball.x * 0.28, 6.45, 15.7 + Math.max(0,ball.z) * 0.27);
+      l.set(ball.x * 0.37, 0.38 + Math.min(1.2, ball.y * 0.13), 1.65 + ball.z * 0.30);
       fov = fovFor(aspect, 6.2, 18.5);
+      if (attack) {
+        p.set(attack.x*0.62, 5.35, 12.9 + attack.z*0.55);
+        l.set(attack.x*0.66, Math.max(1.75,ball.y*0.62),attack.z*0.68);
+      }
       if (aspect < 0.8) {
         p.set(THREE.MathUtils.clamp(ball.x * 0.09, -0.4, 0.4), 12.8, 18.4);
         fov = Math.max(59, fovFor(aspect, 5.8, 18.5));
-        l.set(p.x, 0, 2.4 + THREE.MathUtils.clamp(ball.z * 0.05, -0.4, 0.4));
+        l.set(p.x, 0, 1.3 + THREE.MathUtils.clamp(ball.z * 0.05, -0.4, 0.4));
+        if (attack) {
+          p.x = attack.x * 0.7;
+          p.z -= 2.4;
+          l.set(attack.x*0.75,1.3,attack.z*0.8);
+        }
+      }
+      if (this.shoulder && !this.calm) {
+        const a = this.shoulder;
+        // Hinter der Schlaghand bleibt der Anwurf zwischen den beiden Touch-Zonen.
+        p.set(a.x + 1.18,2.38,a.z+(aspect<.8?3.95:3.15));
+        l.set(a.x*.43,1.48,1.2);
+        fov = aspect < 0.8 ? 69 : 43;
       }
     }
     fov -= this.kick * (aspect < 0.8 ? 2 : 9);

@@ -16,7 +16,7 @@ export class Indicators {
   readonly group = new THREE.Group();
   private markers = [ring(0.34, 0.46, '#ffffff', 0.9), ring(0.34, 0.46, '#c58cff', 0.8), ring(0.34, 0.46, '#c58cff', 0.8)];
   private control = ring(0.46, 0.6, '#ffe14d', 0.95);
-  private arrow = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.32, 4).rotateX(Math.PI), glow('#ffe14d', 0.95));
+  private arrow = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.32, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({color:0xffde64,depthWrite:false}));
   private next = ring(0.59, 0.69, '#4ceaff', 0.94);
   private lane = new THREE.Mesh(new THREE.BoxGeometry(0.9,0.07,0.16), glow('#44ffff',0.95));
   private timing = ring(0.93, 1, '#ffffff', 0.95);
@@ -53,7 +53,8 @@ export class Indicators {
     });
 
     const human = m.control.human;
-    this.control.visible = this.arrow.visible = human;
+    this.control.visible = human;
+    this.arrow.visible = human && (rally || m.rules.serving!==0);
     this.timing.visible = this.perfect.visible = false;
     this.aim.visible = this.aim.visible && human && (rally || m.phase === 'serve');
     if (!human) return;

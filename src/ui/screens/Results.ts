@@ -5,16 +5,40 @@ import { formatFor, type MatchConfig } from '../../game/Setup';
 import type { App } from '../../game/App';
 import { TEXTS } from '../../data/texts';
 import { LEGEND } from '../../game/Unlocks';
-import { button, h, screen, stars } from '../dom';
+import { portrait, recruitLook } from '../../view/Portrait';
+import { PLAYERS } from '../../data/players';
+import { looksFor } from '../../view/Looks';
+import { kitsFor } from '../../game/Setup';
+import { button, h, screen } from '../dom';
 
 export function resultsScreen(app: App, config: MatchConfig, o: Outcome, reward: Reward, history: [number, number][]): HTMLElement {
   const replay = formatFor(config, app.save.data.settings.format);
   const coins = h('strong', 'count', '0');
+  const match = app.session?.match;
+  const best = match?.momentum.mvp();
+  const recruit = PLAYERS.find(p=>p.name===best?.name);
+  const look = match && best && match.player(best.id).name===best.name
+    ? looksFor(match,kitsFor(app.save.data,config))[best.id] : recruit && recruitLook(recruit);
+  const totals = app.save.data.totals;
+  const total = totals.matches*20 + totals.wins*30 + totals.perfects;
+  const level = h('b');
+  const bar = h('progress');
+  bar.max=100;
+  const chest = button('Open first win chest',()=>{
+    chest.disabled=true;
+    chest.textContent = `+ ${reward.chest} coins · banked`;
+    chest.classList.add('opened');
+    audio.play('coin');
+  },'chest');
   const start = performance.now();
   let last = 0;
   const count = (now: number): void => {
+    if(!coins.isConnected) return;
     const k = Math.min(1, (now - start) / 1300);
-    const v = Math.round(reward.coins * k);
+    const xp = total - Math.round((reward.xp ?? 0)*(1-k));
+    bar.value=xp%100;
+    level.textContent=`LV ${1+Math.floor(xp/100)} · ${bar.value}/100 XP`;
+    const v = Math.round((reward.coins-(reward.chest??0)) * k);
     coins.textContent = String(v);
     if (v !== last && Math.floor(k * 14) !== Math.floor(((now - start - 16) / 1300) * 14)) audio.play('coin');
     last = v;
@@ -33,10 +57,13 @@ export function resultsScreen(app: App, config: MatchConfig, o: Outcome, reward:
     h(
       'div',
       `results ${o.won ? 'won' : 'lost'}`,
+      best && look ? h('div','medalist',portrait(look,'joy'),h('b','',`TEAM MVP · ${best.name} / ${best.kills} PTS`)) : null,
       h('h2', '', history.map((s) => `${s[0]}:${s[1]}`).join('   ')),
-      config.kind === 'career' ? h('div', 'big', stars(reward.stars)) : null,
+      config.kind === 'career' ? h('div', 'big', ...[0,1,2].map(i=>h('span','medal',i<reward.stars?'★':'☆'))) : null,
       h('div', 'grid small', stat('Aces', o.stats.aces), stat('Blocks', o.stats.blocks), stat('PERFECT', o.stats.perfects), stat('Abilities', o.stats.abilityUses)),
       h('p', 'reward', '🪙 +', coins),
+      reward.xp ? h('div','level',level,bar,`+${reward.xp} XP`) : null,
+      reward.chest ? chest : null,
       ...reward.unlocks.map((t) => h('p', 'unlock', `🔓 ${t}`)),
       ...reward.achievements.map((t) => h('p', 'unlock', `🏆 ${t}`)),
       ...reward.training.map((t) => h('p', 'unlock', `💪 ${t}`)),

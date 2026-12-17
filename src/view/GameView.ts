@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BALANCE } from '../data/balance';
 import type { TimeScale } from '../core/TimeScale';
 import type { Match } from '../sim/Match';
 import { sideline } from './Sideline';
@@ -50,6 +51,14 @@ export class GameView {
   private time = 0;
   private board: () => void;
   entrance = 0;
+  focusId = -1;
+  focusTime = 0;
+  clutch = false;
+  focus(id:number, duration:number, clutch=false):void {
+    this.focusId = id;
+    this.focusTime = duration;
+    this.clutch = clutch;
+  }
   private yaw: number[] = [];
   private wasAir: boolean[] = [];
   private squash: number[] = [];
@@ -62,10 +71,11 @@ export class GameView {
   ) {
     const colors = opts.kits.map(k => k.primary);
     this.arena = buildArena(opts.arena, opts.crowd, colors);
-    this.board = sideline(this.arena.scenery, match, colors, opts.reserves ?? []);
+    const officials:Rig[]=[];
+    this.board = sideline(this.arena.scenery, match, colors, opts.reserves ?? [],officials);
     this.entrance = opts.boss ? 2 : 0;
     match.events.on('ability', () => this.arena.excite(0.9));
-    this.batch = new CharacterBatch(looksFor(match, opts.kits).map((l) => new Rig(l)));
+    this.batch = new CharacterBatch(looksFor(match, opts.kits).map((l) => new Rig(l)).concat(officials));
     this.batch.outline.visible = opts.outline;
     this.ball = new BallView(opts.ball);
     this.director = new CameraDirector(renderer.camera);
@@ -135,21 +145,42 @@ export class GameView {
       } else frame = blend(f[i]!, f[i + 1]!, this.replay.t - i);
     }
     const scaled = dt * Math.max(0.15, this.timeScale.value);
+    const d = this.director;
+    this.focusTime -= dt;
+    if (this.focusTime <= 0 || m.phase === 'serve') this.focusId = -1;
+    const live = !this.replay && d.mode !== 'menu' && !this.cinematics.busy;
+    d.shoulder = live && m.phase === 'serve' && m.rules.serving === 0 && m.control.human && !this.entrance ? frame.actors[m.serverId]! : null;
+    d.attacker = live && m.phase === 'rally' && m.setPlan?.team === 0 && m.lastShot?.kind === 'set' ? frame.actors[m.setPlan.attackerId] ?? null : null;
+    d.spotlight = live && this.focusId >= 0 ? frame.actors[this.focusId]! : null;
+    if(live && this.entrance>.45 && !d.calm){
+      this.focusId=7;
+      const a=frame.actors[7]!;
+      d.spotlight={...a,z:a.z-6*(this.entrance/2)**2};
+    }
+    d.orbit = this.clutch ? (this.focusTime-0.25)*3.4 : 0.24*Math.sin(this.focusTime*3);
     this.updatePlayers(frame, scaled, dt);
     const decoy = m.decoy;
     const progress = Math.min(1, m.ball.age / 45);
+    const b=frame.ball;
+    if(m.phase==='rally' && !this.replay && Math.hypot(b.vx,b.vy,b.vz)>=BALANCE.momentum.burnSpeed){
+      this.particles.burst(b.x,b.y,b.z,{count:3,color:'#ff8d27',life:.19,size:.086,speed:1.5,gravity:-3});
+    }
     this.ball.update(frame.ball, scaled, this.replay || m.phase !== 'rally' ? [] : (decoy?.ghosts ?? []), progress);
-    this.indicators.group.visible = !this.replay && !this.cinematics.busy;
+    this.indicators.group.visible = !d.spotlight && !this.replay && !this.cinematics.busy;
     this.indicators.update(m, frame, this.time);
     this.board();
     this.entrance = Math.max(0, this.entrance - dt);
-    this.arena.update(dt, this.time);
+    this.arena.update(dt, this.time, m.momentum.awake.some(t=>t>0));
     this.cinematics.update(dt);
     this.effects.update(dt);
     this.particles.update(scaled);
     this.screen.update(dt);
     this.director.portraitHero = this.cinematics.heroShot;
     this.director.update(dt, frame.ball);
+    // Auch beim Übergang aus einer Nahaufnahme darf das Netz die Linse nicht verdecken.
+    const eye=this.renderer.camera.position;
+    const nearNet=Math.abs(eye.z)<2.7 && eye.y<3.6;
+    this.arena.group.getObjectByName('net')!.visible=!nearNet && !this.cinematics.frontal && !d.spotlight;
     this.popups.update(dt, this.renderer.camera);
     this.renderer.render();
   }
@@ -158,9 +189,9 @@ export class GameView {
     const m = this.match;
     const posing = this.cinematics.posing;
     const solo = this.cinematics.solo;
-    // Bei Nahaufnahmen stünde das Netz zwischen Kamera und Gesicht
-    this.arena.group.getObjectByName('net')!.visible = !this.cinematics.frontal;
+    const star = this.director.spotlight ? this.focusId : -1;
     this.batch.rigs.forEach((rig, i) => {
+      if(i>=m.players.length) return;
       const a = frame.actors[i]!;
       const p = m.players[i]!;
       const net = p.team === 0 ? Math.PI : 0;
@@ -175,15 +206,36 @@ export class GameView {
       }
       if (p.id === m.blockerId && a.y > 0 && Math.abs(a.z) < 1.4) pose.aLz = pose.aRz = -m.blockLean * 0.45;
       applyPose(rig, pose, 1 - Math.exp(-(posed ? realDt : dt) * snap));
-      rig.setExpression(face);
+      const awake=m.momentum.awake[p.team]!>0;
+      const fire=m.momentum.hot(p.team);
+      const fallen=star===i && p.team===1 && m.phase==='over' && m.rules.sets[0]>m.rules.sets[1];
+      if(fallen) {
+        const slump=Math.min(1,Math.max(0,(1.8-this.focusTime)*1.6));
+        rig.joints.spine.rotation.x=.12+.45*slump;
+        rig.joints.neck.rotation.x=.18*slump;
+        rig.joints.armL.rotation.z=.13;
+        rig.joints.armR.rotation.z=-.13;
+        rig.joints.body.position.y=.97-.22*slump;
+        rig.joints.shinL.rotation.x=slump;
+        rig.joints.legL.rotation.x=-slump;
+      }
+      rig.energy=awake?2:fire?1:0;
+      rig.bounce(a.vy,this.time);
+      if(rig.energy && Math.floor(this.time*14)!==Math.floor((this.time-realDt)*14) && (star<0||star===i)){
+        this.arena.excite(.1);
+        this.particles.burst(a.x,a.y+.4,a.z,{count:3,speed:1,size:.09,life:.56,gravity:-7,spread:.34,color:awake?'#2effff':'#ff7521'});
+      }
+      if (star===i && a.anim==='cheer') rig.joints.neck.rotation.x=0;
+      rig.setExpression(fallen?(this.focusTime>1.4?'shocked':'blank'):awake?'aura':a.anim==='spike'?'roar':
+        star===i && p.team===1?'grin':a.anim==='block'?'teeth':a.anim==='dive'?'sweat':face);
       let want = Math.atan2(frame.ball.x - a.x, frame.ball.z - a.z);
       // grundsätzlich zum Netz ausgerichtet, zum Ball hin leicht gedreht
       let diff = Math.atan2(Math.sin(want - net), Math.cos(want - net));
       diff = Math.max(-1.1, Math.min(1.1, diff));
       if (a.anim === 'run' && Math.hypot(a.vx, a.vz) > 3.2) diff = Math.atan2(Math.sin(Math.atan2(a.vx, a.vz) - net), Math.cos(Math.atan2(a.vx, a.vz) - net)) * 0.65;
       if (a.anim === 'cheer' && p.team === 0) diff = Math.PI * 0.85;
-      want = net + (solo === i ? 0 : diff);
-      this.yaw[i]! += Math.atan2(Math.sin(want - this.yaw[i]!), Math.cos(want - this.yaw[i]!)) * Math.min(1, dt * 11);
+      want = star===i ? 0 : net + (solo === i || (this.entrance && p.team) ? 0 : diff);
+      this.yaw[i]! += Math.atan2(Math.sin(want - this.yaw[i]!), Math.cos(want - this.yaw[i]!)) * Math.min(1, star===i ? realDt*21 : dt * 11);
       const air = a.y > 0.05;
       if (this.wasAir[i] && !air) this.squash[i] = 0.18;
       this.wasAir[i] = air;
@@ -193,10 +245,16 @@ export class GameView {
       const size = p.scale * 0.96;
       rig.root.scale.set((size * (2 - stretch) + size) / 2, size * stretch, (size * (2 - stretch) + size) / 2);
       if (solo >= 0 && solo !== i) rig.root.scale.setScalar(0);
+      if (star >= 0 && i !== star && Math.hypot(a.x-frame.actors[star]!.x,a.z-frame.actors[star]!.z)<3.5) rig.root.scale.setScalar(0);
       rig.root.position.set(a.x, a.y, a.z - (p.team ? 6 * (this.entrance / 2) ** 2 : 0));
       rig.root.rotation.y = this.yaw[i]!;
     });
     this.batch.update();
+  }
+
+  projectFloor(x:number,z:number) {
+    const v = new THREE.Vector3(x,0.2,z).project(this.renderer.camera);
+    return {x:(v.x+1)*innerWidth/2, y:(1-v.y)*innerHeight/2};
   }
 
   changePlayer(kits: [Kit, Kit], id: number): void {

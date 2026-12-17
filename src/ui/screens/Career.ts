@@ -1,3 +1,6 @@
+import { portrait, captainLook } from '../../view/Portrait';
+import { PLAYERS } from '../../data/players';
+import { squad } from '../../game/Roster';
 import { ability } from '../../data/abilities';
 import { ARENAS } from '../../data/arenas';
 import { LEAGUES } from '../../data/leagues';
@@ -20,6 +23,11 @@ export function careerScreen(app: App, league?: number): HTMLElement {
   const s = app.save.data;
   const current = league ?? TEAMS[nextOpponent(s)]!.league;
   const def = LEAGUES[current - 1]!;
+  const target=PLAYERS.find(p=>p.price && !squad(s).includes(p.id));
+  const progress=h('progress');
+  progress.max=target?.price??1;
+  progress.value=s.coins;
+  const goal=target ? h('div','level',progress,s.coins>=target.price ? `Ready to sign ${target.name}` : `${target.price-s.coins} coins to ${target.name}`,button('Shop',()=>app.go('shop'),'small')) : null;
   const tabs = h(
     'div',
     'tabs',
@@ -30,10 +38,10 @@ export function careerScreen(app: App, league?: number): HTMLElement {
     .map(({ t, i }) => {
       const open = teamUnlocked(s, i);
       const card = button(null, () => app.show(preMatch(app, t)), `card team-card${t.boss ? ' boss' : ''}`, !open);
-      card.append(logo(t), h('b', '', open ? t.name : '???'), t.boss ? h('span', 'tag', 'BOSS') : '', difficultyStars(t), h('small', '', open ? signature(t) : 'Beat the previous team'), stars(s.stars[t.id] ?? 0));
+      card.append(t.boss?portrait(captainLook(t)):logo(t), h('b', '', t.name), t.boss ? h('span', 'tag', 'BOSS · '+t.captain.name) : '', difficultyStars(t), h('small', '', open ? signature(t) : 'Beat the previous team'), stars(s.stars[t.id] ?? 0));
       return card;
     });
-  return screen('Career', () => app.go('menu'), s.coins, tabs, h('h2', '', `${def.name} · ${ARENAS[def.arena]!.name} · Best of ${def.bestOf}`), h('div', 'grid', ...cards));
+  return screen('Career', () => app.go('menu'), s.coins, tabs,goal, h('h2', '', `${def.name} · ${ARENAS[def.arena]!.name} · Best of ${def.bestOf}`), h('div', 'grid path', ...cards));
 }
 
 export function preMatch(app: App, t: TeamDef): HTMLElement {
@@ -46,7 +54,7 @@ export function preMatch(app: App, t: TeamDef): HTMLElement {
     h(
       'div',
       'prematch',
-      logo(t),
+      t.boss?portrait(captainLook(t)):logo(t),
       h('h2', '', t.name),
       difficultyStars(t),
       h('blockquote', '', `“${t.captain.lines[0]} ${t.captain.lines[1]}”`, h('cite', '', `— Captain ${t.captain.name}`)),
