@@ -27,7 +27,7 @@ export function canPlay(m: Match, p: Player): boolean {
 }
 
 export function reachOf(m: Match, p: Player, kind: ContactKind): number {
-  const mul = m.abilities.reachMul(p.team);
+  const mul = m.abilities.reachMul(p.team) * (m.momentum.awake[p.team] ? BALANCE.momentum.receive : 1);
   return kind === 'bump' ? R.dive * mul * 0.82 : kind === 'set' ? R.set : R.spikeH;
 }
 

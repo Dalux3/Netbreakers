@@ -207,6 +207,7 @@ function spikeShot(m: Match, p: Player, aim: Point2 | null, q: Quality, lob: boo
   const s = shot('spike', q, t.x, B.radius, t.z);
   const high = m.ball.y > NET + 0.2;
   s.speed = (BALANCE.spike.base + stats.power * BALANCE.spike.perPower) * BALANCE.spike.qual[q] * (high ? 1 : 0.75);
+  if (m.momentum.awake[p.team]) s.speed *= BALANCE.momentum.spike;
   if (m.abilities.isAwakened(p.team)) s.speed *= 1.5;
   scatter(m, s, BALANCE.error.spike[q] * statFactor(stats.power));
   if (lob) {

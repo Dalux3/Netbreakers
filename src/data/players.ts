@@ -53,3 +53,11 @@ export const recruit = (id: string): Recruit | undefined => PLAYERS.find((p) => 
 export const STARTERS = PLAYERS.filter((p) => p.price === 0).map((p) => p.id);
 /** Aufstellung in Rotationsreihenfolge: Zuspieler, Aussen, Mitte, Diagonal, Aussen, Mitte */
 export const DEFAULT_LINEUP = ['ren', HERO, 'dax', 'yuri', 'aiko', 'noa'];
+
+/** Signatur beim perfekten Kontakt eines Transfers. */
+export const SIGNATURES: Readonly<Record<string,[string,string]>>={
+  brix:['spike','Hammer Drop'],mira:['set','Silk Touch'],sato:['spike','Spring Strike'],
+  vera:['serve','Cannon Serve'],goro:['block','Iron Gate'],lumen:['set','Prism Set'],
+  kael:['spike','Thunder Drive'],nadia:['bump','Last Stand'],orin:['spike','Sky Break'],
+  titan:['spike','Atlas Crush'],seraph:['set','Halo Toss'],zero:['spike','Zero Hour'],
+};

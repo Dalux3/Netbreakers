@@ -7,6 +7,8 @@ import { unlockTexts } from './Unlocks';
 
 export interface Reward {
   coins: number;
+  chest?: number;
+  xp?: number;
   stars: number;
   unlocks: string[];
   achievements: string[];
@@ -26,7 +28,9 @@ export function applyResult(s: SaveData, teamId: string | null, o: Outcome, best
     const change = !o.won ? -1 : o.points[0] - o.points[1] >= 5 ? 1 : 0;
     s.form = change === 0 ? 0 : Math.sign(s.form) !== change ? change : Math.max(-4, Math.min(4, s.form + change));
   }
-  const coins = matchCoins(o);
+  const chest = teamId && o.won && !s.stars[teamId] ? 25 * o.league : 0;
+  const coins = matchCoins(o) + chest;
+  const xp = 20 + (o.won ? 30 : 0) + o.stats.perfects;
   const stars = matchStars(o);
   const t = s.totals;
   t.matches++;
@@ -51,7 +55,7 @@ export function applyResult(s: SaveData, teamId: string | null, o: Outcome, best
     // Neu freigeschalteter Abwehr-Slot bekommt direkt Rolling Dig
     if (index === 1) s.equipped[2] ??= 'rollingDig';
   }
-  return { coins, stars, unlocks, achievements: checkAchievements(s), training: advanceTraining(s, played) };
+  return { coins, chest, xp, stars, unlocks, achievements: checkAchievements(s), training: advanceTraining(s, played) };
 }
 
 export function finishTutorial(s: SaveData, o: Outcome, best: number): Reward {

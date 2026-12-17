@@ -45,7 +45,8 @@ export function scorePoint(m: Match, winner: TeamId, reason: PointReason, detail
     p.moveX = p.moveZ = 0;
     if (p.y <= 0) setAnim(p, p.team === winner ? 'cheer' : 'sad', 100);
   }
-  m.events.emit('point', { team: winner, reason, ...ball, contacts: m.rallyContacts, ability: abilityId, detail });
+  const scorer = reason === 'error' ? -1 : m.lastShot?.team === winner ? m.lastShot.playerId : m.momentum.last[winner]!;
+  m.events.emit('point', { scorer, team: winner, reason, ...ball, contacts: m.rallyContacts, ability: abilityId, detail });
   m.abilities.endRally();
   if (result.setOver) {
     m.phase = 'setEnd';

@@ -24,6 +24,7 @@ export const BALANCE = {
   spirit: { perfect: 9, point: 7, defense: 10 },
   switch: { minTicks: 24, manualTicks: 90 },
   /** Einsteigerhilfe je Liga (Mensch-Matches): Balltempo und Breite der Zeitfenster */
+  momentum: { fire: 3, awakeTicks: 900, spike: 1.22, receive: 1.3, burnSpeed: 17 },
   daily: { target: 7, paces: [0.75, 0.9, 1.05], prize: 100 },
   difficulty: { easy: 1.23, normal: 1, hard: 0.82 },
   tactics: { lean: 0.45, edge: 3.8, toolChance: 0.76, rally: 10 },

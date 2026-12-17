@@ -1,3 +1,4 @@
+import { Momentum } from './Momentum';
 import { BALANCE } from '../data/balance';
 import { HAIR_COLORS, HAIR_IDS, NAMES, ROSTER, SKIN_COLORS } from '../data/characters';
 import type { Difficulty, Loadout, Stats } from '../data/teams';
@@ -102,6 +103,7 @@ export class Match {
   practice = false;
   /** Spieler-ID des eigenen Charakters */
   readonly hero: number;
+  readonly momentum: Momentum;
   timeouts = 0;
 
   constructor(opts: MatchOptions) {
@@ -118,6 +120,7 @@ export class Match {
     this.control = new Control(opts.human ?? false, opts.switchMode ?? 'both');
     this.hero = opts.sides[0].hero ?? 0;
     this.control.playerId = this.hero;
+    this.momentum = new Momentum(this);
     startServe(this);
     if (this.control.human && this.rules.serving === 0) this.control.playerId = this.serverId;
   }
@@ -172,6 +175,7 @@ export class Match {
 
   step(external: Command[] = []): void {
     if (this.phase === 'over') return;
+    this.momentum.tick();
     this.tick++;
     this.phaseT++;
     const commands = [...external, ...this.brains[0].think(), ...this.brains[1].think()];

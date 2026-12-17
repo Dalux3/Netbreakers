@@ -212,7 +212,13 @@ export class AbilitySystem {
 
   gainSpirit(team: TeamId, n: number): void {
     const s = this.state[team];
-    if (this.def(team, 3)) s.spirit = Math.min(100, s.spirit + n);
+    if (!this.def(team, 3) && (team !== 0 || !this.m.control.human || this.m.momentum.awake[0])) return;
+    if (s.spirit >= 100) return;
+    s.spirit = Math.min(100, s.spirit + n);
+    if (s.spirit === 100) {
+      this.m.momentum.charge(team);
+      if (!this.def(team,3)) s.spirit = 0;
+    }
   }
 
   startRally(): void {

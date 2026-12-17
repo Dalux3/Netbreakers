@@ -82,5 +82,5 @@ function resolve(m: Match, p: Player, team: TeamId, attacker: TeamId, q: Quality
   m.rallyContacts++;
   setAnim(p, 'block', 18);
   m.refresh();
-  m.events.emit('block', { playerId: p.id, team, stuff, x: b.x, y: b.y, z: b.z });
+  m.events.emit('block', { quality:q, playerId: p.id, team, stuff, x: b.x, y: b.y, z: b.z });
 }
