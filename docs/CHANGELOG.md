@@ -1,5 +1,11 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-18 – Kamera, Lesbarkeit und Messungen
+
+- Näherer Bildausschnitt im Ballwechsel, weiche Bodenschatten, Blockbanner mit eindeutiger Seite und phasenabhängige Hallentafel.
+- Auto kann sich nach einer vorübergehenden Lastspitze wieder erholen. Feste Qualitätsstufen bleiben unverändert.
+- Separate Bildzeitmessung in fünf Hallen. Der Smoke-Test protokolliert Lauf, letzten Schritt und Fehler unter `smoke/run-*.json`. Die kontrollierte Bildserie prüft zusätzlich Gegenblock und geöffnete Kiste.
+
 ## 2026-12-07 – Rückmeldung nach dem ersten Spielen
 - Leichter: langsamerer Ball und breitere Zeitfenster in den ersten Ligen, Mitspieler übernehmen weit entfernte Bälle, schwächere Liga-1/2-Gegner.
 - Tutorial mit vier Lektionen (Serve, Defend, Attack, Block) und neuer Bildschirm «How to Play».

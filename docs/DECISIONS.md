@@ -1,5 +1,13 @@
 # Entscheidungen
 
+## 2026-12-18
+
+- Die Kamera folgt der Ballhöhe und weicht bei tiefen Annahmen zurück. Bei eigener Steuerung berücksichtigt sie auch den Spieler an der Grundlinie. Im Hochformat bleibt die volle Feldbreite wichtiger als zusätzlicher Zoom.
+- Der Boden behält sein Glanzlicht. Ein kurzer, weicher Schatten ersetzt die aus Einzelteilen zusammengesetzte Spiegelung, weil die zweite Silhouette im Spiel wie ein weiterer Spieler aussah.
+- Ein Blockpunkt bleibt in Farbe. Der Text am Rand benennt die punktende Seite. Satz- und Spielende haben auf der Tafel Vorrang vor Effekten und Serien.
+- Auto darf nach einer Herabstufung frühestens nach 30 Sekunden Wartezeit und 15 stabilen Sekunden wieder eine Stufe aufsteigen. Die vom Gerät vorgeschlagene Startstufe bleibt die Obergrenze.
+- Die kleine Simulationsstichprobe behält Seeds, Umfang und Kennzahlen. Ihr Zeitbudget steigt von 120 auf 240 Sekunden. Die Laufzeit wird ausgegeben. Ob der frühere Fehlschlag durch das Zeitbudget entstand, ist mangels Fehlerprotokoll offen.
+
 Datum, Entscheidung, Grund.
 
 ## 2026-12-05

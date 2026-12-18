@@ -80,8 +80,10 @@ describe('KI (§6)', () => {
 });
 
 describe('Headless-Simulation (§9.6)', () => {
-  it('Kennzahlen im Zielbereich (kleine Stichprobe)', { timeout: 120_000 }, () => {
+  it('Kennzahlen im Zielbereich (kleine Stichprobe)', { timeout: 240_000 }, () => {
+    const start=performance.now();
     const report = runSuite(4);
+    console.info(`Kennzahlen · ${report.matches} Matches in ${((performance.now()-start)/1000).toFixed(1)} s`);
     const failed = report.checks.filter((c) => !c.ok && !c.name.startsWith('Boss'));
     expect(failed).toEqual([]);
   });

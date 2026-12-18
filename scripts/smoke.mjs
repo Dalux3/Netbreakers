@@ -11,16 +11,38 @@ const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gp
 const errors = [];
 const problems = [];
 const result = {};
+let stage='startup';
+const logPath='smoke/run-'+Date.now()+'.json';
+const log=(status,exception)=>writeFileSync(logPath,JSON.stringify({
+  status,stage,at:new Date().toISOString(),exception:exception?.stack,errors,problems,result,
+},null,2));
+process.on('uncaughtExceptionMonitor',e=>log('crashed',e));
+browser.on('disconnected',()=>{if(stage!=='done') log('browser disconnected')});
+log('running');
 
 async function open(name, viewport, mobile, save = { version: 2, tutorialDone: true }, query = '') {
+  stage=name;
   const context = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1 });
   await context.addInitScript((s) => {
+    const times=[];
+    let last=0;
+    const measure=t=>{
+      if(last && !document.hidden) {
+        times.push(t-last);
+        if(times.length>240) times.shift();
+      }
+      last=t;
+      requestAnimationFrame(measure);
+    };
+    requestAnimationFrame(measure);
+    window.frameTimes=times;
     if (s && !sessionStorage.getItem('seeded')) {
       localStorage.setItem('spike-awakening-save', JSON.stringify(s));
       sessionStorage.setItem('seeded', '1');
     }
   }, save);
   const page = await context.newPage();
+  page.on('crash',()=>{errors.push(name+' crashed');log('page crashed')});
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   page.on('console', (m) => {
     if (m.type() === 'error' || m.text().startsWith('[Spike]')) errors.push(`${name}: ${m.text()}`);
@@ -32,10 +54,17 @@ async function open(name, viewport, mobile, save = { version: 2, tutorialDone: t
 }
 
 const shot = (page, name) => {
+  stage=name;
+  log('running');
   console.log('shot', name);
   return page.screenshot({ path: `smoke/${name}.png` });
 };
-const stats = (page) => page.evaluate(() => window.__debug.stats());
+const stats = (page) => page.evaluate(() => {
+  const times=[...window.frameTimes].sort((a,b)=>a-b);
+  return {...window.__debug.stats(),frames:times.length,
+    p95Ms:Math.round(times[Math.ceil(times.length*.95)-1]??0),
+    maxMs:Math.round(times.at(-1)??0),over50ms:times.filter(t=>t>50).length};
+});
 
 /** Sichtbare Bedienelemente: mind. 48 px, im Bild, ohne Überlappung (§ UI-Regeln) */
 async function checkUi(page, name) {
@@ -154,6 +183,7 @@ async function checkUi(page, name) {
     const ext = gl?.getExtension('WEBGL_debug_renderer_info');
     return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown';
   });
+  stage='automated set';
   console.log('playing one set fast');
   await page.evaluate(() => {
     window.__result.then((r) => (window.__done = r));
@@ -167,6 +197,8 @@ async function checkUi(page, name) {
       const m = a.session?.match;
       return `tick ${m?.tick} ${m?.rules.points} ${m?.phase} errors ${a.errors} paused ${a.session?.paused}`;
     });
+    stage=at;
+    log('running');
     console.log(at);
     if (errors.length) console.log(errors.slice(0, 3));
   }
@@ -244,6 +276,7 @@ for (const [width, height] of [[1920, 1080], [800, 1200], [800, 800]]) {
   await context.close();
 }
 
+stage='done';
 await browser.close();
 await server.httpServer.close();
 result.errors = errors;
@@ -251,8 +284,10 @@ result.uiProblems = problems;
 writeFileSync('smoke/result.json', JSON.stringify(result, null, 2));
 console.log(JSON.stringify(result, null, 1));
 if (errors.length || problems.length || !result.set?.points) {
+  log('failed');
   console.error('smoke FAILED');
   process.exit(1);
 }
-console.log('smoke ok');
+log('passed');
+console.log('smoke ok',logPath);
 process.exit(0);

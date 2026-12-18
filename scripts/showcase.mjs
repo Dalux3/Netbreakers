@@ -85,8 +85,19 @@ try {
     m.rules.sets[0]=0;
   });
   await page.setViewportSize({width:390,height:844});
-  await shot('tall',800);
+  await shot('tall',850);
   await page.setViewportSize({width:1280,height:720});
+  await page.waitForTimeout(850);
+  await page.evaluate(()=>{
+    const s=window.__debug.app.session,m=s.match;
+    s.replays=false;
+    m.phase='point';
+    m.events.emit('point',{team:1,scorer:7,reason:'block',x:0,z:1,contacts:6,ability:null});
+  });
+  await shot('block',210);
+  assert.equal(await page.locator('.banner').innerText(),'RIVAL BLOCK +1');
+  assert.equal(await page.evaluate(()=>window.__debug.app.session.view.renderer.canvas.style.filter),'');
+  await page.waitForTimeout(1200);
   await page.evaluate(()=>{
     const s=window.__debug.app.session,m=s.match;
     const id=m.hero;
@@ -114,6 +125,9 @@ try {
   const paid=await coins();
   await page.locator('.chest').click();
   assert.equal(await coins(),paid);
+  assert.ok(await page.locator('.chest').isDisabled());
+  assert.match(await page.locator('.chest').textContent(),/25 coins/);
+  await shot('opened',500);
   await page.getByText('Continue',{exact:true}).click();
   await page.evaluate(()=>{
     const a=window.__debug.app;

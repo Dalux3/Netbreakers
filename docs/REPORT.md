@@ -1,3 +1,27 @@
+# SPIKE AWAKENING · Testbericht vom 18.12.2026
+
+Bei Blockpunkten zeigt das Banner die punktende Seite in voller Farbe. Der Boden hat weiche Kontaktschatten und Glanzlicht. Die Hallentafel unterscheidet Satzende, Spielende und aktives Awakening. Im Querformat steht die Kamera am Netz rund 20 % näher und schafft bei hohen Bällen und tiefen Annahmen wieder Platz.
+
+Typecheck und Build erfolgreich. 109 Tests in zwölf Dateien bestanden mit zwei Workern in 123,14 Sekunden. Die Zeit gilt für die gesamte Suite. Es gibt keine Fehlermeldung, die den früheren Ausreisser erklärt. Beim Smoke-Test gab es keine Konsolen- oder UI-Fehler, 236 KB Transfer und 27 Ballwechsel. Ein Teil des Durchlaufs überschnitt sich mit automatischen Tests. Die Momentaufnahme auf dem Desktop ergab 59,8 FPS auf Low, drei der letzten 240 Einzelbilder dauerten über 50 ms.
+
+## Separater Bildzeittest
+
+Nach dem Build startet `node scripts/frame-check.mjs` ein eigenes Chromium-Profil. Gemessen wurde bei 1280 × 720 auf Intel-Grafik mit automatischer Qualität. Pro Halle gab es nach dem ersten Bild zwei Sekunden Vorlauf und danach fünf Sekunden Messzeit ohne Screenshots und ohne weitere parallele Projektprüfungen. Die Tabelle zeigt einen einzelnen Lauf. Die Qualitätsstufe bleibt beim Hallenwechsel erhalten.
+
+| Halle | Qualität | FPS im Mittel | 95 % der Bilder bis ca. | Längstes Bild |
+|---|---|---:|---:|---:|
+| Gym | High → Medium | 50,0 | 17 ms | 533 ms |
+| City | Medium | 58,4 | 17 ms | 50 ms |
+| Rooftop | Medium | 53,9 | 33 ms | 84 ms |
+| Grand | Medium | 48,8 | 33 ms | 117 ms |
+| Temple | Medium | 55,2 | 33 ms | 50 ms |
+
+Im ersten Zeitfenster wechselte die Qualitätsstufe. Der Lauf belegt einzelne lange Bilder, die Ursache bleibt offen. Die 60 FPS aus früheren Momentaufnahmen sind keine dauerhafte Zusage. Das Laufprotokoll liegt in `smoke/frames.log`. Die letzten 240 Bildzeiten des allgemeinen Smoke-Tests können sich zwischen Szenen überschneiden und enthalten auch Ladezeiten.
+
+Die kontrollierte Serie mit `node scripts/showcase.mjs` enthält jetzt 18 Bilder. Sie prüft auch, dass der Gegenblock keinen Farbfilter setzt und die geöffnete Kiste deaktiviert ist. Der Offline-Audiotest lief erfolgreich. Eine Hörprobe, ein von Hand gespieltes Match und echte Mobilhardware stehen noch aus.
+
+---
+
 # SPIKE AWAKENING · Testbericht vom 17.12.2026
 
 ## Spielablauf
