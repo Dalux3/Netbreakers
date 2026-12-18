@@ -22,6 +22,7 @@ export class CameraDirector {
   side = 1;
   calm = false;
   portraitHero = false;
+  controlled: Focus | null = null;
   shoulder: Focus | null = null;
   attacker: Focus | null = null;
   spotlight: Focus | null = null;
@@ -146,13 +147,31 @@ export class CameraDirector {
       fov = fovFor(aspect, 11.5, 20);
     } else {
       const attack = this.calm ? null : this.attacker;
-      p.set(ball.x * 0.28, 6.45, 15.7 + Math.max(0,ball.z) * 0.27);
-      l.set(ball.x * 0.37, 0.38 + Math.min(1.2, ball.y * 0.13), 1.65 + ball.z * 0.30);
+      // Am Netz näher heran. Für tiefe Annahmen und hohe Bögen wieder öffnen.
+      const depth=THREE.MathUtils.smoothstep(ball.z,1,8);
+      const high=THREE.MathUtils.smoothstep(ball.y,3,7);
+      const retreat=Math.max(depth,high);
+      p.set(ball.x*.31,4.95+1.45*retreat,12.55+3.85*retreat);
+      l.set(ball.x*.44,.58+Math.min(2.2,ball.y*.15),1.55+depth*2.75);
+
       fov = fovFor(aspect, 6.2, 18.5);
-      if (attack) {
-        p.set(attack.x*0.62, 5.35, 12.9 + attack.z*0.55);
+      if (attack && aspect>=.8) {
+        p.set(attack.x*.62,4.35+high,10.9+attack.z*.55+high*2);
         l.set(attack.x*0.66, Math.max(1.75,ball.y*0.62),attack.z*0.68);
       }
+      // Den gesteuerten Spieler bei der Rückkehr von der Grundlinie im Bild halten.
+      const player=this.controlled;
+      if(player && aspect>=.8){
+        const back=THREE.MathUtils.smoothstep(player.z,5,9);
+        p.z=Math.max(p.z,player.z+6.45);
+        l.z=Math.max(l.z,1.55+back*3.15);
+        l.x+=back*(player.x-l.x)*.32;
+      }
+      // Oberhalb des Balls Platz für den Spielstand lassen.
+      const angle=Math.atan2(l.y-p.y,p.z-l.z);
+      const elevation=Math.atan2(ball.y-p.y,p.z-ball.z);
+      const margin=fov*Math.PI/180*.35;
+      l.y=p.y+Math.tan(THREE.MathUtils.clamp(angle,elevation-margin,elevation+margin))*(p.z-l.z);
       if (aspect < 0.8) {
         p.set(THREE.MathUtils.clamp(ball.x * 0.09, -0.4, 0.4), 12.8, 18.4);
         fov = Math.max(59, fovFor(aspect, 5.8, 18.5));

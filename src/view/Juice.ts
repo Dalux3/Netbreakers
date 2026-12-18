@@ -156,7 +156,7 @@ export function juice(view: GameView): void {
       particles.burst(e.x,1,e.z,{color:'#abfaff',count:42,speed:6,size:0.125,life:0.64,gravity:7});
     }
     if (!home) {
-      if (!director.calm) view.screen.colorGrade('saturate(0.23) brightness(0.86)',0.78);
+      if (!director.calm && e.reason!=='block') view.screen.colorGrade('saturate(0.7)',0.34);
       audio.duck(0.9);
       audio.play('lose');
       return;

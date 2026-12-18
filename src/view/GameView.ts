@@ -149,6 +149,7 @@ export class GameView {
     this.focusTime -= dt;
     if (this.focusTime <= 0 || m.phase === 'serve') this.focusId = -1;
     const live = !this.replay && d.mode !== 'menu' && !this.cinematics.busy;
+    d.controlled=live && m.phase==='rally' && m.control.human ? frame.actors[m.control.playerId]! : null;
     d.shoulder = live && m.phase === 'serve' && m.rules.serving === 0 && m.control.human && !this.entrance ? frame.actors[m.serverId]! : null;
     d.attacker = live && m.phase === 'rally' && m.setPlan?.team === 0 && m.lastShot?.kind === 'set' ? frame.actors[m.setPlan.attackerId] ?? null : null;
     d.spotlight = live && this.focusId >= 0 ? frame.actors[this.focusId]! : null;

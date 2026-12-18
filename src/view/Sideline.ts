@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Rig } from './CharacterRig';
+import { boardTitle } from './Board';
 import type { Match } from '../sim/Match';
 import { GeoBuilder } from './GeoBuilder';
 import { canvasTexture } from './ToonMaterials';
@@ -45,9 +46,8 @@ export function sideline(group: THREE.Group, m: Match, colors: string[], reserve
   return () => {
     const r = m.rules;
     const flipped = r.courtSide;
-    const score = m.momentum.scorer >= 0 ? m.player(m.momentum.scorer).name.toUpperCase()
-      : r.isMatchPoint(0) || r.isMatchPoint(1) ? 'MATCH POINT' : m.momentum.hot(0) || m.momentum.hot(1) ? 'ON FIRE' : 'AWAKENING';
-    const key = score + '/' + r.history.length;
+    const score = boardTitle(m);
+    const key = flipped + '/' + score + '/' + r.history.length;
 
     if (last === key) return;
     last = key;
@@ -69,7 +69,7 @@ export function sideline(group: THREE.Group, m: Match, colors: string[], reserve
     }
     g.font = 'bold 26px sans-serif';
     g.fillStyle = '#ffcb54';
-    g.fillText(bench.length ? 'BENCH   /   ' + bench.join('   ·   ') : 'SPIKE   AWAKENING',384,212,735);
+    g.fillText(bench.length ? 'BENCH   /   ' + bench.join('   ·   ') : 'VOLLEYBALL',384,212,735);
     map.needsUpdate = true;
   };
 }

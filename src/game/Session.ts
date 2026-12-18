@@ -177,7 +177,8 @@ export class Session {
       }
       this.bestRally = Math.max(this.bestRally, e.contacts);
       const label = { ace: 'ACE!', attack: 'POINT!', block: 'BLOCKED!', error: 'FAULT' }[e.reason];
-      this.hud?.banner(e.detail ?? label, e.team === 0 ? 'good' : 'bad', 1.2);
+      if(e.reason==='block') this.hud?.banner(e.team===0?'OUR BLOCK +1':'RIVAL BLOCK +1',e.team===0?'block won':'block lost',.6);
+      else this.hud?.banner(e.detail ?? label, e.team === 0 ? 'good' : 'bad', 1.2);
       // Highlight-Wiederholung nach spektakulären Punkten
       const spectacular = e.ability || e.contacts > 10 || e.reason === 'block';
       if (this.hooks && this.replays && spectacular && !m.practice && !this.tutorial && m.phase === 'point') this.replayIn = 1;

@@ -137,9 +137,6 @@ export class Rig {
   }
 }
 
-const mirrored:Partial<Record<Kind,[number,number,number]>>={
-  torso:[.24,.34,.3],head:[.17,.2,.18],upperArm:[.09,.2,-.16],thigh:[.11,.25,-.2],shin:[.085,.22,-.21],
-};
 const ice=new THREE.Color(.44,2,2),ember=new THREE.Color(2,.2,.01);
 const HAIR = { cap: capGeometry, band: bandGeometry, tuft: tuftGeometry, tip: tipGeometry };
 const isHair = (k: Kind): k is keyof typeof HAIR => k in HAIR;
@@ -164,7 +161,7 @@ export class CharacterBatch {
   readonly group = new THREE.Group();
   readonly outline = new THREE.Group();
   private layers: { parts: Part[]; body: THREE.InstancedMesh; hull: THREE.InstancedMesh; scaled: boolean }[];
-  private reflection?: THREE.InstancedMesh;
+  private contactShadows?: THREE.InstancedMesh;
   private m = new THREE.Matrix4();
   private s = new THREE.Matrix4();
 
@@ -191,49 +188,38 @@ export class CharacterBatch {
     for (const r of rigs) this.group.add(r.root);
     this.group.add(this.outline);
     if(rigs.length>=12){
-      // Vereinfachtes Spiegelbild aus den Gelenken, ein Drawcall ohne zweiten Renderpass.
+      // Nur ein weicher Lichtfleck am Boden. Keine gespiegelten Körperteile.
       const material=new THREE.ShaderMaterial({
-        transparent:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,
+        transparent:true,depthWrite:false,
         vertexShader:`
-          varying vec3 tint;
-          varying vec3 floorPos;
+          varying vec2 offset;
           void main(){
-            vec3 w=(instanceMatrix*vec4(position,1.)).xyz;
-            w.y=-abs(w.y);
-            float f=cameraPosition.y/max(0.001,cameraPosition.y-w.y);
-            floorPos=mix(cameraPosition,w,f);
-            tint=instanceColor;
-            gl_Position=projectionMatrix*viewMatrix*vec4(floorPos.x,.005,floorPos.z,1.);
+            offset=uv*2.-1.;
+            gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
           }`,
         fragmentShader:`
-          varying vec3 tint;
-          varying vec3 floorPos;
+          varying vec2 offset;
           void main(){
-            if(abs(floorPos.x)>4.5 || abs(floorPos.z)>9.) discard;
-            gl_FragColor=vec4(tint,.055);
+            float falloff=max(0.,1.-dot(offset,offset));
+            gl_FragColor=vec4(.012,.008,.035,.32*falloff*falloff);
             #include <colorspace_fragment>
           }`,
       });
-      this.reflection=new THREE.InstancedMesh(new THREE.SphereGeometry(1,7,5),material,12*8);
-      this.reflection.frustumCulled=false;
-      this.group.add(this.reflection);
+      this.contactShadows=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),material,12);
+      this.contactShadows.frustumCulled=false;
+      this.group.add(this.contactShadows);
     }
   }
 
   update(): void {
     for (const r of this.rigs) r.root.updateMatrixWorld(true);
-    const r=this.reflection;
+    const r=this.contactShadows;
     if(r){
-      let i=0;
-      for(let a=0;a<12;a++) for(const part of this.rigs[a]!.parts){
-        const shape=mirrored[part.kind];
-        if(!shape) continue;
-        const [w,h,y]=shape;
-        this.s.makeScale(w,h,w).setPosition(0,y,0);
-        r.setMatrixAt(i,this.m.multiplyMatrices(part.node.matrixWorld,this.s));
-        r.setColorAt(i++,part.color);
+      for(let a=0;a<12;a++){
+        const {position,scale}=this.rigs[a]!.root;
+        const width=scale.x/(1+Math.max(0,position.y)*.32);
+        r.setMatrixAt(a,this.s.makeScale(width*1.7,1,width*1.05).setPosition(position.x,.007,position.z));
       }
-      r.count=i;
       r.instanceMatrix.needsUpdate=true;
     }
     for (const { parts, body, hull, scaled } of this.layers) {
