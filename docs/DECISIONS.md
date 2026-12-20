@@ -2,6 +2,9 @@
 
 ## 2026-12-20
 
+- Nur absichernde Bots korrigieren ihre Laufrichtung anhand der Positionen und Geschwindigkeiten im eigenen Team. Ein kurzer Vorblick von 0,1 Sekunden lässt Zeit zum Ausweichen. Ein harter Mindestabstand würde gemeinsame Blocks und Rettungsaktionen behindern.
+- Vergleich mit `node --import tsx scripts/spacing.ts` über zwölf Botspiele mit gleichen Startwerten. Alle 100 ms wird pro Team im Ballwechsel geprüft, ob ein Spieler mindestens zwei Mitspieler innerhalb von 1,2 m hat. Paare im gemeinsamen Blockplan zählen dabei nicht. Der Anteil sank von 664/37 552 (1,77 %) auf 191/37 570 (0,51 %). Die Stichproben mit mindestens zwei gleichzeitig springenden Blockern am Netz stiegen von 1519 auf 1641.
+
 - [FIVB-Regeln 2025–2028](https://www.fivb.com/wp-content/uploads/2025/01/FIVB-Volleyball_Rules2025_2028-EN.pdf), insbesondere 7.6, 9.1, 9.2, 12.2 und 14.4. Aufschlaggewinn aus der Annahme verschiebt alle sechs Positionen im Uhrzeigersinn. Die Aufschlagmannschaft stellt sich freiwillig in dieser Reihenfolge auf, damit der Wechsel sichtbar ist. Nach dem Schlag dürfen die Spieler ihre taktischen Positionen einnehmen.
 - Ein Spieler kann nach dem eigenen Block den ersten Kontakt machen. Die Simulation bildet eine zusammenhängende Annahme als eine Aktion ab. Ungültige Folgekontakte bekommen kein neues Eingabefenster. Erreicht ein unzulässiger Kontakt dennoch die Schlagberechnung, geht der Punkt an die Gegenseite.
 - Die Leistungsstufen bestimmen das Grundtempo. Treffhöhe, Sprung, Ziel, Spielerwerte und der nötige Abstand zum Netz beeinflussen die tatsächlich erreichbare Geschwindigkeit.

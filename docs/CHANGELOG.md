@@ -1,5 +1,10 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-20 – Raumaufteilung im Ballwechsel
+
+- Absichernde Bots weichen Mitspielern auf kreuzenden Laufwegen aus. Der Zuspieler lässt dem Mittelblocker bei der Annahme mehr Platz.
+- Wer zum Ball oder zum Block geht, behält seinen Anlauf. Ist der Mensch zu weit weg, übernimmt der nächste eingeteilte Helfer direkt.
+
 ## 2026-12-20 – Aufschlag, Rotation und freie Sicht
 
 - Bei Aufschlagwechsel rücken beide Aufstellungen vor dem nächsten Ball gut erkennbar in ihre Positionen. Nur die Mannschaft, die das Aufschlagrecht gewinnt, rotiert. Der Aufschläger wird mit Nummer und Namen angezeigt.

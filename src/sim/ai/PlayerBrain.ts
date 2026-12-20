@@ -28,20 +28,57 @@ export function thinkPlayer(brain: TeamBrain, p: Player, out: Command[]): void {
   if (plan.primary >= 0 || plan.kind === 'cover') formation = plan.kind === 'receive' ? 'receive' : 'attack';
   let spot = homeSpot(m, p, formation);
   // Hinterfeld-Zuspieler läuft während der Annahme ans Netz
-  if (p.role === 'S' && plan.kind === 'receive') spot = toWorld(p.team, 0.9, 1.3);
+  if (p.role === 'S' && plan.kind === 'receive') spot = toWorld(p.team, 1.65, 1.3);
   const lead = plan.primary >= 0 ? m.player(plan.primary) : null;
+  let takeOver = false;
   // Absicherung: ist der Mensch zuständig, rückt ein Mitspieler nach und übernimmt, falls der zu weit weg ist
   if (lead && m.isHuman(lead) && plan.backup === p.id && plan.kind !== 'block') {
-    const keep = Math.hypot(lead.x - plan.x, lead.z - plan.z) > 1.5 ? 0 : 1.2;
-    const d = Math.hypot(p.x - plan.x, p.z - plan.z) || 1;
-    spot = { x: plan.x + ((p.x - plan.x) / d) * Math.min(keep, d), z: plan.z + ((p.z - plan.z) / d) * Math.min(keep, d) };
+    takeOver = Math.hypot(lead.x - plan.x, lead.z - plan.z) > 1.5;
+    if (takeOver) spot = plan;
+    else {
+      // Auf der eigenen Seite des Treffpunkts absichern, auch wenn beide schon dort stehen.
+      const d = Math.hypot(spot.x - plan.x, spot.z - plan.z) || 1;
+      const k = Math.min(1, 1.8 / d);
+      spot = { x: plan.x + (spot.x - plan.x) * k, z: plan.z + (spot.z - plan.z) * k };
+    }
   }
   // Aushelfen, wenn der Zuständige den Ball nicht erreicht
   const w = p.window;
   if (w && w.kind !== 'spike' && lead && !lead.window && !lead.pending && w.tick - m.tick <= 1) {
     out.push({ type: 'action', playerId: p.id, phase: 'press' });
+    takeOver = true;
   }
-  move(p, spot.x, spot.z, out);
+  if (takeOver) return move(p, spot.x, spot.z, out);
+  moveSupport(brain, p, spot.x, spot.z, out);
+}
+
+/** Nur die Absicherung weicht aus. Ballspieler und Block behalten ihren Anlauf. */
+function moveSupport(brain: TeamBrain, p: Player, x: number, z: number, out: Command[]): void {
+  const desired = steer(p, x, z);
+  let { dx, dz } = desired;
+  const side = sign(p.team);
+  for (let id = p.team * 6; id < p.team * 6 + 6; id++) {
+    if (id === p.id) continue;
+    const q = brain.m.player(id);
+    // Kurz vorausblicken, damit sich kreuzende Laufwege früh genug trennen.
+    const rx = p.x - q.x - q.vx * 0.1;
+    const rz = p.z - q.z - q.vz * 0.1;
+    const gap = 1.7;
+    const d2 = rx * rx + rz * rz;
+    if (d2 >= gap * gap) continue;
+    const d = Math.sqrt(d2);
+    const nx = d > 0.01 ? rx / d : side * Math.sign(p.id - id);
+    const nz = d > 0.01 ? rz / d : 0;
+    const approach = -(desired.dx * nx + desired.dz * nz);
+    const push = Math.min(1.5, (gap - d) * 1.35);
+    // Bei Gegenverkehr seitlich vorbeilaufen statt voreinander stehen zu bleiben.
+    const cross = desired.dz * nx - desired.dx * nz;
+    const slip = Math.max(0, approach - 0.45) * Math.min(1, push) * (cross < -0.05 ? -1 : 1);
+    dx += nx * push - nz * slip;
+    dz += nz * push + nx * slip;
+  }
+  const scale = Math.max(1, Math.sqrt(dx * dx + dz * dz));
+  out.push({ type: 'move', playerId: p.id, dx: dx / scale, dz: dz / scale });
 }
 
 function move(p: Player, x: number, z: number, out: Command[]): void {
