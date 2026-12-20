@@ -1,5 +1,12 @@
 # Entscheidungen
 
+## 2026-12-20
+
+- [FIVB-Regeln 2025–2028](https://www.fivb.com/wp-content/uploads/2025/01/FIVB-Volleyball_Rules2025_2028-EN.pdf), insbesondere 7.6, 9.1, 9.2, 12.2 und 14.4. Aufschlaggewinn aus der Annahme verschiebt alle sechs Positionen im Uhrzeigersinn. Die Aufschlagmannschaft stellt sich freiwillig in dieser Reihenfolge auf, damit der Wechsel sichtbar ist. Nach dem Schlag dürfen die Spieler ihre taktischen Positionen einnehmen.
+- Ein Spieler kann nach dem eigenen Block den ersten Kontakt machen. Die Simulation bildet eine zusammenhängende Annahme als eine Aktion ab. Ungültige Folgekontakte bekommen kein neues Eingabefenster. Erreicht ein unzulässiger Kontakt dennoch die Schlagberechnung, geht der Punkt an die Gegenseite.
+- Die Leistungsstufen bestimmen das Grundtempo. Treffhöhe, Sprung, Ziel, Spielerwerte und der nötige Abstand zum Netz beeinflussen die tatsächlich erreichbare Geschwindigkeit.
+- Das Feld bleibt 18 × 9 Meter gross. Die Kameraposition und der Bildwinkel vergrössern die Darstellung im Querformat. Im Hochformat bleibt die Feldbreite erhalten. Die natürliche Haarfarbe bleibt auch bei vollem Spirit sichtbar.
+
 ## 2026-12-18
 
 - Die Kamera folgt der Ballhöhe und weicht bei tiefen Annahmen zurück. Bei eigener Steuerung berücksichtigt sie auch den Spieler an der Grundlinie. Im Hochformat bleibt die volle Feldbreite wichtiger als zusätzlicher Zoom.

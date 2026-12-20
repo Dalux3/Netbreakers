@@ -48,7 +48,7 @@ export class Session {
   private bestRally = 0;
   private replayIn = -1;
   private finishIn = -1;
-  private drillSide: TeamId = 1;
+  private drillSide: TeamId | null = null;
 
   constructor(
     private deps: SessionDeps,
@@ -85,7 +85,7 @@ export class Session {
       reserves: config.daily ? [] : [...new Set([...trainees(s), ...bench(s)])].slice(0,4).map(nameOf),
       boss: opts.human && config.opponent.boss && !s.settings.calm && s.settings.cinematics !== 'off', kits, ball: { a: ball.a, b: ball.b }, outline: deps.outline, crowd: deps.crowd });
     this.view.director.calm = this.view.screen.calm = s.settings.calm;
-    this.view.cinematics.mode = s.settings.calm ? 'off' : s.settings.cinematics;
+    this.view.cinematics.mode = s.settings.calm || config.kind==='tutorial' ? 'off' : s.settings.cinematics;
     this.view.cinematics.teamAura = cosmetic(s.cosmetics.aura).a;
     this.colors = [kits[0].primary, kits[1].primary];
     this.hud = hooks ? new Hud(m, this.colors, deps.input, () => this.pause()) : null;
@@ -112,7 +112,7 @@ export class Session {
     let rally = 0;
     let bonus = 0;
     const showBonus = (x:number,z:number) => {
-      if (this.config.kind === 'daily' || this.config.kind === 'training' || this.tutorial && this.deps.save.tutorialPaid) return;
+      if (m.practice || this.config.kind === 'daily' || this.config.kind === 'training' || this.tutorial && this.deps.save.tutorialPaid) return;
       const rec = m.teams[0].record;
       const value = rec.aces*ECONOMY.ace + rec.perfects*ECONOMY.perfect + rec.abilityPoints*ECONOMY.abilityPoint;
       if (value <= bonus || !m.control.human) return;
@@ -122,6 +122,7 @@ export class Session {
     };
     let deficit = 0;
     let side = m.rules.courtSide;
+    let previousServer=m.rules.serving;
     const signature=(id:number,kind:string)=>{
       const p=m.player(id);
       if(p.team || !this.hud) return;
@@ -144,7 +145,7 @@ export class Session {
     };
     m.events.on('contact', e => {
       if (!this.hooks) return;
-      if (e.kind === 'spike' && !e.lob) this.hud?.speed(e.speed,m.momentum.record);
+      if (e.kind === 'serve' || (e.kind === 'spike' && !e.lob)) this.hud?.speed(e.speed,m.momentum.record);
       if (!e.team && e.quality === 'perfect') {
         showBonus(e.x,e.z);
         if(!e.lob) signature(e.playerId,e.kind);
@@ -158,6 +159,8 @@ export class Session {
       const r = m.rules;
       const tense = [0, 1].some((t) => r.isSetPoint(t as TeamId));
       if (this.hooks) audio.setMusic(tense && !m.practice ? 'tension' : 'match');
+      this.hud?.rotation(e.team!==previousServer && !!m.rules.points.some(Boolean));
+      previousServer=e.team;
       if (m.practice || !this.hooks) return;
       if (side !== r.courtSide) { side = r.courtSide; this.hud?.banner('CHANGE ENDS', 'good', 1); return; }
       if (r.isMatchPoint(0) || r.isMatchPoint(1)) drama('MATCH POINT!');
@@ -182,7 +185,7 @@ export class Session {
       // Highlight-Wiederholung nach spektakulären Punkten
       const spectacular = e.ability || e.contacts > 10 || e.reason === 'block';
       if (this.hooks && this.replays && spectacular && !m.practice && !this.tutorial && m.phase === 'point') this.replayIn = 1;
-      if (this.config.kind === 'training') m.rules.serving = this.drillSide;
+      if (this.config.kind === 'training' && this.drillSide!==null) m.rules.serving = this.drillSide;
     });
     m.events.on('setEnd', () => { deficit = 0; });
     m.events.on('setEnd', (e) => this.hud?.banner(e.team === 0 ? 'SET WON!' : 'SET LOST', e.team === 0 ? 'good' : 'bad', 2.6));
@@ -247,7 +250,7 @@ export class Session {
     const settings = this.deps.save.settings;
     if (settings.calm) this.view.cinematics.reset();
     this.view.director.calm = this.view.screen.calm = settings.calm;
-    this.view.cinematics.mode = settings.calm ? 'off' : settings.cinematics;
+    this.view.cinematics.mode = settings.calm || this.tutorial ? 'off' : settings.cinematics;
     this.view.setCamera(this.deps.save.settings.camera);
     this.match.control.mode = this.deps.save.settings.switchMode;
     document.getElementById('ui')!.replaceChildren(this.hud!.root);

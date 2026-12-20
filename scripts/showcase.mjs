@@ -112,6 +112,17 @@ try {
     m.abilities.gainSpirit(0,100);
   });
   await shot('fire',560);
+  // Die Instanzfarben der Frisuren bleiben bei aktivem Bonus unverändert.
+  assert.ok(await page.evaluate(()=>{
+    const {view,match}=window.__debug.app.session;
+    const hair=view.batch.layers.filter(layer=>['tuft','tip','cap'].includes(layer.parts[0].kind));
+    return match.momentum.awake[0]>0 && hair.length>0 && hair.every(({parts,body})=>
+      parts.every((p,i)=>{
+        const c=p.color.clone();
+        body.getColorAt(i,c);
+        return Math.abs(c.r-p.color.r)+Math.abs(c.g-p.color.g)+Math.abs(c.b-p.color.b)<1e-5;
+      }));
+  }));
   await page.evaluate(()=>{
     const s=window.__debug.app.session,m=s.match;
     m.phase='over';
@@ -156,6 +167,25 @@ try {
     },id);
     await shot(id,id==='dragonSpike'?800:2750);
   }
+  // Kontrollierter Aufschlagwechsel aus einem echten Bodenkontakt.
+  const sideout=await page.evaluate(()=>{
+    const a=window.__debug.app;
+    const s=a.startMatch({...a.session.config,kind:'quick',opponent:{...a.session.config.opponent,boss:false}},false,37);
+    a.timeScale.base=0;
+    const m=s.match;
+    m.rules.serving=1;
+    m.events.emit('serveReady',{team:1,playerId:6});
+    m.phase='rally';
+    m.lastShot={team:0,playerId:3,kind:'spike',incoming:null};
+    Object.assign(m.ball,{x:2,y:.11,z:-5,vx:0,vy:-3,vz:0});
+    m.step();
+    for(let i=0;i<150 && m.phase==='point';i++) m.step();
+    s.view.capture();s.view.capture();
+    return [m.rules.points[0],m.rules.serving,m.serverId,m.control.playerId];
+  });
+  assert.deepEqual(sideout,[1,0,1,1]);
+  await shot('sideout',1300);
+  assert.match(await page.locator('.role').textContent(),/WE ROTATE/);
 }finally{
   await browser.close();
   await server.close();

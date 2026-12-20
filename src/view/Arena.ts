@@ -166,7 +166,7 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
     background,
     excite: (n) => crowd?.excite(n),
     update: (dt, time, awake) => {
-      const next=Math.max(.09,Math.min(1,exposure+dt*(awake?-4:2)));
+      const next=Math.max(.78,Math.min(1,exposure+dt*(awake?-4:2)));
       if(next!==exposure){
         exposure=next;
         for(const [c,original] of dimmed) c.copy(original).multiplyScalar(exposure);

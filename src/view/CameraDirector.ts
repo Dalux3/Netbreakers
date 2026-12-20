@@ -151,10 +151,10 @@ export class CameraDirector {
       const depth=THREE.MathUtils.smoothstep(ball.z,1,8);
       const high=THREE.MathUtils.smoothstep(ball.y,3,7);
       const retreat=Math.max(depth,high);
-      p.set(ball.x*.31,4.95+1.45*retreat,12.55+3.85*retreat);
+      p.set(ball.x*.31,5.12+1.36*retreat,12.15+4.25*retreat);
       l.set(ball.x*.44,.58+Math.min(2.2,ball.y*.15),1.55+depth*2.75);
 
-      fov = fovFor(aspect, 6.2, 18.5);
+      fov = Math.max(39, fovFor(aspect, 6.2, 18.5)-1+2*retreat);
       if (attack && aspect>=.8) {
         p.set(attack.x*.62,4.35+high,10.9+attack.z*.55+high*2);
         l.set(attack.x*0.66, Math.max(1.75,ball.y*0.62),attack.z*0.68);

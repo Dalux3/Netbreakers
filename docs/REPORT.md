@@ -1,3 +1,13 @@
+# SPIKE AWAKENING · Testbericht vom 20.12.2026
+
+114 Tests in 13 Dateien bestanden. Die Tests in `tests/service.test.ts` prüfen beide Teams durch sechs Aufschlagwechsel, jeweils mit eigenem Folgepunkt. Sie prüfen ausserdem den Aufschlag im Tutorial, die Blockausnahme, die Zählung beim Überflug und die Geschwindigkeit nach dem Aufschlag. Bei einem festen Ziel mit Seed 42 ergaben sich 48,4 km/h für OK, 51,8 für GOOD und 53,8 für PERFECT. Dies sind Beispiele, keine garantierten Geschwindigkeiten.
+
+In [504 simulierten Partien](../smoke/sim.md) wurden alle 13 Ziele erfüllt. Durchschnittlich gab es 6,73 Kontakte pro Ballwechsel, 27 % Fehlerpunkte und keine festgefahrenen Ballwechsel.
+
+Der vollständige Chromium-Test endete nach 25 Ballwechseln mit 15 zu 10 und ohne protokollierte Browser- oder UI-Fehler. Der Desktop-Messpunkt lag bei 60 FPS mit mittlerer Qualität und 120 Zeichenaufrufen. Der Test lief vor der letzten Korrektur der Übung nach verlorenem Aufschlag und dem Textupdate der Spielhilfe. Die kontrollierte Bildserie in `scripts/showcase.mjs` prüft ausserdem die tatsächlichen Haarfarben im Awakening und den Wechsel der Steuerung zum nächsten Aufschläger.
+
+---
+
 # SPIKE AWAKENING · Testbericht vom 18.12.2026
 
 Bei Blockpunkten zeigt das Banner die punktende Seite in voller Farbe. Der Boden hat weiche Kontaktschatten und Glanzlicht. Die Hallentafel unterscheidet Satzende, Spielende und aktives Awakening. Im Querformat steht die Kamera am Netz rund 20 % näher und schafft bei hohen Bällen und tiefen Annahmen wieder Platz.

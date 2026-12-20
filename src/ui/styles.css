@@ -312,3 +312,26 @@ body.calm :is(.chest,.medal,.medalist,.reveal){animation:none}
 .hud .banner.block.on {background:#0d1025;color:white;border-right:6px solid var(--block);box-shadow:0 2px 0 var(--block);letter-spacing:.4px;text-shadow:none}
 .banner.block.won {--block:#52ffba}
 .banner.block.lost {--block:#ff7854}
+
+/* Auf dem Feld bleiben Ball und Arme frei. */
+.hud:has(.hint.on) .role {visibility:hidden}
+.hud .hint.on {top:calc(60px + env(safe-area-inset-top));padding:4px 10px;font:600 clamp(12px,1.2vw,16px)/1.2 var(--body);letter-spacing:0;border:0;border-left:3px solid var(--accent);animation:none;border-radius:3px;background:#100f20ed}
+.hud.awakened,.hud.fire,.hud.charged {box-shadow:none}
+.hud.awakened .spirit {background:#513f17;border-color:#ffd369}
+.hud.awakened .spirit i {background:#bd8017}
+.popup.timing {font-size:clamp(14px,1.5vw,21px)}
+@media(orientation:landscape) {
+  body:not(.touch) .abilities {left:14px;bottom:12px;gap:4px;transform:none}
+  body:not(.touch) .ability {height:48px;width:clamp(62px,7vw,86px);font-size:11px;border-width:1px;padding:10px 3px 3px}
+  body:not(.touch) .ability:disabled {display:none}
+  body:not(.touch) .hud:has(.power.on) .power {bottom:12px;left:auto;right:16px;transform:none}
+  body:not(.touch) .spirit {left:15px;bottom:64px;transform:none;width:clamp(128px,20vw,238px)}
+  .hud .power.on {top:auto;bottom:12px;width:clamp(164px,25vw,300px);height:15px}
+  .hud .power i {top:2px;bottom:2px}
+  .hud .power b {background:#ffca21}
+  body.touch .hud .power.on {bottom:78px;width:26vw}
+  body.touch .hud:has(.hint.on) .spirit {visibility:hidden}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .hud .hint.on {top:calc(49px + env(safe-area-inset-top));font-size:12px;padding:2px 6px}
+}

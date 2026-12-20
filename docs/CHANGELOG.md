@@ -1,5 +1,13 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-20 – Aufschlag, Rotation und freie Sicht
+
+- Bei Aufschlagwechsel rücken beide Aufstellungen vor dem nächsten Ball gut erkennbar in ihre Positionen. Nur die Mannschaft, die das Aufschlagrecht gewinnt, rotiert. Der Aufschläger wird mit Nummer und Namen angezeigt.
+- Das Tutorial und das freie Training folgen dem gewonnenen Ballwechsel. Nur die beiden ausdrücklich gewählten Wiederholungsübungen behalten eine vorgegebene Aufschlagseite.
+- Die Kontaktzählung bleibt beim blossen Überqueren des Netzes erhalten. Ein Block zählt weiterhin nicht als einer der drei Mannschaftskontakte.
+- Gutes Timing erhöht beim Aufschlag das Tempo. Die goldene Zone berücksichtigt die Eingabehilfe.
+- Kleinere Hinweise direkt unter dem Spielstand, weniger Treffer- und Partikeleffekte, unveränderte Haarfarbe beim Awakening und etwas grösserer Bildausschnitt des Felds im Querformat.
+
 ## 2026-12-18 – Kamera, Lesbarkeit und Messungen
 
 - Näherer Bildausschnitt im Ballwechsel, weiche Bodenschatten, Blockbanner mit eindeutiger Seite und phasenabhängige Hallentafel.

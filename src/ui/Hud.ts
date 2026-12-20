@@ -11,6 +11,7 @@ import { touchControls } from './TouchControls';
 export class Hud {
   readonly root: HTMLElement;
   private points: HTMLElement[];
+  private rotated=false;
   private sets: HTMLElement[];
   private serveDots: HTMLElement[];
   private spirit = h('i');
@@ -23,7 +24,8 @@ export class Hud {
   private hintEl = h('div', 'hint');
   private bannerEl = h('div', 'banner');
   private powerFill = h('i');
-  private power = h('div', 'power', h('b'), this.powerFill);
+  private gold = h('b');
+  private power = h('div', 'power', this.gold, this.powerFill);
   private abilities: { btn: HTMLButtonElement; label: HTMLElement; cd: HTMLElement }[] = [];
   private bannerTimer = 0;
 
@@ -61,6 +63,8 @@ export class Hud {
     this.root.append(this.chain,this.velocity,this.bonus);
   }
 
+  rotation(changed:boolean):void { this.rotated=changed; }
+
   update(m: Match, dt: number): void {
     for (const i of [0, 1] as const) {
       set(this.points[i]!, String(m.rules.points[i]));
@@ -95,7 +99,12 @@ export class Hud {
       const cue = next >= 0 && next !== p.id ? 'NEXT · ' + m.player(next).name
         : plan.kind === 'block' ? 'BLOCK ' + (lane < -0.35 ? '◀ LEFT' : lane > 0.35 ? 'RIGHT ▶' : '◆ CENTER')
         : plan.kind === 'attack' ? 'TAP · LOB   HOLD · SPIKE' : '';
-      if (m.strictServe && m.phase === 'serve' && m.rules.serving === 0) set(this.role, 'SERVE · ' + Math.ceil((BALANCE.serve.autoTicks - m.phaseT)/60) + 's');
+      if (m.phase==='serve') {
+        const server=m.player(m.serverId);
+        const clock=m.strictServe ? ' · '+Math.ceil((BALANCE.serve.autoTicks-m.phaseT)/60)+'s' : '';
+        const turn=this.rotated ? (server.team?'RIVALS ROTATE':'WE ROTATE') : (server.team?'RIVAL SERVE':'OUR SERVE');
+        set(this.role,turn+' · #'+server.number+' '+server.name+(this.rotated?' serves':'')+clock);
+      }
       else if (cue && m.phase === 'rally') set(this.role, '▼ ' + p.name + '   /   ' + cue);
       else set(this.role, `YOU: ${p.name} · ${ROLE_NAMES[p.role]}${isFrontRow(m, p) ? '' : ' · BACK ROW'}`);
     }
@@ -103,7 +112,10 @@ export class Hud {
     this.power.classList.toggle('on', serving);
     if (serving) {
       this.powerFill.style.width = `${servePower(m) * 100}%`;
-      this.power.classList.toggle('sweet', Math.abs(servePower(m) - BALANCE.serve.sweet) < 0.07);
+      const width=.05*m.assist;
+      this.gold.style.left=(BALANCE.serve.sweet-width)*100+'%';
+      this.gold.style.width=width*200+'%';
+      this.power.classList.toggle('sweet', Math.abs(servePower(m) - BALANCE.serve.sweet) <= width);
     }
     if (this.bannerTimer > 0 && (this.bannerTimer -= dt) <= 0) this.bannerEl.classList.remove('on');
   }

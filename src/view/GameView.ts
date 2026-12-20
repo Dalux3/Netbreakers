@@ -163,8 +163,8 @@ export class GameView {
     const decoy = m.decoy;
     const progress = Math.min(1, m.ball.age / 45);
     const b=frame.ball;
-    if(m.phase==='rally' && !this.replay && Math.hypot(b.vx,b.vy,b.vz)>=BALANCE.momentum.burnSpeed){
-      this.particles.burst(b.x,b.y,b.z,{count:3,color:'#ff8d27',life:.19,size:.086,speed:1.5,gravity:-3});
+    if(!m.practice && !d.calm && m.phase==='rally' && !this.replay && Math.hypot(b.vx,b.vy,b.vz)>=BALANCE.momentum.burnSpeed){
+      this.particles.burst(b.x,b.y,b.z,{count:1,color:'#ff8d27',life:.14,size:.06,speed:1.5,gravity:-3});
     }
     this.ball.update(frame.ball, scaled, this.replay || m.phase !== 'rally' ? [] : (decoy?.ghosts ?? []), progress);
     this.indicators.group.visible = !d.spotlight && !this.replay && !this.cinematics.busy;
@@ -222,10 +222,7 @@ export class GameView {
       }
       rig.energy=awake?2:fire?1:0;
       rig.bounce(a.vy,this.time);
-      if(rig.energy && Math.floor(this.time*14)!==Math.floor((this.time-realDt)*14) && (star<0||star===i)){
-        this.arena.excite(.1);
-        this.particles.burst(a.x,a.y+.4,a.z,{count:3,speed:1,size:.09,life:.56,gravity:-7,spread:.34,color:awake?'#2effff':'#ff7521'});
-      }
+      if (fire && i%6===0) this.arena.excite(.03);
       if (star===i && a.anim==='cheer') rig.joints.neck.rotation.x=0;
       rig.setExpression(fallen?(this.focusTime>1.4?'shocked':'blank'):awake?'aura':a.anim==='spike'?'roar':
         star===i && p.team===1?'grin':a.anim==='block'?'teeth':a.anim==='dive'?'sweat':face);

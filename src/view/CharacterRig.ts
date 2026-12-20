@@ -137,7 +137,7 @@ export class Rig {
   }
 }
 
-const ice=new THREE.Color(.44,2,2),ember=new THREE.Color(2,.2,.01);
+const gold=new THREE.Color(1,.62,.06),ember=new THREE.Color(2,.2,.01);
 const HAIR = { cap: capGeometry, band: bandGeometry, tuft: tuftGeometry, tip: tipGeometry };
 const isHair = (k: Kind): k is keyof typeof HAIR => k in HAIR;
 const geometryFor = (k: Kind): THREE.BufferGeometry => (isHair(k) ? HAIR[k] : muscleGeometry(k));
@@ -224,11 +224,11 @@ export class CharacterBatch {
     }
     for (const { parts, body, hull, scaled } of this.layers) {
       parts.forEach((p, i) => {
-        if(p.kind==='cap'||p.kind==='tip'||p.kind==='tuft'||p.kind==='collar'||p.kind==='kneepad'){
+        if(p.kind==='collar'||p.kind==='kneepad'){
           const tint=p.owner.energy;
           if((p.tint??0)!==tint){
             p.tint=tint;
-            body.setColorAt(i,tint===2?ice:tint===1&&!isHair(p.kind)?ember:p.color);
+            body.setColorAt(i,tint===2?gold:tint===1?ember:p.color);
             body.instanceColor!.needsUpdate=true;
           }
         }
