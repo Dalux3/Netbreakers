@@ -11,7 +11,7 @@ import type { Kit } from '../view/Looks';
 import { members } from './Roster';
 import { activeLoadout } from './Shop';
 
-export type MatchKind = 'career' | 'quick' | 'training' | 'tutorial' | 'daily';
+export type MatchKind = 'career' | 'quick' | 'training' | 'tutorial' | 'daily' | 'beach';
 
 export interface MatchConfig {
   kind: MatchKind;
@@ -37,6 +37,10 @@ export function playerSide(s: SaveData): SideSetup {
 
 export function sidesFor(s: SaveData, c: MatchConfig): [SideSetup, SideSetup] {
   const home = playerSide(s);
+  if (c.kind === 'beach') {
+    home.players = [home.players![home.hero === 0 ? 1 : 0]!, home.players![home.hero!]!];
+    home.hero = 1;
+  }
   if (c.daily) {
     const preset = sideOf(c.opponent);
     return [{ ...preset, name: TEXTS.homeTeam, loadout: {slots:['powerSpike','quickSet','rollingDig','thousandPalms'], levels:[3,3,3,3]} }, sideOf(c.opponent)];

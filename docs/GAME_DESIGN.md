@@ -5,6 +5,14 @@
 
 ---
 
+## Nachtrag 20.12.2026
+
+Der Einstieg behält die vier kurzen Lektionen und einen sofort spielbaren Power Spike. In der Halle zeigt der Aufstellungsplan die sechs Startplätze vor der ersten Rotation. Das Profil eines Spielers bleibt bei Positionswechseln erhalten. Für Ausdauer und Erholung trainiert der ganze Kader, die übrigen Übungen im Gym verbessern Ace. Reserven können zusätzlich während abgeschlossener Spiele ein individuelles Trainingsziel verfolgen.
+
+Im Trainingsmodus zählt die tatsächliche Auslösung einer Fähigkeit der eigenen Mannschaft. Bei speziellen Aufschlägen zählt nur ein auf das gegnerische Feld gerichteter erfolgreicher Versuch. Die vorhandenen Liga- und Slotfreigaben gelten weiter. Das Training bleibt kostenlos.
+
+Sunset Beach ist eine kurze Variante im Schnellspiel. Ace spielt mit dem ersten weiteren Starter gegen zwei Gegner. Das Feld misst 8 × 16 m. Der Satz endet ab 11 Punkten mit zwei Punkten Abstand. Die beiden Spieler wechseln sich bei Aufschlaggewinn ab. Der Block zählt zum Limit von drei Kontakten, der Blocker darf direkt weiterspielen. Es gibt keine Hinterfeldbeschränkung. Die Fähigkeiten aus dem Hallenspiel stehen weiterhin zur Verfügung.
+
 ## Nachtrag 16.12.2026
 
 Für den aktuellen Stand gelten zusätzlich die [Entscheidungen vom 16.12.](DECISIONS.md). Der kurze Einstieg in Liga 1 endet ab acht Punkten bei zwei Punkten Vorsprung. Tagesaufgabe, Controller, Tastenbelegung, automatische Hilfen, Wechsel, Auszeiten, Blockrichtung und die neuen Darstellungsoptionen sind umgesetzt. Die Abschnitte darunter dokumentieren den ursprünglichen Entwurf.

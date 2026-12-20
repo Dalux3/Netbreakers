@@ -1,3 +1,4 @@
+import { serveWindow } from './Serve';
 import { BALANCE } from '../data/balance';
 import { type Kick, solveVelocity, stepBall, copyBall, createBall } from './Ball';
 import { scorePoint } from './Scoring';
@@ -188,7 +189,7 @@ function bumpShot(m: Match, p: Player, aim: Point2 | null, q: Quality, before: n
 function setShot(m: Match, p: Player, aim: Point2 | null, q: Quality): Shot {
   const choice = m.brains[p.team].chooseSet(p, aim ? optionFromAim(p.team, aim) : null);
   const spot = SET_SPOTS[choice.option];
-  const t = toWorld(p.team, spot.lx, spot.depth);
+  const t = toWorld(p.team, spot.lx * (m.beach ? 0.58 : 1), spot.depth);
   const s = shot('set', q, t.x, 2.95, t.z);
   s.apex = spot.apex;
   s.clearNet = false;
@@ -229,7 +230,7 @@ export function serveShot(m: Match, p: Player, power: number, jumped: boolean, a
   const S = BALANCE.serve;
   const stats = p.stats;
   const off = Math.abs(power - S.sweet);
-  let q: Quality = off <= 0.05 * (m.isHuman(p) ? m.assist : 1) ? 'perfect' : off <= 0.13 ? 'good' : 'ok';
+  let q: Quality = off <= (m.isHuman(p) ? serveWindow(m) : 0.05) ? 'perfect' : off <= 0.13 ? 'good' : 'ok';
   if (m.abilities.isAwakened(p.team)) q = 'perfect';
   const opp = other(p.team);
   const side = sign(opp);
@@ -237,6 +238,14 @@ export function serveShot(m: Match, p: Player, power: number, jumped: boolean, a
   s.speed = S.base + S.bonus[q] + (jumped ? S.jumpBonus : 0) + stats.serve * 0.15;
   m.ball.y = 2.35 + (jumped ? p.y : 0) + (q==='perfect' ? .28 : 0);
   scatter(m, s, { perfect: 0.25, good: 0.65, ok: 1.25 }[q] * (jumped ? 1.5 : 1) * statFactor(stats.serve));
+  if (m.serveChallenge && m.isHuman(p)) {
+    if (power > 0.85) s.tz += side * (power - 0.85) * 22;
+    if (power < 0.63) {
+      s.clearNet = false;
+      s.tz -= side * (0.63 - power) * 32;
+    }
+    if (q === 'perfect') s.speed += 1.5;
+  }
   if (power > 0.86) s.tz += side * (power - 0.86) * 30;
   if (power < 0.55 && !m.abilities.isAwakened(p.team)) {
     s.clearNet = false;

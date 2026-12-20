@@ -111,10 +111,10 @@ export class TeamBrain {
     const pred = this.seen;
     const touches = m.touches.side === this.team ? m.touches.count : 0;
     plan.kind = 'cover';
-    if (touches >= 3) return;
+    if (touches >= 3 || (m.lastShot?.team === this.team && m.lastShot.kind === 'serve')) return;
     const fromOpp = m.lastShot?.team !== this.team;
     if (fromOpp && !pred.landsIn) {
-      const outBy = Math.max(Math.abs(pred.landX) - 4.5, Math.abs(pred.landZ) - 9);
+      const outBy = Math.max(Math.abs(pred.landX) - (m.beach ? 4 : 4.5), Math.abs(pred.landZ) - (m.beach ? 8 : 9));
       // Ausbälle liegen lassen, mit menschlichem Lesefehler
       if (pred.antenna || outBy + m.rng.gauss() * m.teams[this.team].difficulty.posError * 0.25 > 0.2) return;
     }
@@ -125,7 +125,7 @@ export class TeamBrain {
     if (!players.length) return;
 
     if (touches === 0) {
-      const p = fastest(low, (q) => (q.role === 'S' ? 0.35 : 0));
+      const p = fastest(low, (q) => (!m.beach && q.role === 'S' ? 0.35 : 0));
       this.assign(plan, 'receive', p, low);
     } else if (touches === 1) {
       const high = pred.descendTo(2.15, side) ?? low;
@@ -170,6 +170,9 @@ export class TeamBrain {
     if (!high) return;
     plan.kind = 'block';
     plan.blockers = m.teamPlayers(this.team).filter((p) => isFrontRow(m, p)).map((p) => p.id);
+    if (m.beach) plan.blockers = [plan.blockers.reduce((a,b) =>
+      arrivalTime(m.player(a), m.player(a).stats, high.x, 0.55 * sign(this.team)) <=
+      arrivalTime(m.player(b), m.player(b).stats, high.x, 0.55 * sign(this.team)) ? a : b)];
     plan.blockX = high.x;
     plan.blockTick = this.seen.startTick + high.i;
     if (m.rng.chance(d.blockError)) {
@@ -196,6 +199,10 @@ export class TeamBrain {
 
   chooseSet(setter: Player, wanted: SetOption | null): { option: SetOption; attackerId: number } {
     const m = this.m;
+    if (m.beach) {
+      const mate = m.teamPlayers(this.team).find(p => p !== setter)!;
+      return { option: wanted ?? (mate.x * sign(this.team) < 0 ? 'left' : 'right'), attackerId: mate.id };
+    }
     const usable = (o: SetOption): number => attackersFor(m, this.team, o).find((id) => id !== setter.id) ?? -1;
     if (wanted) {
       // ohne Angreifer auf dieser Seite spielt der Zuspieler ins Hinterfeld
@@ -236,6 +243,6 @@ export class TeamBrain {
   }
 
   get ownTouches(): number {
-    return teamTouches(this.m, this.m.player(this.team * 6));
+    return teamTouches(this.m, this.m.player(this.team * this.m.size));
   }
 }

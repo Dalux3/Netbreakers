@@ -1,5 +1,12 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-20 – Training, Kader und Sunset Beach
+
+- Aufschläge laden nach dem Tutorial schneller. Frühe und späte Treffer sind riskanter. Ein im Netz hängen bleibender Aufschlag beendet den Ballwechsel unmittelbar.
+- Team → Gym enthält kostenlose Timingübungen, Ausdauer, Erholung und Sprungaufschläge. In Team → Loadout starten Übungen für noch nicht gelernte Fähigkeiten. Fortschritt wird nach jedem gewerteten Einsatz gespeichert.
+- Der Aufstellungsplan zeigt alle sechs Positionen und die Bank. Fachrollen, Erschöpfung, Erholung, Auswechslungen und Scout-Packs greifen ineinander.
+- Quick Match → Play beach startet ein 2 gegen 2 auf Sand mit eigener Aufschlagreihenfolge, angepasster Bewegung und Blockabwehr.
+
 ## 2026-12-20 – Raumaufteilung im Ballwechsel
 
 - Absichernde Bots weichen Mitspielern auf kreuzenden Laufwegen aus. Der Zuspieler lässt dem Mittelblocker bei der Annahme mehr Platz.

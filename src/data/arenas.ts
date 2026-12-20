@@ -12,6 +12,7 @@ export interface ArenaDef {
 }
 
 export const ARENAS: Record<string, ArenaDef> = {
+  beach: { id:'beach', name:'Sunset Beach', sky:'#8dd9ee', court:'#f3cb86', outer:'#eac37f', line:'#155aa6', light:'#ffe4bf', ambient:'#a7a0a5', crowd:0 },
   gym: { id: 'gym', name: 'School Gym', sky: '#cfe6f5', court: '#d9a25f', outer: '#b98248', line: '#ffffff', light: '#fff1d6', ambient: '#8fa0b8', crowd: 3 },
   city: { id: 'city', name: 'City Sports Hall', sky: '#1f2937', court: '#e08a3c', outer: '#2f6f8f', line: '#ffffff', light: '#ffffff', ambient: '#7a8599', crowd: 5 },
   rooftop: { id: 'rooftop', name: 'Rooftop Night Court', sky: '#0b1030', court: '#343b5c', outer: '#262b3f', line: '#4dfff0', light: '#b9c4ff', ambient: '#5a55a0', crowd: 3 },

@@ -149,7 +149,7 @@ export class AbilitySystem {
     if (this.m.phase !== 'rally' || !shot || shot.team === team || (shot.kind !== 'spike' && shot.kind !== 'serve')) return;
     for (const { slot, fx } of this.armedList(team)) {
       if (!fx.onIncoming?.(this.m, team, this.level(team, slot))) continue;
-      this.spend(team, slot, this.m.player(team * 6));
+      this.spend(team, slot, this.m.player(team * this.m.size));
       for (const p of this.m.players) p.window = p.pending = null;
     }
   }

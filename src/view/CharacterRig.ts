@@ -187,7 +187,7 @@ export class CharacterBatch {
     });
     for (const r of rigs) this.group.add(r.root);
     this.group.add(this.outline);
-    if(rigs.length>=12){
+    if(rigs.length>=4){
       // Nur ein weicher Lichtfleck am Boden. Keine gespiegelten Körperteile.
       const material=new THREE.ShaderMaterial({
         transparent:true,depthWrite:false,
@@ -205,7 +205,7 @@ export class CharacterBatch {
             #include <colorspace_fragment>
           }`,
       });
-      this.contactShadows=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),material,12);
+      this.contactShadows=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),material,rigs.length>=12 ? 12 : 4);
       this.contactShadows.frustumCulled=false;
       this.group.add(this.contactShadows);
     }
@@ -215,7 +215,7 @@ export class CharacterBatch {
     for (const r of this.rigs) r.root.updateMatrixWorld(true);
     const r=this.contactShadows;
     if(r){
-      for(let a=0;a<12;a++){
+      for(let a=0;a<r.count;a++){
         const {position,scale}=this.rigs[a]!.root;
         const width=scale.x/(1+Math.max(0,position.y)*.32);
         r.setMatrixAt(a,this.s.makeScale(width*1.7,1,width*1.05).setPosition(position.x,.007,position.z));

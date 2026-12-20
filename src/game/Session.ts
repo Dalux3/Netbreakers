@@ -1,3 +1,5 @@
+import { learnedJump, practice, reps } from './Academy';
+import { ability } from '../data/abilities';
 import { PLAYERS, SIGNATURES } from '../data/players';
 import { captainLook } from '../view/Portrait';
 import { audio } from '../audio/AudioManager';
@@ -31,6 +33,7 @@ export interface SessionDeps {
 
 /** demo = Menü-Hintergrund oder automatisches Testmatch ohne Eingaben */
 export interface SessionHooks {
+  onProgress?(): void;
   onPause(): void;
   onFinish(outcome: Outcome, bestRally: number, history: [number, number][]): void;
 }
@@ -61,29 +64,50 @@ export class Session {
     const training = config.kind === 'training';
     const factor = opts.human && (config.kind === 'career' || config.kind === 'quick') ? helpFactor(s) : 1;
     this.match = new Match({
-      sides, bestOf: config.bestOf, target: config.target, cap: config.cap, human: opts.human,
+      sides, beach: config.kind === 'beach', bestOf: config.bestOf, target: config.target, cap: config.cap, human: opts.human,
       switchMode: s.settings.switchMode, seed: config.daily?.seed ?? opts.seed ?? (Math.random() * 1e9) | 0,
       firstServe: config.daily ? (config.daily.seed % 2 ? 1 : 0) : config.kind === 'tutorial' ? 0 : training ? 1 : Math.random() < 0.5 ? 0 : 1,
       // Einsteiger bekommen einen langsameren Ball
       pace: config.daily ? config.daily.pace : !opts.human ? 1 : config.kind === 'tutorial' ? BALANCE.ease.tutorialPace : Math.min(1.18, BALANCE.ease.pace[config.opponent.league - 1]! / Math.sqrt(factor)),
     });
     const m = this.match;
-    if(config.opponent.boss){
+    m.serveChallenge = opts.human && config.kind !== 'tutorial';
+    m.jumpServe = training || !!config.daily || learnedJump(s);
+    if(config.opponent.boss && !m.beach){
       const {hair,hairColor,skin}=captainLook(config.opponent);
       Object.assign(m.player(7),{hair,hairColor,skin,name:config.opponent.captain.name});
     }
-    this.bench = new Bench(s, m);
+    this.bench = new Bench(s, m, opts.human && (config.kind === 'career' || config.kind === 'quick'));
     m.strictServe = config.bestOf === 5;
     m.assist = config.daily ? 1.5 : factor * BALANCE.ease.assist[config.opponent.league - 1]! * (s.settings.aimAssist ? 1.25 : 1);
     if (training) {
       m.practice = true;
       m.abilities.free = true;
+      const credit = (id:string) => {
+        if (!practice(s,id)) return;
+        this.hooks?.onProgress?.();
+        const name = id === 'jumpServe' ? 'Jump Serve' : ability(id).name;
+        this.hud?.banner(name + (s.practice[id] === reps(id) ? ' UNLOCKED' : ' · ' + s.practice[id] + '/' + reps(id)), 'tip', 2);
+      };
+      let serveSkill = '';
+      m.events.on('serveReady', () => { serveSkill = ''; });
+      m.events.on('ability', e => {
+        if (e.team) return;
+        if (ability(e.id).trigger === 'serve') serveSkill = e.id;
+        else credit(e.id);
+      });
+      m.events.on('contact', e => {
+        if (e.team || e.kind !== 'serve' || !m.isHuman(m.player(e.playerId))) return;
+        if (!m.pred.landsIn || m.pred.landZ >= 0) return;
+        if (m.player(e.playerId).y > .15) credit('jumpServe');
+        if (serveSkill) credit(serveSkill);
+      });
     }
     const kits = kitsFor(s, config);
     const ball = cosmetic(s.cosmetics.ball);
     this.view = new GameView(deps.renderer, m, deps.timeScale, { arena: config.arena,
-      reserves: config.daily ? [] : [...new Set([...trainees(s), ...bench(s)])].slice(0,4).map(nameOf),
-      boss: opts.human && config.opponent.boss && !s.settings.calm && s.settings.cinematics !== 'off', kits, ball: { a: ball.a, b: ball.b }, outline: deps.outline, crowd: deps.crowd });
+      reserves: config.daily || m.beach ? [] : [...new Set([...trainees(s), ...bench(s)])].slice(0,4).map(nameOf),
+      boss: !m.beach && opts.human && config.opponent.boss && !s.settings.calm && s.settings.cinematics !== 'off', kits, ball: { a: ball.a, b: ball.b }, outline: deps.outline, crowd: deps.crowd });
     this.view.director.calm = this.view.screen.calm = s.settings.calm;
     this.view.cinematics.mode = s.settings.calm || config.kind==='tutorial' ? 'off' : s.settings.cinematics;
     this.view.cinematics.teamAura = cosmetic(s.cosmetics.aura).a;
@@ -154,6 +178,9 @@ export class Session {
       if (!m.practice && rally === BALANCE.tactics.rally) drama('LONG RALLY!');
     });
     m.events.on('serveReady', (e) => {
+      this.bench.replaceExhausted();
+      const tired = this.bench.ids.findIndex((id,slot) => this.bench.remaining(id) < 30 && this.bench.choices(slot).length > 0);
+      if (tired >= 0) this.hud?.banner(m.player(tired).name + ' tired · Pause to swap', 'tip', 2);
       rally = 0;
       if (this.hooks) audio.swell(0);
       const r = m.rules;
@@ -185,12 +212,15 @@ export class Session {
       // Highlight-Wiederholung nach spektakulären Punkten
       const spectacular = e.ability || e.contacts > 10 || e.reason === 'block';
       if (this.hooks && this.replays && spectacular && !m.practice && !this.tutorial && m.phase === 'point') this.replayIn = 1;
-      if (this.config.kind === 'training' && this.drillSide!==null) m.rules.serving = this.drillSide;
+      if (this.config.kind === 'training' && this.drillSide!==null) {
+        m.rules.serving = this.drillSide;
+        if (this.drillSide === 0) m.rules.serverIndex[0] = m.hero;
+      }
     });
     m.events.on('setEnd', () => { deficit = 0; });
     m.events.on('setEnd', (e) => this.hud?.banner(e.team === 0 ? 'SET WON!' : 'SET LOST', e.team === 0 ? 'good' : 'bad', 2.6));
     m.events.on('matchEnd', e => {
-      const rival = this.config.opponent.boss && e.winner===0 && this.view.cinematics.mode!=='off';
+      const rival = !m.beach && this.config.opponent.boss && e.winner===0 && this.view.cinematics.mode!=='off';
       this.finishIn=this.hooks ? rival ? 2.1 : .8 : .05;
       if (rival) {
         this.view.entrance=0;
@@ -207,6 +237,8 @@ export class Session {
     if (this.hooks) {
       const f = this.deps.input.poll();
       if (f.pausePressed) return this.pause();
+      if (f.jumpPressed && !m.jumpServe && !m.practice && !this.tutorial && m.phase === 'serve' && m.rules.serving === 0)
+        this.hud?.banner('Learn Jump Serve in Team → Gym', 'tip', 2);
       if (this.view.entrance) { if (f.actionPressed) this.view.entrance = 0; return; }
       commands = commands.concat(commandsFrom(m, this.view, this.deps.input, f, this.deps.save.settings));
     }
@@ -226,7 +258,8 @@ export class Session {
     }
     if (this.finishIn > 0 && !this.view.replaying && (this.finishIn -= dt) <= 0) this.finish();
     this.hud?.update(this.match, dt);
-    this.hud?.hint(this.tutorial ? this.tutorialHint() : '');
+    this.hud?.hint(this.tutorial ? this.tutorialHint() : this.match.practice && this.drillSide === 0 && this.match.phase === 'serve'
+      ? 'Charge · jump halfway · release in gold' : '');
     this.view.render(this.paused ? 0 : dt, this.paused ? 1 : alpha);
   }
 
@@ -265,6 +298,7 @@ export class Session {
   drill(side: TeamId): void {
     this.drillSide = side;
     this.match.rules.serving = side;
+    if (side === 0) this.match.rules.serverIndex[0] = this.match.hero;
     this.match.phase = 'point';
     this.match.phaseT = 999;
     this.resume();

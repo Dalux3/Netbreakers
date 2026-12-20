@@ -10,6 +10,7 @@ import { SaveManager } from '../save/SaveManager';
 import { careerScreen } from '../ui/screens/Career';
 import { pauseScreen } from '../ui/screens/InMatch';
 import { mainMenu } from '../ui/screens/MainMenu';
+import { ability } from '../data/abilities';
 import { quickScreen } from '../ui/screens/QuickMatch';
 import { resultsScreen } from '../ui/screens/Results';
 import { settingsScreen } from '../ui/screens/Settings';
@@ -106,7 +107,7 @@ export class App {
       menu: () => mainMenu(this),
       career: () => careerScreen(this),
       quick: () => quickScreen(this),
-      team: () => teamScreen(this),
+      team: () => teamScreen(this,'roster'),
       shop: () => teamScreen(this, 'market'),
       help: () => howToScreen(this),
       settings: () => settingsScreen(this),
@@ -144,6 +145,7 @@ export class App {
       this.deps(),
       config,
       {
+        onProgress: () => this.save.save(),
         onPause: () => this.show(pauseScreen(this, session)),
         onFinish: (outcome, bestRally, history) => {
           // automatische Testmatches verändern keinen Spielstand
@@ -170,12 +172,18 @@ export class App {
     this.startMatch({ kind: 'tutorial', opponent: TEAMS[0]!, bestOf: 1, target: BALANCE.rules.tutorialPoints, cap: BALANCE.rules.setCap, arena: LEAGUES[0]!.arena });
   }
 
-  startTraining(): void {
+  startTraining(skill?: string): void {
     const session = this.startMatch({ kind: 'training', opponent: TEAMS[0]!, bestOf: 1, target: 99, cap: 99, arena: 'gym' });
     const slots = ['powerSpike', 'quickSet', 'rollingDig', 'deadSerious'];
     slots.forEach((id, i) => session.setAbility(i, session.match.teams[0].loadout.slots[i] ?? id));
     this.ui.replaceChildren(session.hud!.root);
-    session.hud!.banner('Pause for drills and abilities', 'tip', 3.5);
+    if (skill) {
+      const d = skill === 'jumpServe' ? null : ability(skill);
+      if (d) session.setAbility(d.slot, skill);
+      const serve = !d || d.trigger === 'serve';
+      session.drill(serve ? 0 : 1);
+      session.hud!.banner(d ? 'Arm ' + d.name + ' · ' + d.trigger : 'Charge · jump halfway · release in gold', 'tip', 4);
+    } else session.hud!.banner('Pause for drills and abilities', 'tip', 3.5);
   }
 
   quitMatch(): void {

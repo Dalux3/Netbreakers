@@ -63,7 +63,7 @@ export class Prediction {
   }
 
   get landsIn(): boolean {
-    return !this.antenna && isInCourt(this.landX, this.landZ);
+    return !this.antenna && isInCourt(this.landX, this.landZ, this.tmp.beach);
   }
 
   /** Erstes Sample ab "from", das fallend unter die Höhe h kommt und auf der Seite side liegt (0 = egal) */

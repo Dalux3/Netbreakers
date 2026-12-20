@@ -8,6 +8,7 @@ const { halfW, halfL, netH, netDrop } = BALANCE.court;
 export type Kick = { at: number; kind: 'zig'; dvx: number } | { at: number; kind: 'dive'; tx: number; tz: number; speed: number };
 
 export interface BallState {
+  beach?: boolean;
   x: number;
   y: number;
   z: number;
@@ -90,7 +91,7 @@ export function stepBall(b: BallState, tricks = true): BallHit {
     const cx = px + (b.x - px) * f;
     const cy = py + (b.y - py) * f;
     // FIVB 8.4/10.1: ausserhalb der Antennen (auch darüber) oder unter dem Netz hindurch ist aus
-    if (Math.abs(cx) > halfW - R || cy + R < netH - netDrop) hit = 'antenna';
+    if (Math.abs(cx) > (b.beach ? 4 : halfW) - R || cy + R < netH - netDrop) hit = 'antenna';
     else if (cy - R < netH) {
       if (cy > netH - 0.02) {
         // Netzkante: Ball rollt darüber
@@ -122,6 +123,6 @@ export function stepBall(b: BallState, tricks = true): BallHit {
   return hit;
 }
 
-export function isInCourt(x: number, z: number): boolean {
-  return Math.abs(x) <= halfW + R && Math.abs(z) <= halfL + R;
+export function isInCourt(x: number, z: number, beach = false): boolean {
+  return Math.abs(x) <= (beach ? 4 : halfW) + R && Math.abs(z) <= (beach ? 8 : halfL) + R;
 }

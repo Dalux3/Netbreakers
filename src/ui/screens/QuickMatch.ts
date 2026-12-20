@@ -1,3 +1,5 @@
+import { nameOf, lineup } from '../../game/Roster';
+import { HERO } from '../../data/players';
 import { dailyMatch } from '../../game/Daily';
 import { BALANCE } from '../../data/balance';
 import { LEAGUES } from '../../data/leagues';
@@ -34,6 +36,9 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
     s.settings.format === 'official' ? h('p','', 'Official · Best of 5 · Sets to 25') : options('Points per set', 'points', [7, 15, 25]),
     s.settings.format === 'official' ? null : options('Best of', 'bestOf', [1, 3]),
     button(`PLAY vs ${t.name}`, () => app.startMatch({ kind: 'quick', opponent: t, bestOf: c.bestOf, target: c.points, cap: c.points + 6, arena: LEAGUES[t.league - 1]!.arena }), 'primary wide'),
+    h('div', 'card sand-card', h('b', '', 'SUNSET BEACH   /   2 VS 2'),
+      h('p', '', 'Ace + '+nameOf(lineup(s).find(id=>id!==HERO)!)+' · First to 11, win by two. Sand slows your steps and jumps. A block counts as a touch.'),
+      button('Play beach vs ' + t.name, () => app.startMatch({kind:'beach', opponent:t, bestOf:1, target:11, cap:Infinity, arena:'beach'}), 'primary')),
     h('div', 'card', h('b', '', 'DAILY CHALLENGE · ' + daily.daily!.day + ' UTC'),
       h('p', '', 'First to 7 · Fixed squad · ' + Math.round(daily.daily!.pace * 100) + '% speed'),
       h('small', '', 'Win +100 · Ace +25 · Block +15 · Perfect +10 · Point +5'),

@@ -4,15 +4,23 @@ import type { ArenaDef } from '../data/arenas';
 import { GeoBuilder } from './GeoBuilder';
 import { canvasTexture, toon } from './ToonMaterials';
 
-const { halfW, halfL, netH } = BALANCE.court;
+const { netH } = BALANCE.court;
 
 /** Spielfeld, Netz und Antennen in Originalmassen */
 export function buildCourt(def: ArenaDef): THREE.Group {
+  const sand = def.id === 'beach';
+  const halfW = sand ? 4 : BALANCE.court.halfW;
+  const halfL = sand ? 8 : BALANCE.court.halfL;
   const group = new THREE.Group();
   const floor = canvasTexture(256, 512, (g) => {
     g.fillStyle = def.court;
     g.fillRect(0, 0, 256, 512);
-    for (let x = 0; x < 256; x += 12) {
+    if (sand) {
+      for (let i=0; i<6400; i++) {
+        g.fillStyle = i%2 ? '#fff4cb60' : '#a16b282b';
+        g.fillRect(Math.sin(i*31)*128+128, Math.cos(i*27)*256+256, i%4+1, 1);
+      }
+    } else for (let x = 0; x < 256; x += 12) {
       g.fillStyle = `rgba(0,0,0,${0.03 + ((x * 7) % 5) * 0.012})`;
       g.fillRect(x, 0, 11, 512);
       g.fillStyle = 'rgba(0,0,0,.14)';
@@ -21,14 +29,14 @@ export function buildCourt(def: ArenaDef): THREE.Group {
     g.strokeStyle = def.line;
     g.lineWidth = 4;
     g.strokeRect(2, 2, 252, 508);
-    for (const z of [256 - 85, 256, 256 + 85]) {
+    if (!sand) for (const z of [256 - 85, 256, 256 + 85]) {
       g.beginPath();
       g.moveTo(0, z);
       g.lineTo(256, z);
       g.stroke();
     }
   });
-  const court = new THREE.Mesh(new THREE.PlaneGeometry(halfW * 2, halfL * 2).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({map:floor,specular:0x889abf,shininess:38}));
+  const court = new THREE.Mesh(new THREE.PlaneGeometry(halfW * 2, halfL * 2).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({map:floor,specular:sand ? 0 : 0x889abf,shininess:38}));
   const outer = new THREE.Mesh(new THREE.PlaneGeometry(24, 34).rotateX(-Math.PI / 2), toon(def.outer));
   outer.position.y = -0.012;
   group.add(court, outer);

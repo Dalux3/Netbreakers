@@ -28,7 +28,8 @@ export function thinkPlayer(brain: TeamBrain, p: Player, out: Command[]): void {
   if (plan.primary >= 0 || plan.kind === 'cover') formation = plan.kind === 'receive' ? 'receive' : 'attack';
   let spot = homeSpot(m, p, formation);
   // Hinterfeld-Zuspieler läuft während der Annahme ans Netz
-  if (p.role === 'S' && plan.kind === 'receive') spot = toWorld(p.team, 1.65, 1.3);
+  if (m.beach && plan.kind === 'receive') spot = toWorld(p.team, 0.6, 2);
+  else if (p.role === 'S' && plan.kind === 'receive') spot = toWorld(p.team, 1.65, 1.3);
   const lead = plan.primary >= 0 ? m.player(plan.primary) : null;
   let takeOver = false;
   // Absicherung: ist der Mensch zuständig, rückt ein Mitspieler nach und übernimmt, falls der zu weit weg ist
@@ -57,7 +58,7 @@ function moveSupport(brain: TeamBrain, p: Player, x: number, z: number, out: Com
   const desired = steer(p, x, z);
   let { dx, dz } = desired;
   const side = sign(p.team);
-  for (let id = p.team * 6; id < p.team * 6 + 6; id++) {
+  for (let id = p.team * brain.m.size; id < (p.team + 1) * brain.m.size; id++) {
     if (id === p.id) continue;
     const q = brain.m.player(id);
     // Kurz vorausblicken, damit sich kreuzende Laufwege früh genug trennen.
@@ -137,7 +138,7 @@ function thinkServe(brain: TeamBrain, p: Player, out: Command[]): void {
   if (m.serveCharge < 0) {
     if (m.phaseT === 45) {
       brain.serveTarget = Math.max(0.3, Math.min(1, sampleServePower(m.rng, d, BALANCE.serve.sweet)));
-      brain.serveJump = d.perfect > 0.2 && m.rng.chance(d.perfect);
+      brain.serveJump = (p.team === 1 || m.jumpServe) && d.perfect > 0.2 && m.rng.chance(d.perfect);
       out.push({ type: 'action', playerId: p.id, phase: 'press' });
     }
     return;

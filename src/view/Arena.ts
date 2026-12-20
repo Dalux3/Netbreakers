@@ -37,7 +37,28 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
     }
   };
 
-  if (def.id === 'gym') {
+  if (def.id === 'beach') {
+    b.box('#29a7bc', 140, .1, 62, 0, -.12, -46, 'basic');
+    for (let i=0; i<45; i++) b.box('#bcf3ed', 1+i%5, .025, .08, 24*Math.sin(i*29), -.055, -16-i*.54, 'basic');
+    b.box('#f2ca85', 60, .1, 34, 0,-.09,0);
+    const disc = new THREE.Mesh(new THREE.SphereGeometry(3,32,16),new THREE.MeshBasicMaterial({color:'#fff0ac'}));
+    disc.position.set(-16,9,-42);
+    scenery.add(disc);
+    for (const side of [-1,1]) for (const i of [0,1,2]) {
+      const x = side*(9+i*3), z = -9-i*3, height=5+i%2*2;
+      b.box('#96613d',.34,height,.34,x,height/2,z);
+      for (let j=0;j<7;j++) {
+        const a=j*Math.PI*2/7;
+        const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,9,5),new THREE.MeshPhongMaterial({color:j%2 ? '#409957':'#298570'}));
+        leaf.scale.set(1.6,.16,.52);
+        leaf.rotation.order='YXZ';
+        leaf.rotation.y=-a;
+        leaf.rotation.z=-.28;
+        leaf.position.set(x+Math.cos(a)*1.16,height-.25,z+Math.sin(a)*1.16);
+        scenery.add(leaf);
+      }
+    }
+  } else if (def.id === 'gym') {
     stands('#9c7447');
     b.box('#e7dcc3', 30, 9, 0.5, 0, 4.5, -16);
     b.box('#a8855a', 30, 1.4, 0.55, 0, 0.7, -15.95);
@@ -142,7 +163,7 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
   const dimmed: [THREE.Color,THREE.Color][]=[];
   scenery.traverse(o=>{
     if(o instanceof THREE.Mesh && o.material.color){
-      const c=o.material.color.multiplyScalar(.34);
+      const c=o.material.color.multiplyScalar(id === 'beach' ? 1 : .34);
       dimmed.push([c,c.clone()]);
     }
   });

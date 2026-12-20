@@ -7,6 +7,7 @@ import { canvasTexture } from './ToonMaterials';
 
 /** Offizielle, Bank und Banner teilen sich die Geometrie je Farbe. */
 export function sideline(group: THREE.Group, m: Match, colors: string[], reserves: string[], officials: Rig[]): () => void {
+  if (m.beach) return () => {};
   const b = new GeoBuilder();
   const starters = m.teamPlayers(0).map(p => p.name);
   const names = [...starters,...reserves];

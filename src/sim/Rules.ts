@@ -20,6 +20,7 @@ export class Rules {
     readonly target: number = BALANCE.rules.setPoints,
     readonly cap: number = BALANCE.rules.setCap,
     serving: TeamId = 0,
+    readonly size = 6,
   ) {
     this.serving = serving;
     this.first = serving;
@@ -57,7 +58,7 @@ export class Rules {
   awardServe(team: TeamId): void {
     if (this.serving !== team) {
       this.serving = team;
-      this.serverIndex[team] = (this.serverIndex[team] + 1) % 6;
+      this.serverIndex[team] = (this.serverIndex[team] + 1) % this.size;
     }
   }
 

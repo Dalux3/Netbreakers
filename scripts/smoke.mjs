@@ -138,6 +138,23 @@ async function checkUi(page, name) {
     if (file === 'team') {
       await shot(page, 'desktop-roster');
       await checkUi(page, 'roster');
+      await page.getByRole('button',{name:'Gym',exact:true}).click();
+      await shot(page,'desktop-gym');
+      await checkUi(page,'gym');
+      const beforeGym = await page.evaluate(()=>window.__debug.app.save.data.training.power);
+      await page.getByRole('button',{name:'Train',exact:true}).first().click();
+      await page.waitForSelector('.rep-track');
+      for(let i=0;i<3;i++) {
+        await page.waitForFunction(() => {
+          const pin=document.querySelector('.rep-track i');
+          const zone=document.querySelector('.rep-track b');
+          if (!pin || !zone || Math.abs(parseFloat(pin.style.left)-parseFloat(zone.style.left)-11.5)>6) return false;
+          document.querySelector('.gym-modal .primary').click();
+          return true;
+        });
+      }
+      if (await page.evaluate(()=>window.__debug.app.save.data.training.power)!==beforeGym+1) problems.push('gym');
+      await page.getByRole('button',{name:'Close',exact:true}).click();
       await page.getByRole('button', { name: 'Loadout', exact: true }).click();
       await page.waitForTimeout(900);
     }
@@ -152,20 +169,50 @@ async function checkUi(page, name) {
     await page.getByText('‹ Back').click();
     await page.waitForTimeout(300);
   }
+  await page.evaluate(()=>{window.__debug.app.save.data.coins=320;window.__debug.app.go('shop');});
+  await page.getByRole('button',{name:/Open pack/i}).click();
+  await shot(page,'desktop-pack');
+  await page.getByRole('button',{name:'Join team'}).click();
+  if (!await page.evaluate(()=>window.__debug.app.save.data.roster.owned.length===1 && window.__debug.app.save.data.coins===0)) problems.push('pack');
+  await page.getByText('‹ Back').click();
   await page.getByRole('button', { name: 'Training', exact: true }).click();
   await page.waitForTimeout(1200);
   await shot(page, 'desktop-training');
+
+  // Vollständige Übung mit echten Simulationsbefehlen, inklusive Speicherung.
+  const trained = await page.evaluate(()=>{
+    const app=window.__debug.app;
+    const session=app.session;
+    session.setAbility(0,'jumpFloat');
+    const m=session.match;
+    for(let rep=0;rep<8 && !app.save.data.abilities.jumpFloat;rep++){
+      session.drill(0);
+      m.step();
+      const playerId=m.serverId;
+      m.step([{type:'ability',team:0,slot:0},{type:'action',phase:'press',playerId}]);
+      for(let i=1;i<39;i++) m.step(i===21?[{type:'jump',playerId}]:[]);
+      m.step([{type:'action',phase:'release',playerId,aim:{x:0,z:-6}}]);
+    }
+    const saved=JSON.parse(localStorage.getItem('spike-awakening-save'));
+    return saved.jumpServe && saved.abilities.jumpFloat===1 && saved.equipped[0]==='jumpFloat';
+  });
+  if(!trained) problems.push('jump serve / float training');
 
   // Auswechslung vor dem ersten Aufschlag sowie Tagesaufgabe.
   await page.evaluate(() => window.__debug.app.go('quick'));
   await page.locator('.wide').first().click();
   await page.evaluate(() => window.__debug.app.session.pause());
-  await page.getByRole('button', { name: /Substitute/i }).click();
-  if (!await page.getByRole('button',{name:/Substitute · 5/i}).count()) problems.push('substitution');
+  await page.locator('.swap-line button:enabled').first().click();
+  if (!await page.getByText(/5 changes left/i).count()) problems.push('substitution');
   await page.getByRole('button',{name:'Resume',exact:true}).click();
   await page.waitForTimeout(500);
   await page.evaluate(() => window.__debug.app.go('quick'));
-  await page.locator('.card .primary').click();
+  await page.getByRole('button',{name:/Play beach vs/i}).click();
+  await page.waitForTimeout(1600);
+  await shot(page,'desktop-beach');
+  if (!await page.evaluate(()=>window.__debug.app.session.match.players.length===4)) problems.push('beach');
+  await page.evaluate(() => window.__debug.app.go('quick'));
+  await page.locator('.card:not(.sand-card) .primary').click();
   if (!await page.evaluate(() => window.__debug.app.session.config.daily?.seed)) problems.push('daily');
   await page.waitForTimeout(800);
   await shot(page, 'daily');

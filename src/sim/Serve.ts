@@ -9,13 +9,17 @@ import type { Player, Point2 } from './types';
 
 const S = BALANCE.serve;
 
-export const serverOf = (m: Match, team: TeamId): number => team * 6 + m.rules.serverIndex[team];
+export const serverOf = (m: Match, team: TeamId): number => team * m.size + m.rules.serverIndex[team];
 
 /**
  * Platz beim Aufschlag. Das annehmende Team muss in Rotationsordnung stehen (FIVB 7.4),
  * das aufschlagende darf frei stehen.
  */
 export function serveSpot(m: Match, p: Player): Point2 {
+  if (m.beach) {
+    if (p.team !== m.rules.serving) return toWorld(p.team, p.id % 2 ? 1.9 : -1.9, 4.9);
+    return p.id === serverOf(m, p.team) ? toWorld(p.team, 1.6, 8.65) : toWorld(p.team, -1.6, 3);
+  }
   if (p.id === serverOf(m, m.rules.serving)) return toWorld(p.team, 2.2, 9.7);
   return formationSpot(p.team === m.rules.serving ? 'serving' : 'receive', p.team, rotationSpot(p.id % 6, m.rules.serverIndex[p.team]));
 }
@@ -53,12 +57,17 @@ export function holdBall(m: Match): void {
   b.x = p.x + 0.22 * sign(p.team);
   b.z = p.z - 0.35 * sign(p.team);
   // Anwurf: der Ball steigt beim Laden
-  const toss = m.serveCharge < 0 ? 0 : Math.min(1, m.serveCharge / S.chargeTicks);
+  const toss = servePower(m);
   b.y = p.y + 1.35 + toss * 1.1;
   b.vx = b.vy = b.vz = 0;
 }
 
-export const servePower = (m: Match): number => (m.serveCharge < 0 ? 0 : Math.min(1, m.serveCharge / S.chargeTicks));
+export const serveWindow = (m: Match): number => m.serveChallenge
+  ? Math.min(0.06, 0.032 + m.player(m.serverId).stats.serve * 0.0014)
+  : 0.05 * m.assist;
+
+const chargeTicks = (m: Match) => m.serveChallenge && m.isHuman(m.player(m.serverId)) ? 52 : S.chargeTicks;
+export const servePower = (m: Match): number => Math.max(0, Math.min(1, m.serveCharge / chargeTicks(m)));
 
 export function stepServe(m: Match): void {
   const p = m.player(m.serverId);
@@ -66,20 +75,23 @@ export function stepServe(m: Match): void {
   if (m.serveCharge >= 0) {
     m.serveCharge++;
     // volle Leiste wird kurz gehalten, dann automatisch geschlagen
-    if (m.serveCharge > S.chargeTicks + 30) releaseServe(m, null);
+    if (m.serveCharge > chargeTicks(m) + 30) releaseServe(m, null);
   } else if (m.phaseT > S.autoTicks) {
-    m.serveCharge = Math.round(S.chargeTicks * 0.68);
+    m.serveCharge = Math.round(chargeTicks(m) * 0.68);
     releaseServe(m, null);
   }
   if (m.phase !== 'serve') return;
   // Der Aufschläger bleibt in der Aufschlagzone hinter der Grundlinie (FIVB 12.4.3)
   const s = sign(p.team);
-  if (p.z * s < 9.2) {
-    p.z = 9.2 * s;
+  const line = m.beach ? 8.2 : 9.2;
+  const edge = m.beach ? 3.9 : 4.4;
+  if (p.z * s < line) {
+    p.z = line * s;
     p.vz = 0;
   }
-  p.x = Math.max(-4.4, Math.min(4.4, p.x));
+  p.x = Math.max(-edge, Math.min(edge, p.x));
   // Annehmende Spieler dürfen ihre Rotationsordnung nicht verlassen (FIVB 7.5)
+  if (m.beach) return;
   for (const q of m.teamPlayers(other(p.team))) {
     const spot = serveSpot(m, q);
     const d = Math.hypot(q.x - spot.x, q.z - spot.z);

@@ -46,6 +46,10 @@ export function commandsFrom(m: Match, view: GameView, input: Input, f: InputFra
   }
   out.push({ type: 'move', playerId: id, dx, dz });
   const aim = aimFrom(input, view) ?? (plan.kind === 'attack' && settings.aimAssist ? {x: p.x > 0 ? -2.4 : 2.4, z: -6} : null);
+  if (m.beach && aim) {
+    aim.x = Math.max(-3.8, Math.min(3.8, aim.x));
+    aim.z = Math.max(-7.8, aim.z);
+  }
   view.indicators.aim.material.color.set(Math.abs(aim?.x ?? 0) >= 3.8 ? '#ffe400' : '#ff426a');
   view.indicators.aim.visible = aim !== null;
   if (aim) view.indicators.aim.position.set(aim.x, 0.04, aim.z);

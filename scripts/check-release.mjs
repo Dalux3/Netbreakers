@@ -33,13 +33,20 @@ try {
   assert.equal(settings.calm,true);
   assert.equal(settings.contrast,true);
   await page.getByRole('button',{name:'Quick Match'}).tap();
-  await page.locator('.card .primary').tap();
+  await page.getByRole('button',{name:/^Play beach vs/i}).tap();
+  await page.waitForTimeout(1400);
+  assert.equal(await page.evaluate(()=>window.__debug.app.session.match.players.length),4);
+  await page.screenshot({path:'smoke/release-beach.png'});
+  await page.locator('.pause').tap();
+  await page.getByRole('button',{name:'Quit match'}).tap();
+  await page.getByRole('button',{name:'Quick Match'}).tap();
+  await page.locator('.card').filter({hasText:'DAILY CHALLENGE'}).getByRole('button').tap();
   await page.waitForTimeout(1800);
   await page.screenshot({path:'smoke/release-daily.png'});
   assert.equal(await page.evaluate(() => window.__debug.app.session.view.cinematics.mode),'off');
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('.team span')].some(n=>n.scrollWidth>n.clientWidth+1)),false);
   assert.deepEqual(issues,[]);
-  console.log('ZIP OK: subfolder, offline, tutorial, pause, touch, settings, keyboard, reload, daily, names.');
+  console.log('ZIP OK: subfolder, offline, tutorial, pause, touch, settings, keyboard, reload, beach, daily, names.');
 } finally {
   await browser.close();
   await server.close();

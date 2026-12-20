@@ -13,7 +13,7 @@ export const ECONOMY = {
   trainingBase: 80,
   trainingGrowth: 1.35,
   maxStat: 20,
-  abilityPrice: [0, 150, 400, 900, 1600, 3000],
+  abilityPrice: [0, 1400, 2400, 3800, 5800, 8500],
 } as const;
 
 export interface Outcome {

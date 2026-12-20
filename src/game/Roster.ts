@@ -1,3 +1,4 @@
+import { ROSTER, type Role } from '../data/characters';
 import { DEFAULT_LINEUP, HERO, HERO_LOOK, PLAYERS, recruit, STARTERS, type StatKey } from '../data/players';
 import type { Stats } from '../data/teams';
 import { TEXTS } from '../data/texts';
@@ -5,6 +6,27 @@ import type { SaveData } from '../save/SaveManager';
 import type { Member } from '../sim/types';
 import { ECONOMY } from './Economy';
 import { totalStars } from './Unlocks';
+
+const roles: Record<string, Role> = {
+  ren:'S', tess:'S', mira:'S', lumen:'S', seraph:'S',
+  dax:'MB', noa:'MB', kenji:'MB', goro:'MB', sato:'MB',
+  yuri:'OP', brix:'OP', titan:'OP', zero:'OP', vera:'OP',
+};
+export const specialty = (id:string): Role => roles[id] ?? 'OH';
+export const fits = (id:string, slot:number) => id === HERO || specialty(id) === ROSTER[slot];
+
+export const packPrice = 320;
+export const packPool = (s:SaveData) => PLAYERS.filter(p => p.price && !s.roster.owned.includes(p.id));
+export function openPack(s:SaveData, roll = Math.random()) {
+  const pool = packPool(s);
+  if (!pool.length || s.coins < packPrice) return null;
+  // Günstige Spieler sind wahrscheinlicher. Jeder Pack enthält einen neuen Spieler.
+  let ticket = roll * pool.reduce((sum,p) => sum + 1/p.price, 0);
+  const player = pool.find(p => (ticket -= 1/p.price) <= 0) ?? pool[pool.length-1]!;
+  s.coins -= packPrice;
+  s.roster.owned.push(player.id);
+  return player;
+}
 
 /** Alle Spieler im Verein: du selbst, die Startspieler und gekaufte */
 export const squad = (s: SaveData): string[] => [HERO, ...STARTERS, ...s.roster.owned.filter((id) => recruit(id) && !STARTERS.includes(id))];
@@ -83,9 +105,14 @@ export function advanceTraining(s: SaveData, played?: Set<string>): string[] {
 /** Kader für die Simulation, in Rotationsreihenfolge */
 export function members(s: SaveData): { players: Member[]; hero: number } {
   const ids = lineup(s);
-  const players = ids.map((id) => {
+  const players = ids.map((id,slot) => {
+    const stats = statsOf(s,id);
+    if (!fits(id,slot)) {
+      const key = ({ S:'setting', MB:'jump', OP:'power', OH:'reception' } as const)[ROSTER[slot]!];
+      stats[key] = Math.max(1, Math.floor(stats[key] * 0.72));
+    }
     const look = id === HERO ? HERO_LOOK : PLAYERS.find((p) => p.id === id)!;
-    return { name: look.name, hair: look.hair, hairColor: look.hairColor, skin: look.skin, stats: statsOf(s, id) };
+    return { name: look.name, hair: look.hair, hairColor: look.hairColor, skin: look.skin, stats };
   });
   return { players, hero: ids.indexOf(HERO) };
 }

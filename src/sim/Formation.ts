@@ -24,6 +24,7 @@ const ZONE_SPOT = [5, 2, 1, 0, 3, 4];
 export const rotationSpot = (index: number, rotation: number): number => ZONE_SPOT[zone(index, rotation)]!;
 
 export function isFrontRow(m: Match, p: Player): boolean {
+  if (m.beach) return true;
   const z = zone(p.id % 6, m.rules.serverIndex[p.team]);
   return z >= 1 && z <= 3;
 }
@@ -32,7 +33,9 @@ export function isFrontRow(m: Match, p: Player): boolean {
 export const roleSpot = (role: Role, front: boolean): number =>
   front ? (role === 'OH' ? 0 : role === 'MB' ? 1 : 2) : role === 'MB' ? 3 : role === 'OH' ? 4 : 5;
 
-export const homeSpot = (m: Match, p: Player, name: FormationName): Point2 => formationSpot(name, p.team, roleSpot(p.role, isFrontRow(m, p)));
+export const homeSpot = (m: Match, p: Player, name: FormationName): Point2 =>
+  m.beach ? toWorld(p.team, p.id % 2 ? 1.85 : -1.85, name === 'attack' ? 3 : 4.6)
+    : formationSpot(name, p.team, roleSpot(p.role, isFrontRow(m, p)));
 
 export function toWorld(team: TeamId, lx: number, depth: number): Point2 {
   const s = sign(team);

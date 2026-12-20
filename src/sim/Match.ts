@@ -32,6 +32,7 @@ export interface SideSetup {
 }
 
 export interface MatchOptions {
+  beach?: boolean;
   sides: [SideSetup, SideSetup];
   bestOf?: number;
   target?: number;
@@ -106,9 +107,16 @@ export class Match {
   readonly momentum: Momentum;
   timeouts = 0;
 
+  readonly beach: boolean;
+  readonly size: number;
+  jumpServe = true;
+  serveChallenge = false;
+
   constructor(opts: MatchOptions) {
+    this.beach = this.ball.beach = !!opts.beach;
+    this.size = this.beach ? 2 : 6;
     this.rng = new Rng(opts.seed ?? 1);
-    this.rules = new Rules(opts.bestOf ?? 1, opts.target ?? BALANCE.rules.setPoints, opts.cap ?? BALANCE.rules.setCap, opts.firstServe ?? 0);
+    this.rules = new Rules(opts.bestOf ?? 1, opts.target ?? BALANCE.rules.setPoints, opts.cap ?? BALANCE.rules.setCap, opts.firstServe ?? 0, this.size);
     this.teams = [0, 1].map((i) => {
       const s = opts.sides[i as TeamId];
       return { id: i as TeamId, name: s.name, difficulty: s.difficulty, stats: s.stats, loadout: s.loadout, record: emptyStats() };
@@ -127,12 +135,12 @@ export class Match {
 
   private createPlayers(team: TeamId, rng: Rng, side: SideSetup): void {
     const offset = rng.int(NAMES.length);
-    ROSTER.forEach((role, i) => {
+    ROSTER.slice(0, this.size).forEach((role, i) => {
       const pos = formationSpot('defense', team, roleSpot(role, i >= 1 && i <= 3));
       const member = side.players?.[i];
       const look = { name: NAMES[(offset + i) % NAMES.length]!, hair: rng.pick(HAIR_IDS), hairColor: rng.pick(HAIR_COLORS), skin: rng.pick(SKIN_COLORS) };
       this.players.push({
-        id: team * 6 + i, team, role,
+        id: team * this.size + i, team, role,
         number: 1 + i + rng.int(2) * 6,
         ...look,
         ...member,
@@ -145,13 +153,13 @@ export class Match {
   }
 
   substitute(slot: number, member: Member): void {
-    if (slot === this.hero || slot < 0 || slot >= 6 || (this.phase !== 'point' && this.phase !== 'serve')) return;
+    if (slot === this.hero || slot < 0 || slot >= this.size || (this.phase !== 'point' && this.phase !== 'serve')) return;
     Object.assign(this.player(slot), member);
     this.events.emit('substitution', { playerId: slot });
   }
 
   teamPlayers(team: TeamId): Player[] {
-    return this.players.slice(team * 6, team * 6 + 6);
+    return this.players.slice(team * this.size, team * this.size + this.size);
   }
 
   player(id: number): Player {
@@ -180,7 +188,7 @@ export class Match {
     this.phaseT++;
     const commands = [...external, ...this.brains[0].think(), ...this.brains[1].think()];
     for (const c of commands) this.apply(c);
-    for (const p of this.players) stepPlayer(p, p.stats);
+    for (const p of this.players) stepPlayer(p, p.stats, this.beach);
     if (this.strictServe && this.phase === 'rally') {
       // Nur aktive Sprünge mit Vorwärtsbewegung an der Netzgrenze zählen.
       for (const p of this.players) {
@@ -211,7 +219,8 @@ export class Match {
       p.moveZ = c.dz;
     } else if (c.type === 'jump') {
       if (this.phase === 'serve' && p.id !== this.serverId) return;
-      if (jump(p, p.stats, this.abilities.jumpMul(p.team))) {
+      if (this.phase === 'serve' && !p.team && !this.jumpServe) return;
+      if (jump(p, p.stats, this.abilities.jumpMul(p.team) * (this.beach ? 0.86 : 1))) {
         if (this.isHuman(p)) {
           this.blockerId = p.id;
           this.blockLean = Math.abs(p.moveX) > 0.35 ? Math.sign(p.moveX) : 0;
@@ -244,6 +253,8 @@ export class Match {
     // Erst ein gegnerischer Kontakt setzt die Zählung zurück, kein Überflug.
     if (hit === 'net' || hit === 'netcord') {
       this.events.emit('netHit', { x: b.x, y: b.y, z: b.z });
+      if (hit === 'net' && this.lastShot?.kind === 'serve')
+        return scorePoint(this, other(this.lastShot.team), 'error', 'SERVICE FAULT');
       this.refresh();
     }
     const version = this.version;
@@ -253,7 +264,7 @@ export class Match {
     if (version === this.version) checkBlock(this, prevZ);
     if (version !== this.version || (this.phase as Phase) !== 'rally') return;
     if (hit === 'floor') {
-      this.events.emit('land', { x: b.x, z: b.z, inside: isInCourt(b.x, b.z) });
+      this.events.emit('land', { x: b.x, z: b.z, inside: isInCourt(b.x, b.z, this.beach) });
       endByBall(this, false);
     } else if (hit === 'antenna') endByBall(this, true);
     else if (this.rallyTicks > 60 * 60) {

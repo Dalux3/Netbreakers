@@ -3,7 +3,7 @@ import { BALANCE } from '../data/balance';
 import { ROLE_NAMES } from '../data/characters';
 import type { Match } from '../sim/Match';
 import { isFrontRow } from '../sim/Formation';
-import { servePower } from '../sim/Serve';
+import { servePower, serveWindow } from '../sim/Serve';
 import { button, h } from './dom';
 import { touchControls } from './TouchControls';
 
@@ -102,7 +102,7 @@ export class Hud {
       if (m.phase==='serve') {
         const server=m.player(m.serverId);
         const clock=m.strictServe ? ' · '+Math.ceil((BALANCE.serve.autoTicks-m.phaseT)/60)+'s' : '';
-        const turn=this.rotated ? (server.team?'RIVALS ROTATE':'WE ROTATE') : (server.team?'RIVAL SERVE':'OUR SERVE');
+        const turn=m.beach ? (server.team ? 'BEACH · RIVALS' : 'BEACH · OUR SERVE') : this.rotated ? (server.team?'RIVALS ROTATE':'WE ROTATE') : (server.team?'RIVAL SERVE':'OUR SERVE');
         set(this.role,turn+' · #'+server.number+' '+server.name+(this.rotated?' serves':'')+clock);
       }
       else if (cue && m.phase === 'rally') set(this.role, '▼ ' + p.name + '   /   ' + cue);
@@ -112,7 +112,7 @@ export class Hud {
     this.power.classList.toggle('on', serving);
     if (serving) {
       this.powerFill.style.width = `${servePower(m) * 100}%`;
-      const width=.05*m.assist;
+      const width=serveWindow(m);
       this.gold.style.left=(BALANCE.serve.sweet-width)*100+'%';
       this.gold.style.width=width*200+'%';
       this.power.classList.toggle('sweet', Math.abs(servePower(m) - BALANCE.serve.sweet) <= width);

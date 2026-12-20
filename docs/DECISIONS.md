@@ -2,6 +2,12 @@
 
 ## 2026-12-20
 
+- Das schnellere Aufschlagfenster gilt für den Menschen nach dem Tutorial. Die Goldzone wächst mit dem Serve-Wert des Aufschlägers. Eine Berührung der Netzkante mit Überflug bleibt spielbar. Eine zweite Ballberührung des aufschlagenden Teams ist gesperrt.
+- Drei gültige Sprungaufschläge oder 1600 Spielmünzen schalten den Sprung frei. Ein vorhandener Jump Float enthält den Sprungaufschlag. Weitere Fähigkeiten brauchen je nach Stufe 4 bis 12 Einsätze im Training oder 1400 bis 8500 Spielmünzen. Alte Spielstände erhalten für neue Felder Standardwerte.
+- Ein Scout-Pack kostet 320 Spielmünzen und enthält genau ein neues Mitglied. Die Ziehungsgewichte entsprechen dem Kehrwert der Kaufpreise. Bei vollständigem Kader ist der Kauf gesperrt.
+- In Karriere und Hallen-Schnellspiel verlieren die eigenen Spieler pro Ballwechsel Energie. Sprünge, Kontakte, lange Ballwechsel und fachfremde Rollen belasten zusätzlich. Unter 50 % sinken die Spielwerte, unter 30 % erscheint ein Hinweis bei verfügbarer Reserve. Bei 0 % übernimmt vor dem Aufschlag nach Möglichkeit eine Reserve mit mehr als 25 % Energie. Wechselpaare und das Limit von sechs Wechseln pro Satz bleiben erhalten. Ace bleibt als Kapitän auf dem Feld. Ein neuer Einsatz startet mit frischer Mannschaft.
+- Auf Sand laufen die Spieler mit 86 % Höchstgeschwindigkeit, 65 % Beschleunigungsfaktor und 86 % Sprunghöhe. Ein Spieler blockt, der andere verteidigt. Für alle vier Spieler, Ballprognose und Linien gelten dieselben Beach-Masse.
+
 - Nur absichernde Bots korrigieren ihre Laufrichtung anhand der Positionen und Geschwindigkeiten im eigenen Team. Ein kurzer Vorblick von 0,1 Sekunden lässt Zeit zum Ausweichen. Ein harter Mindestabstand würde gemeinsame Blocks und Rettungsaktionen behindern.
 - Vergleich mit `node --import tsx scripts/spacing.ts` über zwölf Botspiele mit gleichen Startwerten. Alle 100 ms wird pro Team im Ballwechsel geprüft, ob ein Spieler mindestens zwei Mitspieler innerhalb von 1,2 m hat. Paare im gemeinsamen Blockplan zählen dabei nicht. Der Anteil sank von 664/37 552 (1,77 %) auf 191/37 570 (0,51 %). Die Stichproben mit mindestens zwei gleichzeitig springenden Blockern am Netz stiegen von 1519 auf 1641.
 

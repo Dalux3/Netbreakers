@@ -1,10 +1,11 @@
 import { ABILITIES, type AbilityDef } from '../../data/abilities';
 import { ACHIEVEMENTS } from '../../data/achievements';
 import { COSMETICS } from '../../data/cosmetics';
-import type { Stats } from '../../data/teams';
+import { gym } from './Gym';
+import { reps } from '../../game/Academy';
 import { TEXTS } from '../../data/texts';
-import { abilityPrice, ECONOMY, trainingCost, upgradeCost } from '../../game/Economy';
-import { buyAbility, cosmeticState, equip, train, upgradeAbility, useCosmetic } from '../../game/Shop';
+import { abilityPrice, upgradeCost } from '../../game/Economy';
+import { buyAbility, cosmeticState, equip, upgradeAbility, useCosmetic } from '../../game/Shop';
 import { maxTier, slotUnlocked, totalStars } from '../../game/Unlocks';
 import { checkAchievements } from '../../game/Career';
 import type { App } from '../../game/App';
@@ -39,23 +40,13 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
   const tabs = h(
     'div',
     'tabs',
-    ...(['roster', 'market', 'training', 'abilities', 'style', 'awards'] as const).map((t) => button({ roster: 'Roster', market: 'Shop', training: 'You', abilities: 'Loadout', style: 'Style', awards: 'Awards' }[t], () => app.show(teamScreen(app, t, slot)), t === tab ? 'primary' : '')),
+    ...(['roster', 'market', 'training', 'abilities', 'style', 'awards'] as const).map((t) => button({ roster: 'Roster', market: 'Shop', training: 'Gym', abilities: 'Loadout', style: 'Style', awards: 'Awards' }[t], () => app.show(teamScreen(app, t, slot)), t === tab ? 'primary' : '')),
   );
   let body: HTMLElement;
   if (tab === 'roster') body = rosterTab(s, act, redraw);
   else if (tab === 'market') body = marketTab(s, act);
   else if (tab === 'training') {
-    body = h(
-      'div',
-      'list',
-      ...(Object.keys(TEXTS.statNames) as (keyof Stats)[]).map((k) => {
-        const level = s.training[k];
-        const max = level >= ECONOMY.maxStat;
-        const bar = h('i');
-        bar.style.width = `${(level / ECONOMY.maxStat) * 100}%`;
-        return h('div', 'stat', h('div', '', h('b', '', `${TEXTS.statNames[k]} ${level}`), h('small', '', TEXTS.statHelp[k]), h('div', 'meter', bar)), button(max ? 'MAX' : `🪙 ${trainingCost(level)}`, () => act(train(s, k)), 'primary', max || s.coins < trainingCost(level)));
-      }),
-    );
+    body = gym(app,act);
   } else if (tab === 'abilities') {
     const slots = h(
       'div',
@@ -72,6 +63,7 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
       const locked = a.tier > maxTier(s);
       const equipped = s.equipped[a.slot] === a.id;
       const actions: HTMLElement[] = [];
+      if (!level && !locked) actions.push(button('Practice '+(s.practice[a.id]??0)+'/'+reps(a.id),()=>app.startTraining(a.id),'small'));
       if (!level) actions.push(button(locked ? `Tier ${a.tier} locked` : `Buy 🪙 ${abilityPrice(a.tier)}`, () => act(buyAbility(s, a.id)), 'primary', locked || s.coins < abilityPrice(a.tier)));
       else {
         actions.push(button(equipped ? 'Equipped ✓' : 'Equip', () => act(equip(s, a.id)), equipped ? 'selected' : '', !slotUnlocked(s, a.slot)));

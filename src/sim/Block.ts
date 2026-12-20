@@ -72,6 +72,7 @@ function resolve(m: Match, p: Player, team: TeamId, attacker: TeamId, q: Quality
   }
   b.z = (land === attacker ? away : own) * 0.14;
   m.touches.register(team, p.id, true);
+  if (m.beach) m.touches.count = 1;
   if (land === attacker) m.touches.reset(attacker);
   m.lastShot = { team, kind: 'block', playerId: p.id, incoming: m.lastShot?.kind ?? null };
   m.attack = null;

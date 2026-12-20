@@ -35,7 +35,7 @@ export function jump(p: Player, s: Stats, mul = 1): boolean {
 }
 
 /** Bewegung, Sprung und Animationszustand eines Spielers für einen Schritt */
-export function stepPlayer(p: Player, s: Stats): void {
+export function stepPlayer(p: Player, s: Stats, sand = false): void {
   p.animT++;
   if (p.animLock > 0) p.animLock--;
   if (p.whiff > 0) p.whiff--;
@@ -45,9 +45,9 @@ export function stepPlayer(p: Player, s: Stats): void {
   }
   const airborne = p.y > 0;
   if (!airborne) {
-    const v = p.stun > 0 ? 0 : maxSpeed(s) * (p.anim === 'serveHold' ? 0.3 : 1);
-    p.vx += (p.moveX * v - p.vx) * M.accel;
-    p.vz += (p.moveZ * v - p.vz) * M.accel;
+    const v = p.stun > 0 ? 0 : maxSpeed(s) * (sand ? 0.86 : 1) * (p.anim === 'serveHold' ? 0.3 : 1);
+    p.vx += (p.moveX * v - p.vx) * M.accel * (sand ? 0.65 : 1);
+    p.vz += (p.moveZ * v - p.vz) * M.accel * (sand ? 0.65 : 1);
   } else {
     p.vx *= 0.985;
     p.vz *= 0.985;
