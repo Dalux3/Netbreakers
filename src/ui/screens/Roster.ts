@@ -1,3 +1,6 @@
+import { condition } from '../Guide';
+import { buyCard, sell, offer, availableSix } from '../../game/Roster';
+import { chemistry, unavailable } from '../../game/Development';
 import { portrait, recruitLook } from '../../view/Portrait';
 import { ROLE_NAMES, ROSTER } from '../../data/characters';
 import { HERO, HERO_LOOK, recruit, PLAYERS, SIGNATURES, type StatKey } from '../../data/players';
@@ -30,13 +33,18 @@ function statGrid(st: Stats): HTMLElement {
 
 export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElement {
   const court = lineup(s);
+  const active=availableSix(s);
   const starters = court.map((id, slot) => {
     const st = statsOf(s, id);
     const selected = slot === pick;
     const look = id === HERO ? { ...recruit('ren')!, ...HERO_LOOK, stats:st } : recruit(id)!;
     const tile = button(null, () => {pick=slot; redraw();}, 'slot'+(selected?' chosen':''));
     tile.append(portrait(recruitLook(look)),h('div','',h('small','',ROSTER[slot]!+(fits(id,slot)?' ✓':' ! '+specialty(id))),
-      h('b','',nameOf(id)+(id===HERO?' ★':'')),h('small','','OVR '+overall(st))));
+      h('b','',nameOf(id)+(s.club.captain===id?' ★':'')),h('small','',unavailable(s,id)?'OUT · '+nameOf(active[slot]!):'OVR '+overall(st))));
+    tile.draggable=!unavailable(s,id);
+    tile.ondragstart=e=>e.dataTransfer?.setData('text/plain',id);
+    tile.ondragover=e=>e.preventDefault();
+    tile.ondrop=e=>{e.preventDefault();act(swapIn(s,slot,e.dataTransfer?.getData('text/plain')??''));};
     return h('div','slot-wrap',tile, selected ? h('span','picked','Selected') :
       button('⇄ Swap',()=>act(swapIn(s,pick,id)),'small'));
   });
@@ -51,7 +59,15 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
     select.addEventListener('change', () => {
       if (setDrill(s, id, (select.value || null) as StatKey | null)) act(true);
     });
-    return h(
+    select.disabled ||= !!unavailable(s,id);
+    const sellBtn=()=> {
+      const modal=h('dialog','gym-modal',h('h2','','Sell '+nameOf(id)+'?'),
+        h('p','','Receive '+offer(s,id)+' coins. This removes this player, their XP, gains and saved lineups using them.'),
+        h('div','row',button('Keep',()=>modal.close()),button('Confirm sale',()=>{modal.close();act(sell(s,id));},'danger')));
+      modal.onclose=()=>modal.remove();
+      document.body.append(modal);modal.showModal();
+    };
+    const card=h(
       'div',
       `card player reserve${drill ? ' training' : ''}`,
       portrait(recruitLook(recruit(id)!)),
@@ -59,9 +75,13 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
       h('b', '', nameOf(id)),
       h('span', 'overall', `OVR ${overall(statsOf(s, id))}`),
       statGrid(statsOf(s, id)),
-      select,
-      button(court[pick] === HERO ? 'Select a teammate' : `Play for ${nameOf(court[pick]!)}`, () => act(swapIn(s, pick, id)), 'small primary', court[pick] === HERO),
+      condition(s,id,redraw),select,
+      button(court[pick] === HERO ? 'Select a teammate' : `Play for ${nameOf(court[pick]!)}`, () => act(swapIn(s, pick, id)), 'small primary', court[pick] === HERO || !!unavailable(s,id)),
+      recruit(id)?.price?button('Sell · '+offer(s,id),sellBtn,'small',!!unavailable(s,id)||squad(s).filter(p=>!unavailable(s,p)).length<=6):null,
     );
+    card.draggable=!unavailable(s,id);
+    card.ondragstart=e=>e.dataTransfer?.setData('text/plain',id);
+    return card;
   });
   return h(
     'div',
@@ -69,22 +89,30 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
     h('section','list',
     h('p','help','Pick a player, then swap positions or bring in a reserve. ✓ = trained role. Off-role players tire faster and lose skill.'),
     h('div','lineup-board',h('small','','NET'), h('div','six',...[3,2,1,4,5,0].map(i=>starters[i]!))),
-    h('div','row',h('b','',nameOf(court[pick]!)+' · '+ROLE_NAMES[ROSTER[pick]!]),h('div','player selected-stats',statGrid(statsOf(s,court[pick]!))))),
+    h('div','row',h('b','',nameOf(court[pick]!)+' · '+ROLE_NAMES[ROSTER[pick]!]),h('div','player selected-stats',statGrid(statsOf(s,court[pick]!)))),
+    condition(s,court[pick]!,redraw),
+    h('small','help','Chemistry '+chemistry(s,court[pick]!,court)+'% · Shared matches save up to 10% energy · ★ Captain saves 6%.'),
+    h('div','row',button('Save six',()=>{s.club.presets.unshift([...court]);s.club.presets.length=Math.min(3,s.club.presets.length);act(true);},'small'),
+      ...s.club.presets.map((ids,i)=>button('Six '+(i+1),()=>{s.roster.lineup=[...ids];for(const id of ids) delete s.roster.drills[id];act(true);},'small')),
+      button(s.club.captain===court[pick]?'Captain ✓':'Make captain',()=>{s.club.captain=court[pick]!;act(true);},'small'),
+      button(s.club.partner===court[pick]?'Beach partner ✓':'Beach partner',()=>{s.club.partner=court[pick]!;act(true);},'small',court[pick]===HERO||!!unavailable(s,court[pick]!)))),
     h('section','list',
     h('h2', '', `Bench — training ${used}/${slots}`),
-    h('p', 'help', 'Bench players train while the others play: +1 to the chosen skill after every finished match.'),
+    h('p', 'help', 'Bench drill per match · +1 skill, +15 XP, +32 load. At 100 load a player rests for 3 min. Automatic cover uses a reserve or a junior.'),
     h('div', 'reserve-list', ...reserves)),
   );
 }
 
-export function marketTab(s: SaveData, act: Act): HTMLElement {
+let filter='All';
+export function marketTab(s: SaveData, act: Act, redraw:()=>void): HTMLElement {
   const owned = squad(s);
   return h(
     'div',
     'list',
     h('div','card sand-card',h('b','','Scout pack · One new teammate'),
       h('p','help','No duplicates. Lower-priced players are more likely. Sign a specific specialist below.'),
-      button(packPool(s).length?'Open pack 🪙 '+packPrice:'Squad complete',()=>{
+      h('div','row',button('Buy card 🪙 '+packPrice,()=>act(buyCard(s)),'small',s.coins<packPrice||s.club.cards>=packPool(s).length),
+      button(s.club.cards?'Draw player · '+s.club.cards+(s.club.cards===1?' card':' cards'):packPool(s).length?'Open pack 🪙 '+packPrice:'Squad complete',()=>{
         const player=openPack(s);
         if (!player) return;
         act(true);
@@ -93,11 +121,12 @@ export function marketTab(s: SaveData, act: Act): HTMLElement {
         modal.onclose=()=>modal.remove();
         document.body.append(modal);
         modal.showModal();
-      },'primary',!packPool(s).length || s.coins<packPrice)),
+      },'primary',!packPool(s).length || (!s.club.cards && s.coins<packPrice)))),
+    h('div','row',...['All','S','MB','OP','OH'].map(r=>button(r==='All'?'All':ROLE_NAMES[r as keyof typeof ROLE_NAMES],()=>{filter=r;redraw();},'small '+(filter===r?'primary':'')))),
     h(
       'div',
       'grid',
-      ...PLAYERS.filter((p) => p.price > 0).map((p) => {
+      ...PLAYERS.filter((p) => p.price > 0 && (filter==="All"||specialty(p.id)===filter)).map((p) => {
         const mine = owned.includes(p.id);
         const move=SIGNATURES[p.id]![1];
         const rarity = p.price>=5000?'Legendary':p.price>=1600?'Epic':p.price>=650?'Rare':'Common';
@@ -117,10 +146,10 @@ export function marketTab(s: SaveData, act: Act): HTMLElement {
           `card player ${rarity}${mine ? ' selected' : ''}`,
           portrait(recruitLook(p)),h('small','rarity',rarity),
           h('b', '', p.name+' · '+specialty(p.id)),
-          h('small', '', 'Signature · '+move),
+          h('small', '', 'Signature · '+move+(mine?'':' · '+(100/p.price/packPool(s).reduce((t,k)=>t+1/k.price,0)).toFixed(1)+'% draw')),
           h('span', 'overall', `OVR ${overall(st)}`),
           statGrid(st),
-          button(mine ? 'Signed ✓' : `Buy 🪙 ${p.price}`, sign, mine ? 'small' : 'small primary', mine || s.coins < p.price),
+          button(mine ? 'Signed ✓' : `Buy 🪙 ${p.price}`, sign, mine ? 'small' : 'small primary', mine || s.coins < p.price || s.club.cards>=packPool(s).length),
         );
       }),
     ),

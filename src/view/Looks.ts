@@ -13,6 +13,7 @@ export function looksFor(m: Match, kits: [Kit, Kit]): Look[] {
   return m.players.map((p) => {
     const kit = kits[p.team];
     return {
+      identity:p.name,
       skin: p.skin,
       hair: kit.hair && p.id === m.hero ? kit.hair : p.hair,
       hairColor: p.hairColor,

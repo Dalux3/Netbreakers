@@ -1,11 +1,13 @@
-import { nameOf, lineup } from '../../game/Roster';
-import { HERO } from '../../data/players';
+import { modes, challenge, draftChoices, type Challenge } from '../../game/Challenges';
+import { ROSTER } from '../../data/characters';
+import { nameOf, specialty } from '../../game/Roster';
 import { dailyMatch } from '../../game/Daily';
 import { BALANCE } from '../../data/balance';
 import { LEAGUES } from '../../data/leagues';
 import { TEAMS } from '../../data/teams';
 import { teamUnlocked } from '../../game/Unlocks';
 import type { App } from '../../game/App';
+import { beachPair } from '../../game/Roster';
 import { button, h, screen } from '../dom';
 import { logo } from '../Logo';
 
@@ -37,7 +39,7 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
     s.settings.format === 'official' ? null : options('Best of', 'bestOf', [1, 3]),
     button(`PLAY vs ${t.name}`, () => app.startMatch({ kind: 'quick', opponent: t, bestOf: c.bestOf, target: c.points, cap: c.points + 6, arena: LEAGUES[t.league - 1]!.arena }), 'primary wide'),
     h('div', 'card sand-card', h('b', '', 'SUNSET BEACH   /   2 VS 2'),
-      h('p', '', 'Ace + '+nameOf(lineup(s).find(id=>id!==HERO)!)+' · First to 11, win by two. Sand slows your steps and jumps. A block counts as a touch.'),
+      h('p', '', beachPair(s).map(nameOf).join(' + ')+' · First to 11, win by two. Sand slows your steps and jumps. A block counts as a touch.'),
       button('Play beach vs ' + t.name, () => app.startMatch({kind:'beach', opponent:t, bestOf:1, target:11, cap:Infinity, arena:'beach'}), 'primary')),
     h('div', 'card', h('b', '', 'DAILY CHALLENGE · ' + daily.daily!.day + ' UTC'),
       h('p', '', 'First to 7 · Fixed squad · ' + Math.round(daily.daily!.pace * 100) + '% speed'),
@@ -45,5 +47,32 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
       button('Play vs ' + daily.opponent.name, () => app.startMatch(daily), 'primary'),
       h('span', '', 'Best ' + (today ? s.daily.best : 0) + (today && s.daily.wins ? ' · Reward claimed' : ' · First win +' + BALANCE.daily.prize + ' coins'))),
     h('div', 'grid', ...cards),
+    h('h2','','Training challenges · 10 rallies'),
+    h('p','help','Serve into the named third, chase speed, count perfect sets or keep the ball alive. Records save after ten rallies.'),
+    h('div','row',...(['Targets','Serve speed','Perfect sets','Rally record'] as const).map(name=>button(name,()=>{
+      app.startTraining();app.session!.contest(name);
+    },'small'))),
+    h('h2','','Arcade · first clear +60 except Coach and Local Duel'),
+    h('div','grid',...(Object.keys(modes) as Challenge[]).map(mode=>h('section','card',
+      h('b','',mode),h('small','',modes[mode]),
+      h('small','',s.club.records[mode]?'Best stage · '+s.club.records[mode]:'Exhibition · no fatigue or XP'),
+      button('Play '+mode,()=>{
+        if(mode==='Draft'){
+          const picks=draftChoices(), ids=picks.map(pair=>pair[0]!);
+          app.show(screen('Draft',()=>redraw({}),null,
+            ...picks.map((pair,i)=>{
+              const select=h('select','drill',...pair.map(id=>Object.assign(h('option','',nameOf(id)+' · '+specialty(id)),{value:id})));
+              select.onchange=()=>{ids[i]=select.value;};
+              return h('label','setting',h('span','',ROSTER[i]!),select);
+            }),button('Start draft',()=>app.startMatch(challenge(mode,c.team,0,undefined,ids)),'primary')));
+        } else if (mode==='Cup') {
+          const draw=[0,1,2];
+          app.show(screen('Create cup',()=>redraw({}),null,...draw.map((n,i)=>{
+            const select=h('select','drill',...TEAMS.map((team,j)=>Object.assign(h('option','',team.name),{value:String(j)})));
+            select.selectedIndex=n;select.onchange=()=>{draw[i]=select.selectedIndex;};
+            return h('label','setting',h('span','','Round '+(i+1)),select);
+          }),button('Start cup',()=>app.startMatch(challenge(mode,c.team,0,draw)),'primary')));
+        } else app.startMatch(challenge(mode,c.team));
+      },'small')))),
   );
 }

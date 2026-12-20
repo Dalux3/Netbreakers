@@ -8,13 +8,17 @@ import { teammateDifficulty } from '../sim/ai/Difficulty';
 import { sideOf } from '../sim/autoMatch';
 import type { SideSetup } from '../sim/Match';
 import type { Kit } from '../view/Looks';
-import { members } from './Roster';
+import { availableSix, beachPair, members } from './Roster';
 import { activeLoadout } from './Shop';
 
 export type MatchKind = 'career' | 'quick' | 'training' | 'tutorial' | 'daily' | 'beach';
 
 export interface MatchConfig {
   kind: MatchKind;
+  challenge?: 'Golden Point'|'Comeback'|'Classic'|'Survival'|'Boss Rush'|'Coach'|'Local Duel'|'Draft'|'Rookies'|'Chaos'|'Cup'|'Player Career';
+  stage?: number;
+  draw?: number[];
+  draft?: string[];
   tournament?: { league: number; round: number; season: number; name: string };
   daily?: { day: string; seed: number; pace: number };
   opponent: TeamDef;
@@ -29,19 +33,16 @@ export function careerConfig(t: TeamDef): MatchConfig {
   return { kind: 'career', opponent: t, bestOf: league.bestOf, target: t.league === 1 ? BALANCE.rules.beginnerPoints : BALANCE.rules.setPoints, cap: BALANCE.rules.setCap, arena: league.arena };
 }
 
-export function playerSide(s: SaveData): SideSetup {
-  const { players, hero } = members(s);
+export function playerSide(s: SaveData, ids = availableSix(s)): SideSetup {
+  const { players, hero } = members(s,ids);
   const values = players.flatMap((p) => Object.values(p.stats));
   const avg = values.reduce((a, b) => a + b, 0) / values.length;
   return { name: TEXTS.homeTeam, difficulty: teammateDifficulty(avg), stats: { ...s.training }, loadout: activeLoadout(s), players, hero };
 }
 
 export function sidesFor(s: SaveData, c: MatchConfig): [SideSetup, SideSetup] {
-  const home = playerSide(s);
-  if (c.kind === 'beach') {
-    home.players = [home.players![home.hero === 0 ? 1 : 0]!, home.players![home.hero!]!];
-    home.hero = 1;
-  }
+  const home = playerSide(s,c.draft ?? (c.kind==='beach' ? beachPair(s) : availableSix(s)));
+  if (c.kind === 'beach') home.hero = 1;
   if (c.daily) {
     const preset = sideOf(c.opponent);
     return [{ ...preset, name: TEXTS.homeTeam, loadout: {slots:['powerSpike','quickSet','rollingDig','thousandPalms'], levels:[3,3,3,3]} }, sideOf(c.opponent)];
@@ -50,6 +51,12 @@ export function sidesFor(s: SaveData, c: MatchConfig): [SideSetup, SideSetup] {
   if (c.kind === 'tutorial') home.loadout = { slots: ['powerSpike', null, 'rollingDig', null], levels: [1, 1, 1, 1] };
   const away = sideOf(c.opponent);
   if (c.kind === 'tutorial') away.loadout = { slots: [null, null, null, null], levels: [1, 1, 1, 1] };
+  if(c.challenge==='Classic'||c.challenge==='Local Duel') {
+    for(const side of [home,away]) side.loadout={slots:[null,null,null,null],levels:[1,1,1,1]};
+  }
+  if(c.challenge==='Rookies'||c.challenge==='Draft') {
+    home.hero=c.draft?.indexOf('you')??home.hero;
+  }
   return [home, away];
 }
 
@@ -63,7 +70,7 @@ export function kitsFor(s: SaveData, c: MatchConfig): [Kit, Kit] {
 }
 
 export function formatFor(c: MatchConfig, format: SaveData['settings']['format']): MatchConfig {
-  return !c.tournament && format === 'official' && (c.kind === 'career' || c.kind === 'quick') ? { ...c, ...BALANCE.official, cap: Infinity } : c;
+  return !c.challenge && !c.tournament && format === 'official' && (c.kind === 'career' || c.kind === 'quick') ? { ...c, ...BALANCE.official, cap: Infinity } : c;
 }
 
 export function helpFactor(s: SaveData): number {

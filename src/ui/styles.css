@@ -105,7 +105,7 @@ cite { display: block; font-size: 13px; opacity: .7; margin-top: 6px; }
 .ability { --c: #555; position: relative; width: 94px; height: 74px; border: 3px solid var(--c); background: var(--panel); opacity: .5; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; font: 14px/1.05 var(--title); padding: 4px; }
 .ability small { position: absolute; top: 1px; left: 4px; opacity: .7; font-size: 12px; }
 .ability b { position: absolute; right: 4px; bottom: 1px; font-size: 19px; color: #ffd36e; }
-.ability:disabled { opacity: .22; cursor: default; }
+.hud .ability:disabled { display:none }
 .ability.ready { opacity: .9; }
 .ability.now { opacity: 1; box-shadow: 0 0 16px var(--c); animation: bob .6s ease-in-out infinite alternate; }
 .ability.armed { opacity: 1; background: var(--c); color: #111; box-shadow: 0 0 24px var(--c), 0 0 0 3px #fff; }
@@ -417,3 +417,38 @@ body.calm :is(.chest,.medal,.medalist,.reveal){animation:none}
   inset:auto auto 3% 3%;font-size:clamp(12px,1.25vw,19px);color:white;letter-spacing:1.5px;
   border-left:4px solid #ff8b23;padding:5px 12px;background:#110e22db;animation:none;text-shadow:none
 }
+
+.coach,.destination {display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;border-left:4px solid #59dfca;background:linear-gradient(115deg,#122e42,#171931);margin:8px 0 14px}
+.coach>div:first-child,.destination>div:first-child {flex:1 1 280px;min-width:0}
+.coach small,.destination small {font:700 12px var(--body);letter-spacing:.45px;color:#7ef6e1}
+.coach p {font:600 15px/1.4 var(--body);margin:4px 0}
+.coach.closed {padding:0;background:none;border:none;margin:0}
+.btn.explain {background:#26243e;color:#8ee7e0;font:700 14px var(--body)}
+.destination {background:linear-gradient(110deg,#382252,#18132d 75%);border-color:#ffb23e}
+.destination b {display:block;font:clamp(23px,3vw,36px) var(--title);margin:4px 0;color:#fff}
+progress.journey {display:block;width:100%;height:10px;accent-color:#ffb23e;margin:8px 0}
+.form-info {display:flex;flex-wrap:wrap;gap:6px 16px;font:600 15px var(--body);color:#dfe3f9}
+.form-info .condition {color:#78ffcf}
+.risk,.form-info .risk {color:#ffab74}
+.reserve-list .reserve .form-info,.reserve .btn.danger {grid-column:1/-1}
+.hud .role {background:#0b1127df;border-left:3px solid #70e7d7;white-space:normal;line-height:1.2;width:max-content;max-width:94vw;letter-spacing:.35px;padding:4px 10px}
+.hud .role.urgent {border-color:#ffe160;color:#ffe160;background:#100d1b}
+@media(max-height:480px) { .hud .role,body.touch .hud .role {top:44px;font-size:12px;padding:2px 6px} }
+
+.report {margin:10px auto;max-width:560px;padding:0 14px;background:#121126}
+.report summary {cursor:pointer;line-height:48px;color:#79f4da}
+.heat {display:grid;grid-template-columns:repeat(3,1fr);gap:2px;border:2px solid white;margin:8px auto;width:200px}
+.heat b {line-height:45px;text-align:center}
+
+.continent {background:radial-gradient(ellipse at 85% 0%,#18506599,transparent 65%),#19142e;border-radius:8px;padding:14px 20px;margin:15px 0;overflow:hidden}
+.continent:nth-child(odd){background:radial-gradient(ellipse at 15% 0%,#69422388,transparent 65%),#19142e}
+.atlas-chain {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;background:linear-gradient(#7191ac,#7191ac) center/92% 3px no-repeat;margin:12px 0}
+.btn.atlas-node {padding:9px 4px;border:1px solid #887da6;clip-path:none;border-radius:6px;min-width:0;transform:none;display:grid;align-content:center;gap:4px;background:#211e37;white-space:normal;line-height:1.2}
+.atlas-node small,.atlas-branch small {font:700 11px var(--body);letter-spacing:.8px}
+.atlas-node b {font:18px var(--title)}
+.btn.atlas-node.won {background:#0c4643;color:#91ffe2;border-color:#27bc9b}
+.btn.atlas-node.here {color:#271629;background:#ffc759;border-color:#fff2be;box-shadow:0 0 24px #ff8e2644}
+.atlas-branch {display:flex;gap:16px;align-items:center;margin-left:5%;color:#8be8ea;flex-wrap:wrap}
+@media(max-width:670px){.atlas-chain {grid-template-columns:1fr;background-size:3px 100%;gap:8px}.btn.atlas-node {grid-template-columns:35% 65%;align-items:center}.continent{padding:10px}.atlas-branch{gap:8px}}
+
+.btn.atlas-node:disabled {opacity:1;color:#abb4cf;background:#232039;border-color:#4b4567}

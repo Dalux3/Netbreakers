@@ -26,6 +26,13 @@ export interface SaveData {
   fitness: { stamina: number; energy: number };
   practice: Record<string,number>;
   version: number;
+  club: {
+    players: Record<string,{xp:number; load:number; at:number; out:number; games:number}>;
+    links:Record<string,number>;
+    seen: string[]; cards:number; pulls:number; partner:string; captain:string; presets:string[][];
+    facilities: Record<string,number>; records: Record<string,number>; rivals: Record<string,number[]>;
+    weekly:string; weekWins:number; claimed:boolean; history:string[]; streak:number;
+  };
   form: number;
   daily: { day: string; best: number; wins: number };
   coins: number;
@@ -57,6 +64,7 @@ export const defaultSave = (): SaveData => ({
   tour: { cups: {}, finals: 0, titles: 0 },
   jumpServe: false, fitness: { stamina: 1, energy: 1 }, practice: {},
   version: SAVE_VERSION,
+  club:{players:{},links:{},seen:[],cards:0,pulls:0,partner:'',captain:'you',presets:[],facilities:{},records:{},rivals:{},weekly:'',weekWins:0,claimed:false,history:[],streak:0},
   form: 0, daily: { day: '', best: 0, wins: 0 }, coins: 0,
   tutorialDone: false, tutorialPaid: false,
   training: { power: 2, serve: 2, jump: 2, speed: 2, reception: 2, setting: 2 },

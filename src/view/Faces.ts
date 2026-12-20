@@ -3,7 +3,7 @@ import { canvasTexture } from './ToonMaterials';
 
 export type Expression = 'neutral' | 'determined' | 'serious' | 'aura' | 'joy' | 'shocked' | 'roar' | 'teeth' | 'blank' | 'sweat' | 'grin';
 
-const cache = new Map<Expression, THREE.CanvasTexture>();
+const cache = new Map<string, THREE.CanvasTexture>();
 const INK = '#150c10';
 
 type Points = readonly (readonly [number, number])[];
@@ -28,22 +28,26 @@ function line(g: CanvasRenderingContext2D, width: number, pts: Points): void {
 const EYE = { roar:[17,12], teeth:[11,9], blank:[19,0], sweat:[18,-2], grin:[10,6], neutral: [14, 3], determined: [13, 8], serious: [10, 10], aura: [10, 11], shocked: [20, -2], joy: [0, 0] } as const;
 
 /** Kantige Anime-Gesichter, prozedural auf Canvas gezeichnet (§12) */
-export function faceTexture(kind: Expression): THREE.CanvasTexture {
-  let t = cache.get(kind);
+export function faceTexture(kind: Expression, variant=0): THREE.CanvasTexture {
+  const key=kind+variant;
+  let t = cache.get(key);
   if (t) return t;
   t = canvasTexture(256, 192, (g) => {
     g.scale(2, 2);
     // Gesicht leicht vergrössert, damit der Blick auch aus der Distanz sitzt
     g.translate(64, 48);
-    g.scale(1.12, 1.12);
+    g.scale(1, 1.02);
     g.translate(-64, -48);
     g.lineCap = 'butt';
     g.lineJoin = 'miter';
     // Aura-Blick: harter Schatten über der oberen Gesichtshälfte
     if (kind === 'aura') poly(g, 'rgba(12,4,24,.7)', [[0, 0], [128, 0], [128, 52], [108, 44], [92, 56], [76, 42], [64, 58], [50, 43], [36, 55], [20, 45], [0, 53]]);
-    const [h, drop] = EYE[kind];
+    const [height, tilt] = EYE[kind];
+    const h=height*.84,drop=tilt*.52;
+    g.lineJoin='round';
+    g.lineCap='round';
     for (const s of [-1, 1]) {
-      const x = 64 + s * 28;
+      const x = 64 + s * (24+variant%3);
       /** Spiegelt x: positive Werte zeigen nach aussen */
       const o = (dx: number): number => x + s * dx;
       if (kind === 'joy') {
@@ -65,16 +69,24 @@ export function faceTexture(kind: Expression): THREE.CanvasTexture {
         const small = kind === 'shocked';
         const iw = small ? 3 : 5;
         const mid = top + h / 2 + drop / 4;
-        poly(g, kind === 'serious' ? '#c4121f' : INK, [[o(-1), mid - h / 2 + (small ? 6 : 1)], [o(iw - 1), mid], [o(-1), mid + h / 2 - (small ? 6 : 0)], [o(-iw - 1), mid]]);
+        g.fillStyle=['#563620','#334237','#4b281d','#20202b','#70482d','#403639'][variant]!;
+        g.beginPath();g.arc(x,mid,iw,0,Math.PI*2);g.fill();
+        g.fillStyle=INK;g.beginPath();g.arc(x,mid,iw*.57,0,Math.PI*2);g.fill();
         poly(g, '#ffffff', [[o(-5), mid - 4], [o(-1), mid - 4], [o(-5), mid]]);
       }
       // dickes, spitz auslaufendes Oberlid
       poly(g, INK, [[o(25), top - 10], [o(19), top - 2], [o(-14), top + drop + 2], [o(-14), top + drop - 4], [o(18), top - 8]]);
-      line(g, 2.5, [[o(11), top + h], [o(-8), top + h + 1]]);
+      line(g, 1.5, [[o(11), top + h], [o(-8), top + h + 1]]);
       // keilförmige Braue
       const lift = kind === 'neutral' ? 0 : kind === 'shocked' ? -7 : 8;
       const by = kind === 'shocked' ? 15 : 22;
-      poly(g, INK, [[o(24), by - lift - 5], [o(-14), by + lift - 4], [o(-16), by + lift + 5], [o(8), by - lift / 4 + 1]]);
+      poly(g, INK, [[o(21),by-lift*.6+1],[o(9),by-lift*.6-3],[o(-14),by+lift*.5-1],[o(-15),by+lift*.5+3+variant%3],[o(8),by-lift*.55+2]]);
+    }
+    if(variant===2 || variant===4){
+      g.fillStyle='rgba(97,48,27,.46)';
+      for(const side of [-1,1]) for(let i=0;i<6;i++) {
+        g.beginPath();g.arc(64+side*(16+3.3*i),55+Math.sin(i*4)*3,1,0,Math.PI*2);g.fill();
+      }
     }
     poly(g, 'rgba(74,24,19,.42)', [[64,49],[60,60],[67,61],[63,58]]);
     if(kind==='roar'){
@@ -98,7 +110,7 @@ export function faceTexture(kind: Expression): THREE.CanvasTexture {
     else if (kind === 'serious') line(g, 5, [[52, 78], [59, 74], [73, 74], [78, 77]]);
     else line(g, 4.5, [[55, 76], [74, 75]]);
   });
-  cache.set(kind, t);
+  cache.set(key,t);
   return t;
 }
 

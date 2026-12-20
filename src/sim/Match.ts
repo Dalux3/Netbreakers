@@ -58,6 +58,9 @@ export interface LastShot {
 }
 
 export class Match {
+  secondId = -1;
+  defenseShift = 0;
+  shortCover = 0;
   tick = 0;
   phase: Phase = 'serve';
   phaseT = 0;
@@ -154,7 +157,7 @@ export class Match {
   }
 
   substitute(slot: number, member: Member): void {
-    if (slot === this.hero || slot < 0 || slot >= this.size || (this.phase !== 'point' && this.phase !== 'serve')) return;
+    if (slot < 0 || slot >= this.size || (this.phase !== 'point' && this.phase !== 'serve')) return;
     Object.assign(this.player(slot), member);
     this.events.emit('substitution', { playerId: slot });
   }
@@ -168,7 +171,7 @@ export class Match {
   }
 
   isHuman(p: Player): boolean {
-    return this.control.human && p.id === this.control.playerId;
+    return p.id===this.secondId || (this.control.human && p.id === this.control.playerId);
   }
 
   /** Ballbahn hat sich geändert: neu vorhersagen, offene Kontaktfenster verwerfen */

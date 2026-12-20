@@ -17,7 +17,8 @@ export function pauseScreen(app: App, session: Session): HTMLElement {
     null,
     null,
     h('div', 'row', button('Resume', () => session.resume(), 'primary'), button(training ? 'Leave training' : 'Quit match', () => app.quitMatch(), 'danger')),
-    training ? trainingPanel(app, session) : ['quick','career'].includes(session.config.kind) ? tactics(app, session) : null,
+    session.contestResult?h('h2','',session.contestResult):null,
+    training ? trainingPanel(app, session) : !session.config.draft && ['quick','career'].includes(session.config.kind) ? tactics(app, session) : null,
     h('p', 'help', 'PC: WASD move · SPACE / left click action · SHIFT / right click jump · mouse aims · 1–4 abilities · Q switch'),
     settingsPanel(app, () => app.show(pauseScreen(app, session))),
   );
@@ -65,11 +66,11 @@ function tactics(app: App, s: Session): HTMLElement {
   }, '', !b.breaks);
   const rows = b.ids.map((id, slot) => {
     const energy = Math.round(b.remaining(id));
-    const choices = b.choices(slot);
+    const choices = b.choices(slot).filter(id=>b.remaining(id)>0);
     const select = h('select','', ...choices.map(incoming => Object.assign(h('option','',
       nameOf(incoming)+' · '+specialty(incoming)+' · '+Math.round(b.remaining(incoming))+'%'+(fits(incoming,slot)?' ✓':' (off role)')), {value:incoming})));
     return h('div','swap-line', h('b',energy < 30 ? 'tired' : '', nameOf(id)+' · '+ROLE_NAMES[ROSTER[slot]!]+' · '+energy+'%'),
-      choices.length ? select : h('small','',slot === s.match.hero ? 'Captain' : 'No eligible reserve'),
+      choices.length ? select : h('small','',id==='you' && energy>25 ? 'Ace · swap below 26%' : 'No rested reserve'),
       button('Swap', () => { if (b.substitute(slot,select.value)) app.show(pauseScreen(app,s)); },'small',!choices.length));
   });
   return h('div','list',h('div','row',timeout,h('small','',b.changes+' changes left · Timeout restores energy · ✓ role match')), ...rows);

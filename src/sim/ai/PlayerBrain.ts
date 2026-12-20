@@ -27,6 +27,10 @@ export function thinkPlayer(brain: TeamBrain, p: Player, out: Command[]): void {
   let formation: FormationName = 'defense';
   if (plan.primary >= 0 || plan.kind === 'cover') formation = plan.kind === 'receive' ? 'receive' : 'attack';
   let spot = homeSpot(m, p, formation);
+  if(p.team===1 && formation==='defense' && !isFrontRow(m,p)) {
+    spot.x=Math.max(-4,Math.min(4,spot.x+m.defenseShift));
+    spot.z+=m.shortCover;
+  }
   if (plan.kind === 'block' && !m.beach && isFrontRow(m,p)) {
     // Hinter dem Block kurze Bälle abdecken, bei Aussenangriffen die Mitte halten.
     spot.z = sign(p.team) * 3.15;

@@ -1,3 +1,5 @@
+import { badgeBook,claimBadges } from '../../game/ClubGoals';
+import { guide, skillText } from '../Guide';
 import { ABILITIES, type AbilityDef } from '../../data/abilities';
 import { ACHIEVEMENTS } from '../../data/achievements';
 import { COSMETICS } from '../../data/cosmetics';
@@ -44,7 +46,7 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
   );
   let body: HTMLElement;
   if (tab === 'roster') body = rosterTab(s, act, redraw);
-  else if (tab === 'market') body = marketTab(s, act);
+  else if (tab === 'market') body = marketTab(s, act, redraw);
   else if (tab === 'training') {
     body = gym(app,act);
   } else if (tab === 'abilities') {
@@ -69,7 +71,7 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
         actions.push(button(equipped ? 'Equipped ✓' : 'Equip', () => act(equip(s, a.id)), equipped ? 'selected' : '', !slotUnlocked(s, a.slot)));
         if (level < 5) actions.push(button(`Lv ${level + 1} 🪙 ${upgradeCost(a.tier, level + 1)}`, () => act(upgradeAbility(s, a.id)), 'primary', s.coins < upgradeCost(a.tier, level + 1)));
       }
-      return h('div', `card ability-card tier${a.tier}${locked && !level ? ' locked' : ''}`, cardPreview(a), h('b', '', a.name), h('small', '', `Tier ${a.tier} · Cooldown ${a.cd} rallies${level ? ` · Lv ${level}` : ''}`), h('p', '', a.desc), h('div', 'row', ...actions));
+      return h('div', `card ability-card tier${a.tier}${locked && !level ? ' locked' : ''}`, cardPreview(a), h('b', '', a.name), h('small', '', `Tier ${a.tier} · Cooldown ${a.cd} rallies${level ? ` · Lv ${level}` : ''}`), h('p', '', skillText(s,a.id)), h('div', 'row', ...actions));
     });
     body = h('div', '', slots, h('div', 'grid', ...cards));
   } else if (tab === 'style') {
@@ -99,8 +101,31 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
     body = h(
       'div',
       'grid',
+      h('section','card',h('b','','Tour badges · '+totalStars(s)+'/75'),
+        h('p','help','Each star gives a badge. Earn 10, 20 or 30 coins for each new star.'),
+        button('Claim badges',()=>act(claimBadges(s)),'primary',!badgeBook(s).some(t=>t.medals.some(m=>m.earned&&!s.achievements.includes(m.id))))),
       ...ACHIEVEMENTS.map((a) => h('div', `card award${s.achievements.includes(a.id) ? ' done' : ''}`, h('b', '', `${s.achievements.includes(a.id) ? '🏆' : '🔒'} ${a.name}`), h('small', '', a.desc))),
     );
   }
-  return screen('Team', () => app.go('menu'), s.coins, tabs, body);
+  if(tab==='awards') {
+    body.append(...badgeBook(s).map(t=>h('section','card',h('b','',t.name),
+      ...t.medals.map(m=>h('small',m.earned?'fit':'',(m.earned?'★ ':'☆ ')+m.title)))));
+  }
+  const intro = tab==='market' ? guide(app,tab,'Scout cards',[
+    'Buy a card for 320 coins. Draw now or save it. Every draw adds a new reserve. The odds are on each player.',
+    'Need a setter? Filter by position and sign one directly. If all remaining players are reserved by cards, draw first.',
+    'Sell signed reserves in Roster. The offer rises with XP. Your original squad stays with the club.'
+  ]) : tab==='roster' ? guide(app,tab,'Your starting six',[
+    'Choose a position, then tap Play for… on a reserve. You can also drag a player onto a position.',
+    'S sets, OP attacks opposite the setter, MB blocks, OH attacks and receives. A ✓ means the role fits.',
+    'Pause before serving to swap tired players. Load carries over between games. At 100% a player sits out for three minutes.'
+  ]) : tab==='training' ? guide(app,tab,'Player growth',[
+    'Select a player and train in the gold zone. Each drill gives +1 skill and 15 XP. A match gives 18–25 XP. Cross a 50 XP mark in a match to raise a skill.',
+    'Each drill adds 32 load. Rest reduces load by 1 every six seconds. Stop before 100 to avoid injury.'
+  ]) : tab==='abilities' ? guide(app,tab,'Learn a move',[
+    'Choose a slot. Practice for free or buy a move. Higher tiers open after league bosses.',
+    'Equip one move per slot. Tap its lit button before the matching contact. A number on a card counts rallies until it is ready.'
+  ]) : null;
+  const fresh=tab==='abilities' ? ABILITIES.find(a=>a.slot===slot && s.abilities[a.id] && !s.club.seen.includes('skill/'+a.id)) : null;
+  return screen('Team', () => app.go('menu'), s.coins, tabs, fresh ? guide(app,'skill/'+fresh.id,fresh.name,[skillText(s,fresh.id),'Try the move in training. When ready, equip it in Loadout.']) : intro, body);
 }

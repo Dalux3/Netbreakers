@@ -6,12 +6,12 @@ import type { Expression } from './Faces';
 
 export const captainLook = (t:TeamDef):Look => ({
   hair:['flame','long','headband','spikes','mohawk'][t.league-1]!,
-  hairColor:t.secondary, skin:['#d99c6c','#ffd9b8','#a86f48','#f2c198','#7a4b30'][t.league-1]!,
+  identity:t.captain.name,hairColor:["#412c21","#8d5937","#282122","#b48754","#241918"][t.league-1]!, skin:['#d99c6c','#ffd9b8','#a86f48','#f2c198','#7a4b30'][t.league-1]!,
   jersey:t.primary,trim:'#ffcf54',shorts:'#19182b',number:2,scale:1,
 });
 
 export const recruitLook = (p:Recruit):Look => ({
-  hair:p.hair,hairColor:p.hairColor,skin:p.skin,jersey:'#204eaa',trim:'#75fffc',
+  identity:p.name,hair:p.hair,hairColor:p.hairColor,skin:p.skin,jersey:'#204eaa',trim:'#75fffc',
   shorts:'#131b40',number:7,scale:1,bulk:0.94+p.stats.power*0.011,
 });
 

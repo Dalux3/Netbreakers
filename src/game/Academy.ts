@@ -1,6 +1,7 @@
 import { ability } from '../data/abilities';
 import type { StatKey } from '../data/players';
 import type { SaveData } from '../save/SaveManager';
+import { trainMember } from './Roster';
 import { ECONOMY } from './Economy';
 import { maxTier, slotUnlocked } from './Unlocks';
 
@@ -19,7 +20,7 @@ export function buyJump(s: SaveData): boolean {
 export function workout(s: SaveData, k: Exercise): boolean {
   if (gymLevel(s,k) >= ECONOMY.maxStat) return false;
   if (k === 'energy' || k === 'stamina') s.fitness[k]++;
-  else s.training[k]++;
+  else return trainMember(s,"you",k);
   return true;
 }
 

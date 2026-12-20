@@ -6,6 +6,7 @@ export type SwitchMode = 'auto' | 'manual' | 'both';
 
 /** Welcher Spieler wird vom Menschen gesteuert (§5.4) */
 export class Control {
+  fixed=false;
   playerId = 0;
   private lastSwitch = -999;
   private lockUntil = 0;
@@ -17,7 +18,7 @@ export class Control {
 
   /** Nächste Zuweisung bereits während der Reaktionszeit der Team-KI zeigen. */
   preview(m: Match): number {
-    if (!this.human || this.mode === 'manual' || m.phase !== 'rally' || m.tick < this.lockUntil) return -1;
+    if (this.fixed || !this.human || this.mode === 'manual' || m.phase !== 'rally' || m.tick < this.lockUntil) return -1;
     const plan = m.brains[0].plan;
     if (plan.kind === 'set' || plan.kind === 'attack') return m.brains[0].focusPlayer();
     if (m.lastShot?.team === 0 && m.lastShot.kind === 'set' && m.setPlan?.team === 0)
@@ -28,7 +29,7 @@ export class Control {
   }
 
   update(m: Match): void {
-    if (!this.human) return;
+    if (!this.human || this.fixed) return;
     if (m.phase === 'serve' && m.rules.serving === 0) return this.set(m, m.serverId);
     if (this.mode === 'manual' || m.tick < this.lockUntil || m.tick - this.lastSwitch < BALANCE.switch.minTicks) return;
     const current = m.player(this.playerId);
@@ -39,7 +40,7 @@ export class Control {
   }
 
   manualSwitch(m: Match): void {
-    if (!this.human || this.mode === 'auto' || m.phase === 'serve') return;
+    if (this.fixed || !this.human || this.mode === 'auto' || m.phase === 'serve') return;
     const ref = m.phase === 'rally' ? { x: m.pred.landX, z: Math.max(0.5, m.pred.landZ) } : { x: m.ball.x, z: 4 };
     const ranked = m
       .teamPlayers(0)

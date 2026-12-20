@@ -15,6 +15,8 @@ const ring = (inner: number, outer: number, color: string, opacity: number): THR
 export class Indicators {
   readonly group = new THREE.Group();
   private markers = [ring(0.34, 0.46, '#ffffff', 0.9), ring(0.34, 0.46, '#c58cff', 0.8), ring(0.34, 0.46, '#c58cff', 0.8)];
+  private destination=ring(.28,.37,'#7afae0',.9);
+  private second = ring(.47,.61,'#47ffd0',1);
   private control = ring(0.46, 0.6, '#ffe14d', 0.95);
   private arrow = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.32, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({color:0xffde64,depthWrite:false}));
   private next = ring(0.59, 0.69, '#4ceaff', 0.94);
@@ -27,11 +29,14 @@ export class Indicators {
   private computedAt = 0;
 
   constructor() {
-    this.group.add(this.next, this.lane, ...this.markers, this.control, this.arrow, this.timing, this.perfect, this.aim);
+    this.group.add(this.destination,this.second,this.next, this.lane, ...this.markers, this.control, this.arrow, this.timing, this.perfect, this.aim);
     for (const m of this.group.children) m.renderOrder = 2;
   }
 
   update(m: Match, f: Frame, time: number): void {
+    this.second.visible=m.secondId>=0;
+    const opponent=f.actors[m.secondId];
+    if(opponent)this.second.position.set(opponent.x,.04,opponent.z);
     const rally = m.phase === 'rally';
     // Marker zeigt, was ein Zuschauer liest: ohne geplante Tricks, mit Täuschung
     if (rally && (m.version !== this.version || ((m.ball.kicks.length || m.pull) && m.tick - this.computedAt > 5))) {
@@ -57,10 +62,19 @@ export class Indicators {
     this.arrow.visible = human && (rally || m.rules.serving!==0);
     this.timing.visible = this.perfect.visible = false;
     this.aim.visible = this.aim.visible && human && (rally || m.phase === 'serve');
+    this.destination.visible=false;
     if (!human) return;
     const p = m.player(m.control.playerId);
     const a = f.actors[p.id]!;
     const plan = m.brains[0].plan;
+    const block=plan.kind==='block' && plan.blockers.includes(p.id);
+    const tx=block?plan.blockX:plan.x,tz=block ? .58 : plan.z;
+    if(rally && !p.pending && (block || plan.primary===p.id) && Math.hypot(tx-p.x,tz-p.z)>.85) {
+      this.destination.visible=true;
+      this.destination.position.set(tx,.042,tz);
+      // Ein Laufziel reicht. Den späteren Bodenpunkt nur für freie Bälle zeigen.
+      if (!decoy && !block) this.markers[0]!.visible=false;
+    }
     const next = m.control.preview(m);
     this.next.visible = rally && next >= 0 && next !== p.id;
     if (this.next.visible) this.next.position.set(f.actors[next]!.x, 0.04, f.actors[next]!.z);

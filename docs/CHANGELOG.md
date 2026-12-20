@@ -1,5 +1,16 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-21 – Road to Glory und Vereinsentwicklung
+
+- Der Karrierebildschirm zeigt das nächste Ziel, eine Tourkarte mit 25 Begegnungen und fünf Pokalzweigen sowie den Weg durch die fünf WM-Runden. Kurze Einführungen sind überspringbar und wieder aufrufbar.
+- Gold markiert die gesteuerte Figur, Mint das Laufziel. Der Coach berücksichtigt Tastenbelegung und Kontaktfenster. Angriffskarte und Timing-Daten sind nach dem Match ausklappbar.
+- Scoutkarten lassen sich speichern oder sofort ziehen. Der Shop zeigt Wahrscheinlichkeiten, Positionsfilter und direkte Verpflichtungen. Verpflichtete Reserven lassen sich nach Bestätigung verkaufen.
+- Spieler sammeln XP, trainieren einzeln und entwickeln Marktwert und Zusammenspiel. Belastung, Erholung, automatische Vertretung und zeitlich begrenzte Verletzungen ergänzen die Energie im Match. Drei Aufstellungen, Kapitän und Beachpartner sind wählbar.
+- Vereinsgelände mit drei Ausbauten, Wochenziel, Sponsorangeboten, 75 Tourabzeichen, Gegnerbilanz und Spielhistorie.
+- Vier Trainingsaufgaben über je zehn Ballwechsel für Zielaufschläge, Tempo, Zuspiel und Ballwechselrekorde.
+- Zwölf Spielvarianten unter Quick Match, darunter eigener Pokal, Draft, lokales Duell, Aufholjagd und Bossserie.
+- Individuelle Gesichtsproportionen, Irisfarben, Hände, Ohren, Nasen und natürlichere Haarfarben in Spiel und Porträt.
+
 ## 2026-12-20 – Block und Wiederholung
 
 - Mittige Blocks im Sprungmaximum prallen häufiger direkt und steiler ins gegnerische Feld. Ein zweiter Blocker muss rechtzeitig mitspringen.

@@ -17,6 +17,7 @@ export interface Look {
   scale: number;
   /** Muskelmasse (1 = normal) */
   bulk?: number;
+  identity?: string;
 }
 
 export type JointName = 'body' | 'spine' | 'neck' | 'armL' | 'armR' | 'foreL' | 'foreR' | 'legL' | 'legR' | 'shinL' | 'shinR';
@@ -50,10 +51,14 @@ export class Rig {
   readonly parts: Part[] = [];
   /** Gesicht; Ursprung liegt zwischen den Augen */
   readonly face: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  private faceType=0;
   private expression: Expression = 'neutral';
 
   constructor(look: Look) {
-    const bulk = look.bulk ?? 1;
+    const bulk = Math.min(1.08,look.bulk ?? 1);
+    const seed=Array.from(look.identity??look.hair+look.skin).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);
+    this.faceType=seed%6;
+    const hair=({'#6b2f7d':'#542c25','#2f4a8f':'#211d1c','#2f7d5a':'#35291c','#b8402e':'#843f29','#dfe3e8':'#84654b','#f2d36b':'#b38a52'} as Record<string,string>)[look.hairColor]??look.hairColor;
     const joint = (name: JointName, parent: THREE.Object3D, x: number, y: number, z = 0): THREE.Object3D => {
       const j = new THREE.Object3D();
       j.position.set(x, y, z);
@@ -71,30 +76,40 @@ export class Rig {
     const body = joint('body', this.root, 0, HIP);
     part(body, 'pelvis', look.shorts);
     const spine = joint('spine', body, 0, 0.06);
-    const build=look.hair==='ponytail'||look.hair==='buns'?0:look.number%4;
-    spine.scale.set([.84,.92,1.04,1.12][build]!,[.97,.91,1.1,1][build]!,1);
+    const build=seed%4;
+    spine.scale.set([.86,.9,.96,1][build]!,[.98,.96,1.035,1][build]!,1);
     part(spine, 'torso', look.jersey, bulk);
     part(spine, 'collar', look.trim, bulk);
     const neck = joint('neck', spine, 0, 0.6);
     part(neck, 'neck', look.skin, bulk);
+    neck.scale.set(.87+.026*(seed%4),.92+.018*(seed%3),.93);
     part(neck, 'head', look.skin);
-    if (look.hair !== 'mohawk') part(neck, 'cap', look.hairColor);
+    for (const sign of [-1,1]) {
+      const ear=part(neck,'head',look.skin);
+      ear.scale.set(.17,.27,.18);
+      ear.position.set(sign*.133,.125,-.008);
+      ear.rotation.z=-sign*.14;
+    }
+    const nose=part(neck,'head',look.skin);
+    nose.scale.set(.105,.145,.095);
+    nose.position.set(0,.121,.142);
+    if (look.hair !== 'mohawk') part(neck, 'cap', hair);
     if (look.hair === 'headband') part(neck, 'band', look.trim);
     for (const h of HAIR_STYLES[look.hair]!.boxes) {
       // flache Deckel ersetzt die Haarschale
       if (h[3] >= 0.4 && h[4] <= 0.12) continue;
       const tip = h[7] !== undefined;
-      const n = part(neck, tip ? 'tip' : 'tuft', look.hairColor);
+      const n = part(neck, tip ? 'tip' : 'tuft', hair);
       const size = [h[3] * HAIR_FIT[0], h[4] * HAIR_FIT[1], h[5] * HAIR_FIT[2]] as const;
-      n.position.set(h[0] * HAIR_FIT[0], HEAD_Y + h[1] * HAIR_FIT[1], h[2] * HAIR_FIT[2]);
-      n.scale.set(size[0]*.78,size[1]*.9,size[2]*.86);
+      n.position.set(h[0] * HAIR_FIT[0], HEAD_Y + h[1] * HAIR_FIT[1]*.84, h[2] * HAIR_FIT[2]);
+      n.scale.set(size[0]*.78,size[1]*.73,size[2]*.86);
       n.rotation.set(h[7] ?? 0, h[0] * 0.65, (h[6] ?? 0) - h[0] * 0.19);
     }
     if(look.hair!=='crop') for(let i=-5;i<=5;i++){
-      const strand=part(neck,'tip',look.hairColor);
+      const strand=part(neck,'tip',hair);
       strand.position.set(i*.032,.38-.003*i*i,.065+(i%2)*.036);
       strand.rotation.z=-i*.18-.2;
-      strand.scale.set(.068,.16+.032*Math.cos(i*4),.08);
+      strand.scale.set(.068,.105+.018*Math.cos(i*4),.08);
       this.strands.push(strand);
     }
     for (const [side, s] of [['L', 1], ['R', -1]] as const) {
@@ -107,8 +122,14 @@ export class Rig {
       thumb.scale.set(.4,.55,.45);
       thumb.position.set(-s*.048,-.16,.044);
       const fingers=part(fore,'fist',look.skin);
-      fingers.scale.set(.68,.62,.8);
+      fingers.scale.set(.58,.54,.69);
       fingers.position.set(0,-.218,0);
+      for(let digit=0;digit<4;digit++){
+        const finger=part(fore,'fist',look.skin);
+        finger.scale.set(.155,.49-.03*Math.abs(digit-1),.17);
+        finger.position.set((digit-1.5)*.017,-.302,0);
+        finger.rotation.z=(digit-1.5)*.068;
+      }
       const leg = joint(`leg${side}`, body, s * 0.125, -0.05);
       part(leg, 'thigh', look.skin, bulk);
       part(leg, 'shortsLeg', look.shorts, bulk);
@@ -118,7 +139,7 @@ export class Rig {
       part(shin, 'shoe', '#f2f2f2');
     }
     const facePatch = loft(SHAPES.head, 16, 12, { arc: [-1.05, 1.05], height: [0.062, 0.272], lift: 0.004 }).translate(0, -EYE.y, -EYE.z);
-    this.face = new THREE.Mesh(facePatch, new THREE.MeshBasicMaterial({ map: faceTexture('neutral'), transparent: true }));
+    this.face = new THREE.Mesh(facePatch, new THREE.MeshBasicMaterial({ map: faceTexture('neutral',this.faceType), transparent: true }));
     this.face.position.set(0, EYE.y, EYE.z);
     neck.add(this.face);
     const back = loft(SHAPES.torso, 12, 10, { arc: [Math.PI - 0.8, Math.PI + 0.8], height: [0.2, 0.52], lift: 0.007 });
@@ -132,7 +153,7 @@ export class Rig {
   setExpression(e: Expression): void {
     if (e === this.expression) return;
     this.expression = e;
-    this.face.material.map = faceTexture(e);
+    this.face.material.map = faceTexture(e,this.faceType);
     this.face.material.needsUpdate = true;
   }
 }
@@ -233,12 +254,14 @@ export class CharacterBatch {
           }
         }
         body.setMatrixAt(i, p.node.matrixWorld);
+        if (!this.outline.visible) return;
         if (!scaled) return hull.setMatrixAt(i, p.node.matrixWorld);
         const s = p.node.scale;
         this.s.makeScale(1 + 0.04 / s.x, 1 + 0.04 / s.y, 1 + 0.04 / s.z);
         hull.setMatrixAt(i, this.m.multiplyMatrices(p.node.matrixWorld, this.s));
       });
-      body.instanceMatrix.needsUpdate = hull.instanceMatrix.needsUpdate = true;
+      body.instanceMatrix.needsUpdate = true;
+      if (this.outline.visible) hull.instanceMatrix.needsUpdate = true;
     }
   }
 

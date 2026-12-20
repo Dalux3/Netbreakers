@@ -1,5 +1,14 @@
 # Entscheidungen
 
+## 2026-12-21
+
+- Dauerhafte Vereinsdaten ergänzen den bisherigen Stand über die Standardwerte des SaveManagers. Erholung läuft anhand gespeicherter Zeitstempel auch offline weiter. Ein Ausfall dauert drei Minuten. Ohne passende Reserve übernimmt ein anderer gesunder Spieler, bei Personalmangel hilft ein Junior aus. Die gespeicherte Startaufstellung bleibt erhalten.
+- Fitness bezeichnet die Energie im laufenden Satz. Belastung bleibt über das Match hinaus. Übungen geben direkt einen Punkt und 15 XP. Übersteigt ein Spiel die nächste 50-XP-Schwelle, wächst ein positionsabhängiger Wert. Last 100 löst eine Verletzung aus. Das ist eine Spielmechanik.
+- Jede Scoutkarte reserviert einen noch freien Platz im Pool. Seltene Spieler bleiben teurer im Direktkauf. Das Verkaufsangebot für neue Spieler bleibt unter den Kartenkosten. Eigene Entwicklung erhöht das Angebot. Der Grundkader ist geschützt.
+- Arcade-Partien haben separate Rekorde. Einmalige Prämien verhindern wiederholte grosse Auszahlungen für einzelne Ballwechsel. Lokales Duell und Coach geben keine Siegprämie. Das lokale Duell teilt die Tastatur und verwendet die Seitenkamera.
+- Die Verteidigung verschiebt sich anhand der letzten abgeschlossenen Angriffe des Menschen. Der Headless-Vergleich zwischen KI-Teams verwendet keine beobachtete Spielhistorie aus dem Benutzerprofil.
+- Für den Vereinstest nach dem Build `node scripts/check-club.mjs` ausführen. Er verwendet einen eigenen Browserkontext und schaut unter anderem nach Kauf, Speicherung, Verkauf, Aufstellung und Spielvarianten.
+
 ## 2026-12-20
 
 - Die Blockwirkung folgt dem Abstand zur Handmitte und der Zeit zum Sprungscheitel. Schnelle Angriffe mindern den Bonus. Beide Teams verwenden dieselbe Berechnung.

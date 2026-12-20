@@ -1,3 +1,6 @@
+import { guide,skillText } from '../Guide';
+import { availableSix, lineup, nameOf } from '../../game/Roster';
+import { clubScreen } from './Club';
 import { portrait, captainLook } from '../../view/Portrait';
 import { cupWins, cupsWon, tournamentMatch, worldRounds, cupRounds, qualified } from '../../game/Championship';
 import type { SaveData } from '../../save/SaveManager';
@@ -37,6 +40,26 @@ function bracket(app:App, league:number): HTMLElement {
     h('div','row',h('p','',caption),match ? button('Play '+rounds[won],()=>app.startMatch(match),'primary small') : null));
 }
 
+function atlas(app:App) {
+  const s=app.save.data;
+  const rows=LEAGUES.map(l=>{
+    const games=TEAMS.flatMap((team,i)=>{
+      if(team.league!==l.id)return [];
+      const done=beaten(s,i), live=!done && i===nextOpponent(s);
+      const node=button(null,()=>app.show(preMatch(app,team)),'atlas-node '+(live?'here':done?'won':''),!teamUnlocked(s,i));
+      node.append(h('small','',live?'YOU ARE HERE':done?'★'.repeat(s.stars[team.id]!):team.boss?'BOSS':'STAGE '+(i+1)),h('b','',team.name));
+      return [node];
+    });
+    const cup=tournamentMatch(s,l.id);
+    return h('section','continent',h('div','row',h('h2','',l.name),h('small','',ARENAS[l.arena]!.name)),
+      h('div','atlas-chain',...games),
+      h('div','atlas-branch',h('small','','↳  CUP   /   '+cupWins(s,l.id)+' OF 3'),
+        cup?button(cup.tournament!.name+' · '+(cup.kind==='beach'?'Sand':'Indoor'),()=>app.startMatch(cup),'small'):h('small','',cupWins(s,l.id)===3?'🏆 Collected':'Win the opener')));
+  });
+  return screen('Tour map',()=>app.go('career'),s.coins,h('p','help','Follow the gold stage or play an open cup. Replay green stages for stars.'),
+    ...rows,bracket(app,0));
+}
+
 function route(s:SaveData,current:number,show:(id:number)=>void) {
   const wins=TEAMS.filter((_,i)=>beaten(s,i)).length;
   const nodes=LEAGUES.map(l=>{
@@ -52,7 +75,19 @@ function route(s:SaveData,current:number,show:(id:number)=>void) {
 
 export function careerScreen(app: App, league?: number): HTMLElement {
   const s = app.save.data;
-  const current = league ?? TEAMS[nextOpponent(s)]!.league;
+  const unfinished=LEAGUES.find(l=>cupWins(s,l.id)<3);
+  const destination=TEAMS.every((_,i)=>beaten(s,i)) ? unfinished?.id??5 : TEAMS[nextOpponent(s)]!.league;
+  const current=league??destination;
+  const rounds=TEAMS.filter((_,i)=>beaten(s,i)).length+LEAGUES.reduce((a,l)=>a+cupWins(s,l.id),0)+s.tour.finals;
+  const next = !beaten(s,nextOpponent(s)) ? TEAMS[nextOpponent(s)] : null;
+  const cup = tournamentMatch(s,qualified(s)?0:destination);
+  const progressBar = h('progress','journey');
+  progressBar.max=45;progressBar.value=rounds;
+  const marker=h('div','destination',
+    h('div','',h('small','','YOU ARE HERE   /   SEASON '+(1+s.tour.titles)+'   /   '+Math.floor(rounds/45*100)+'%'),
+      h('b','',next?next.name:(qualified(s)?'World · ':LEAGUES[destination-1]!.name+' · ')+cup?.tournament?.name),
+      progressBar,h('small','',rounds+'/45 stages · Win all five cups and leagues to reach the world finals')),
+    h('div','row',button('Tour map',()=>app.show(atlas(app)),'small'),button('My club',()=>app.show(clubScreen(app)),'small'),button('Continue',()=>next?app.show(preMatch(app,next)):cup&&app.startMatch(cup),'primary')));
   const def = LEAGUES[current - 1]!;
   const target=PLAYERS.find(p=>p.price && !squad(s).includes(p.id));
   const progress=h('progress');
@@ -68,12 +103,18 @@ export function careerScreen(app: App, league?: number): HTMLElement {
       card.append(h('small','fixture',beaten(s,i)?'✓ WON':i===nextOpponent(s)?'UP NEXT':'MATCH '+(i+1)), t.boss?portrait(captainLook(t)):logo(t), h('b', '', t.name), t.boss ? h('span', 'tag', 'BOSS · '+t.captain.name) : '', difficultyStars(t), h('small', '', open ? signature(t) : 'Beat the previous team'), stars(s.stars[t.id] ?? 0));
       return card;
     });
-  return screen('Career', () => app.go('menu'), s.coins, route(s,current,id=>app.show(careerScreen(app,id))),
+  return screen('Career', () => app.go('menu'), s.coins, guide(app,'map','Road to Glory',[
+    'Continue starts your next unfinished stage. Win to open the next opponent. Losses never erase progress.',
+    'Select a league below to revisit it. Win its first match for a cup invitation. Some semi-finals move to the beach.',
+    'Collect all five cups and beat all 25 teams to enter the world finals. My club tracks trophies and weekly rewards.'
+  ]),marker, route(s,current,id=>app.show(careerScreen(app,id))),
     qualified(s)?bracket(app,0):null, h('h2', '', `${def.name} · ${ARENAS[def.arena]!.name} · Best of ${def.bestOf}`), h('div', 'grid path', ...cards),bracket(app,current),qualified(s)?null:bracket(app,0),goal);
 }
 
 export function preMatch(app: App, t: TeamDef): HTMLElement {
   const config = formatFor(careerConfig(t), app.save.data.settings.format);
+  const record=app.save.data.club.rivals[t.id]??[0,0];
+  const memory=record[0]!>record[1]!?'I remember that loss. Try the same shot twice and see what happens.':record[1]!>0?'Back for another match? Show me what you learned.':'';
   const moves = t.loadout.slots.flatMap((id, i) => (id ? [`${ability(id).name} Lv ${t.loadout.levels[i]}`] : []));
   return screen(
     t.boss ? 'Boss Match' : 'Match',
@@ -85,7 +126,16 @@ export function preMatch(app: App, t: TeamDef): HTMLElement {
       t.boss?portrait(captainLook(t)):logo(t),
       h('h2', '', t.name),
       difficultyStars(t),
-      h('blockquote', '', `“${t.captain.lines[0]} ${t.captain.lines[1]}”`, h('cite', '', `— Captain ${t.captain.name}`)),
+      h('p','', 'Head to head · '+(app.save.data.club.rivals[t.id]??[0,0]).join(' W / ')+' L'),
+      ...availableSix(app.save.data).flatMap((id,i)=>id===lineup(app.save.data)[i]?[]:[h('p','risk',nameOf(lineup(app.save.data)[i]!)+' resting · '+nameOf(id)+' starts')]),
+      h('blockquote', '', `“${memory || t.captain.lines.join(' ')}”`, h('cite', '', `— Captain ${t.captain.name}`)),
+      guide(app,'play','Read the court',[
+        'Gold marks your player. Move toward the mint ring. When the prompt turns gold, use the key shown.',
+        'Receive, set, then jump and hold to smash. Tap in the air for a softer shot. The team winning the point serves.',
+        'The cyan ring marks who you control next. Move early and let your teammates cover their zones.'
+      ]),
+      ...(app.save.data.club.seen.includes('play')?app.save.data.equipped:[]).flatMap(id=>id && app.save.data.abilities[id] && !app.save.data.club.seen.includes('skill/'+id)
+        ? [guide(app,'skill/'+id,ability(id).name,[skillText(app.save.data,id),'When the matching button lights up, arm the move. Its counter shows rallies until reuse.'])]:[]).slice(0,1),
       h('p', '', moves.length ? `Moves: ${moves.join(' · ')}` : 'Moves: none'),
       h('p', '', `${ARENAS[config.arena]!.name} · Best of ${config.bestOf} · Sets to ${config.target}`),
       h('div', 'row', button('Loadout', () => app.go('team')), button('PLAY', () => app.startMatch(careerConfig(t)), 'primary')),

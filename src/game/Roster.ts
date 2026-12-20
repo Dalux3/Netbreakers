@@ -7,6 +7,8 @@ import type { Member } from '../sim/types';
 import { ECONOMY } from './Economy';
 import { totalStars } from './Unlocks';
 
+import { develop, linkKey, profile, strain, unavailable, value } from './Development';
+
 const roles: Record<string, Role> = {
   ren:'S', tess:'S', mira:'S', lumen:'S', seraph:'S',
   dax:'MB', noa:'MB', kenji:'MB', goro:'MB', sato:'MB',
@@ -17,13 +19,20 @@ export const fits = (id:string, slot:number) => id === HERO || specialty(id) ===
 
 export const packPrice = 320;
 export const packPool = (s:SaveData) => PLAYERS.filter(p => p.price && !s.roster.owned.includes(p.id));
+export function buyCard(s: SaveData) {
+  if (s.coins < packPrice || s.club.cards >= packPool(s).length) return false;
+  s.coins -= packPrice;
+  s.club.cards++;
+  return true;
+}
 export function openPack(s:SaveData, roll = Math.random()) {
   const pool = packPool(s);
-  if (!pool.length || s.coins < packPrice) return null;
+  if (!pool.length || (!s.club.cards && !buyCard(s))) return null;
   // Günstige Spieler sind wahrscheinlicher. Jeder Pack enthält einen neuen Spieler.
   let ticket = roll * pool.reduce((sum,p) => sum + 1/p.price, 0);
   const player = pool.find(p => (ticket -= 1/p.price) <= 0) ?? pool[pool.length-1]!;
-  s.coins -= packPrice;
+  s.club.cards--;
+  s.club.pulls++;
   s.roster.owned.push(player.id);
   return player;
 }
@@ -31,7 +40,7 @@ export function openPack(s:SaveData, roll = Math.random()) {
 /** Alle Spieler im Verein: du selbst, die Startspieler und gekaufte */
 export const squad = (s: SaveData): string[] => [HERO, ...STARTERS, ...s.roster.owned.filter((id) => recruit(id) && !STARTERS.includes(id))];
 
-export const nameOf = (id: string): string => (id === HERO ? HERO_LOOK.name : (recruit(id)?.name ?? id));
+export const nameOf = (id: string): string => (id === HERO ? HERO_LOOK.name : (id.startsWith("academy-") ? "Junior "+(Number(id.slice(-1))+1) : recruit(id)?.name ?? id));
 
 /** Aufstellung: genau 6 verschiedene Spieler des Vereins, du immer dabei */
 export function lineup(s: SaveData): string[] {
@@ -53,7 +62,7 @@ export function statsOf(s: SaveData, id: string): Stats {
 
 export function buyPlayer(s: SaveData, id: string): boolean {
   const p = recruit(id);
-  if (!p || squad(s).includes(id) || s.coins < p.price) return false;
+  if (!p || packPool(s).length<=s.club.cards || squad(s).includes(id) || s.coins < p.price) return false;
   s.coins -= p.price;
   s.roster.owned.push(id);
   return true;
@@ -63,7 +72,7 @@ export function buyPlayer(s: SaveData, id: string): boolean {
 export function swapIn(s: SaveData, slot: number, id: string): boolean {
   const next = [...lineup(s)];
   const from = next.indexOf(id);
-  if (!squad(s).includes(id) || from === slot) return false;
+  if (!Number.isInteger(slot) || slot<0 || slot>=6 || unavailable(s,id) || !squad(s).includes(id) || from === slot) return false;
   if (from >= 0) next[from] = next[slot]!;
   next[slot] = id;
   if (!next.includes(HERO)) return false;
@@ -79,7 +88,7 @@ export const trainingSlots = (s: SaveData): number => Math.min(4, 2 + Math.floor
 export const trainees = (s: SaveData): string[] => bench(s).filter((id) => s.roster.drills[id]);
 
 export function setDrill(s: SaveData, id: string, stat: StatKey | null): boolean {
-  if (!bench(s).includes(id) || id === HERO) return false;
+  if (!bench(s).includes(id) || id === HERO || (stat && unavailable(s,id))) return false;
   if (!stat) delete s.roster.drills[id];
   else {
     if (!s.roster.drills[id] && trainees(s).length >= trainingSlots(s)) return false;
@@ -95,17 +104,20 @@ export function advanceTraining(s: SaveData, played?: Set<string>): string[] {
     if (played?.has(id)) continue;
     const stat = s.roster.drills[id] as StatKey;
     if (!(stat in s.training) || statsOf(s, id)[stat] >= ECONOMY.maxStat) continue;
-    const gains = (s.roster.gains[id] ??= {});
-    gains[stat] = (gains[stat] ?? 0) + 1;
+    if (!develop(s,id,stat,15,32)) continue;
+    if (unavailable(s,id)) {
+      delete s.roster.drills[id];
+      out.push(nameOf(id)+' · Strain · Rest 3 min');
+    }
     out.push(`${nameOf(id)}: ${TEXTS.statNames[stat]} +1`);
   }
   return out;
 }
 
 /** Kader für die Simulation, in Rotationsreihenfolge */
-export function members(s: SaveData): { players: Member[]; hero: number } {
-  const ids = lineup(s);
+export function members(s: SaveData, ids = lineup(s)): { players: Member[]; hero: number } {
   const players = ids.map((id,slot) => {
+    if (id.startsWith('academy-')) return {...recruit('kenji')!,name:nameOf(id)};
     const stats = statsOf(s,id);
     if (!fits(id,slot)) {
       const key = ({ S:'setting', MB:'jump', OP:'power', OH:'reception' } as const)[ROSTER[slot]!];
@@ -114,5 +126,63 @@ export function members(s: SaveData): { players: Member[]; hero: number } {
     const look = id === HERO ? HERO_LOOK : PLAYERS.find((p) => p.id === id)!;
     return { name: look.name, hair: look.hair, hairColor: look.hairColor, skin: look.skin, stats };
   });
-  return { players, hero: ids.indexOf(HERO) };
+  return { players, hero: lineup(s).indexOf(HERO) };
+}
+
+/** Keine Münzschleife durch Weiterverkauf von frischen Pack-Ziehungen. */
+export function offer(s: SaveData,id:string) {
+  const base=recruit(id)?.price ?? 0;
+  return Math.min(240,Math.floor(base*.5))+Math.floor((value(s,id)-base)*.6);
+}
+export function sell(s:SaveData,id:string) {
+  if (!s.roster.owned.includes(id) || !recruit(id)?.price || !bench(s).includes(id) || unavailable(s,id)
+      || squad(s).filter(p=>!unavailable(s,p)).length<=6) return false;
+  s.coins+=offer(s,id);
+  s.roster.owned=s.roster.owned.filter(p=>p!==id);
+  delete s.roster.gains[id];
+  delete s.roster.drills[id];
+  delete s.club.players[id];
+  for(const key of Object.keys(s.club.links)) if(key.split('/').includes(id)) delete s.club.links[key];
+  s.club.presets=s.club.presets.filter(ids=>!ids.includes(id));
+  if (s.club.captain===id) s.club.captain=HERO;
+  if (s.club.partner===id) s.club.partner='';
+  return true;
+}
+
+export function availableSix(s:SaveData) {
+  const pool=bench(s).filter(id=>!unavailable(s,id));
+  return lineup(s).map((id,slot)=>{
+    if (!unavailable(s,id)) return id;
+    pool.sort((a,b)=>Number(fits(b,slot))-Number(fits(a,slot)) || strain(s,a)-strain(s,b));
+    return pool.shift() ?? `academy-${slot}`;
+  });
+}
+export function trainMember(s:SaveData,id:string,key:StatKey) {
+  if (!squad(s).includes(id) || statsOf(s,id)[key]>=ECONOMY.maxStat) return false;
+  return develop(s,id,key,15,32);
+}
+export function matchGrowth(s:SaveData,played:Set<string>,won:boolean,energy:(id:string)=>number) {
+  const updates:string[]=[];
+  const xp=(won?25:18)+(s.club.facilities.gym??0)*2;
+  for (const id of played) {
+    for (const mate of played) if(mate<id) {
+      const pair=linkKey(id,mate);
+      s.club.links[pair]=Math.min(10,(s.club.links[pair]??0)+1);
+    }
+    const p=profile(s,id);
+    const preferred:StatKey=({S:'setting',OH:'reception',OP:'power',MB:'jump'} as const)[specialty(id)];
+    const keys:StatKey[]=[preferred,'power','jump','serve','speed','reception','setting'];
+    const st=statsOf(s,id);
+    const key=keys.find(k=>st[k]<ECONOMY.maxStat)??preferred;
+    if (!develop(s,id,key,xp,energy(id)<10?48:22,true)) continue;
+    if (p.xp%50+xp>=50 && st[key]<ECONOMY.maxStat) updates.push(nameOf(id)+' · '+TEXTS.statNames[key]+' +1');
+    if (unavailable(s,id)) updates.push(nameOf(id)+' · Strain · Out for 3 min');
+  }
+  return [played.size+' players · +'+xp+' XP each',...updates];
+}
+
+export function beachPair(s:SaveData,ids=availableSix(s)) {
+  const first=ids[lineup(s).indexOf(HERO)]!;
+  const partner=s.club.partner;
+  return [partner!==first && squad(s).includes(partner) && !unavailable(s,partner) ? partner : ids.find(id=>id!==first)!, first];
 }

@@ -1,3 +1,4 @@
+import { Duel } from './Duel';
 import { learnedJump, practice, reps } from './Academy';
 import { ability } from '../data/abilities';
 import { PLAYERS, SIGNATURES } from '../data/players';
@@ -47,6 +48,10 @@ export class Session {
   private colors: [string, string];
   paused = false;
   replays = true;
+  lesson = '';
+  contestResult='';
+  private duel?:Duel;
+  readonly analysis={speed:0,lanes:[0,0,0,0,0,0],rally:0,passes:0,perfect:0};
   private tutorial: Tutorial | null = null;
   private bestRally = 0;
   private replayIn = -1;
@@ -64,20 +69,26 @@ export class Session {
     const training = config.kind === 'training';
     const factor = opts.human && (config.kind === 'career' || config.kind === 'quick') ? helpFactor(s) : 1;
     this.match = new Match({
-      sides, beach: config.kind === 'beach', bestOf: config.bestOf, target: config.target, cap: config.cap, human: opts.human,
+      sides, beach: config.kind === 'beach', bestOf: config.bestOf, target: config.target, cap: config.cap, human: opts.human && config.challenge!=="Coach",
       switchMode: s.settings.switchMode, seed: config.daily?.seed ?? opts.seed ?? (Math.random() * 1e9) | 0,
       firstServe: config.daily ? (config.daily.seed % 2 ? 1 : 0) : config.kind === 'tutorial' ? 0 : training ? 1 : Math.random() < 0.5 ? 0 : 1,
       // Einsteiger bekommen einen langsameren Ball
       pace: config.daily ? config.daily.pace : !opts.human ? 1 : config.kind === 'tutorial' ? BALANCE.ease.tutorialPace : Math.min(1.18, BALANCE.ease.pace[config.opponent.league - 1]! / Math.sqrt(factor)),
     });
     const m = this.match;
+    const mode=config.challenge;
+    if(mode==='Comeback') {m.rules.points=[10,20];m.teams[0].record.maxDeficit=10;}
+    if(mode==='Local Duel') { this.duel=new Duel(); m.secondId=m.rules.serving?m.serverId:6; }
+    if(mode==='Chaos') m.abilities.free=true;
+    if(mode==='Player Career'){m.control.fixed=true;m.control.playerId=m.hero;}
     m.serveChallenge = opts.human && config.kind !== 'tutorial';
-    m.jumpServe = training || !!config.daily || learnedJump(s);
+    m.jumpServe = mode==="Local Duel" || training || !!config.daily || learnedJump(s);
     if(config.opponent.boss && !m.beach){
       const {hair,hairColor,skin}=captainLook(config.opponent);
       Object.assign(m.player(7),{hair,hairColor,skin,name:config.opponent.captain.name});
     }
-    this.bench = new Bench(s, m, opts.human && (config.kind === 'career' || config.kind === 'quick'));
+    this.bench = new Bench(s, m, opts.human && !config.draft && (config.kind === 'career' || config.kind === 'quick'));
+    if(config.draft) this.bench.ids=[...config.draft];
     m.strictServe = config.bestOf === 5;
     m.assist = config.daily ? 1.5 : factor * BALANCE.ease.assist[config.opponent.league - 1]! * (s.settings.aimAssist ? 1.25 : 1);
     if (training) {
@@ -87,7 +98,9 @@ export class Session {
         if (!practice(s,id)) return;
         this.hooks?.onProgress?.();
         const name = id === 'jumpServe' ? 'Jump Serve' : ability(id).name;
-        this.hud?.banner(name + (s.practice[id] === reps(id) ? ' UNLOCKED' : ' · ' + s.practice[id] + '/' + reps(id)), 'tip', 2);
+        const unlocked=s.practice[id]===reps(id);
+        this.hud?.banner(name + (unlocked ? ' UNLOCKED' : ' · ' + s.practice[id] + '/' + reps(id)), 'tip', 2);
+        if(unlocked) this.lesson=name+' learned · '+(id==='jumpServe'?'Jump at half charge':'Loadout → Equip · Use before '+ability(id).trigger);
       };
       let serveSkill = '';
       m.events.on('serveReady', () => { serveSkill = ''; });
@@ -113,7 +126,7 @@ export class Session {
     this.view.cinematics.teamAura = cosmetic(s.cosmetics.aura).a;
     this.colors = [kits[0].primary, kits[1].primary];
     this.hud = hooks ? new Hud(m, this.colors, deps.input, () => this.pause()) : null;
-    this.view.setCamera(hooks ? s.settings.camera : 'menu');
+    this.view.setCamera(mode==='Local Duel'?'side':hooks ? s.settings.camera : 'menu');
     if (config.kind === 'tutorial') this.tutorial = new Tutorial(m, deps.timeScale, (text) => this.hud?.banner(text, 'good', 1.2));
     if (hooks) {
       audio.setMusic('match');
@@ -134,6 +147,26 @@ export class Session {
 
   private listen(): void {
     const m = this.match;
+    const attacks:{x:number;short:boolean}[]=[];
+    m.events.on('contact',e=>{
+      if(e.team) return;
+      const stats=this.analysis;
+      stats.passes++;
+      if(e.quality==='perfect')stats.perfect++;
+      stats.speed=Math.max(stats.speed,Math.round(e.speed*3.6));
+      if(e.kind!=='spike')return;
+      const x=m.pred.landX,z=m.pred.landZ;
+      const lane=x<-1.5?0:x>1.5?2:1;
+      stats.lanes[lane+(z>-4.5?3:0)]!++;
+      attacks.push({x:lane-1,short:e.lob});
+    });
+    m.events.on('serveReady',()=>{
+      if(!m.control.human || this.duel || m.practice || m.beach || this.tutorial || attacks.length<3)return;
+      const recent=attacks.slice(-5);
+      const bias=recent.reduce((n,a)=>n+a.x,0)/recent.length;
+      m.defenseShift=Math.abs(bias)>=.6?bias*.82:0;
+      m.shortCover=recent.filter(a=>a.short).length>recent.length/2 ? .95 : 0;
+    });
     let rally = 0;
     let bonus = 0;
     const showBonus = (x:number,z:number) => {
@@ -208,6 +241,7 @@ export class Session {
         this.view.arena.excite(0.75);
       }
       this.bestRally = Math.max(this.bestRally, e.contacts);
+      this.analysis.rally=this.bestRally;
       const label = { ace: 'ACE!', attack: 'POINT!', block: 'BLOCKED!', error: 'FAULT' }[e.reason];
       if(e.reason==='block') this.hud?.banner(e.team===0?'OUR BLOCK +1':'RIVAL BLOCK +1',e.team===0?'block won':'block lost',.6);
       else this.hud?.banner(e.detail ?? label, e.team === 0 ? 'good' : 'bad', 1.2);
@@ -247,6 +281,7 @@ export class Session {
       if (this.view.entrance) { if (f.actionPressed) this.view.entrance = 0; return; }
       commands = commands.concat(commandsFrom(m, this.view, this.deps.input, f, this.deps.save.settings));
     }
+    if(this.duel) commands.push(...this.duel.commands(m));
     m.step(commands);
     this.view.capture();
   }
@@ -267,7 +302,7 @@ export class Session {
     }
     if (this.finishIn > 0 && !this.view.replaying && (this.finishIn -= dt) <= 0) this.finish();
     this.hud?.update(this.match, dt);
-    this.hud?.hint(this.tutorial ? this.tutorialHint() : this.match.practice && this.drillSide === 0 && this.match.phase === 'serve'
+    this.hud?.hint(this.tutorial ? this.tutorialHint() : this.lesson && this.match.phase!=='rally' ? this.lesson : this.match.practice && this.drillSide === 0 && this.match.phase === 'serve'
       ? 'Charge · jump halfway · release in gold' : '');
     this.view.render(this.paused ? 0 : dt, this.paused ? 1 : alpha);
   }
@@ -293,7 +328,7 @@ export class Session {
     if (settings.calm) this.view.cinematics.reset();
     this.view.director.calm = this.view.screen.calm = settings.calm;
     this.view.cinematics.mode = settings.calm || this.tutorial ? 'off' : settings.cinematics;
-    this.view.setCamera(this.deps.save.settings.camera);
+    this.view.setCamera(this.duel?"side":this.deps.save.settings.camera);
     this.match.control.mode = this.deps.save.settings.switchMode;
     document.getElementById('ui')!.replaceChildren(this.hud!.root);
   }
@@ -302,6 +337,41 @@ export class Session {
     const t = this.match.teams[0];
     t.loadout = { slots: t.loadout.slots.map((x, i) => (i === slot ? id : x)), levels: [3, 3, 3, 3] };
     this.hud = new Hud(this.match, this.colors, this.deps.input, () => this.pause());
+  }
+
+  contest(mode:'Targets'|'Serve speed'|'Rally record'|'Perfect sets'):void {
+    if(this.config.kind!=='training') return;
+    const s=this.deps.save,m=this.match;
+    const serve=mode==='Targets'||mode==='Serve speed';
+    let n=0,score=0,started=false;
+    const update=()=>{
+      const lane=['left','middle','right'][n%3];
+      const goal=mode==='Targets'?'Serve '+lane:mode==='Serve speed'?'Fastest legal serve':mode==='Perfect sets'?'Perfect sets':'Keep rally alive';
+      this.lesson=goal+' · '+n+'/10 · '+score+(mode==='Serve speed'?' km/h':'');
+    };
+    m.events.on('serveReady',()=>{if(n<10){started=true;update();}});
+    m.events.on('contact',e=>{
+      if(!started || e.team || !m.isHuman(m.player(e.playerId)))return;
+      if(mode==='Perfect sets' && e.kind==='set' && e.quality==='perfect') score++;
+      if(!serve || e.kind!=='serve' || !m.pred.landsIn || m.pred.landZ>=0)return;
+      if(mode==='Serve speed')score=Math.max(score,Math.round(e.speed*3.6));
+      else if((m.pred.landX< -1.5?0:m.pred.landX>1.5?2:1)===n%3)score++;
+    });
+    m.events.on('point',e=>{
+      if(!started)return;
+      if(mode==='Rally record')score=Math.max(score,e.contacts);
+      n++;
+      this.lesson=mode+' · '+score+' · '+n+'/10';
+      if(n!==10)return;
+      started=false;
+      s.club.records[mode]=Math.max(score,s.club.records[mode]??0);
+      this.hooks?.onProgress?.();
+      this.contestResult=mode+' · '+score+' · Best '+s.club.records[mode];
+      this.lesson=this.contestResult;
+      this.pause();
+    });
+    this.drill(serve?0:1);
+    update();
   }
 
   drill(side: TeamId): void {
@@ -323,6 +393,7 @@ export class Session {
   }
 
   dispose(): void {
+    this.duel?.dispose();
     this.view.dispose();
     this.deps.timeScale.clear();
     audio.setCrowd(0);

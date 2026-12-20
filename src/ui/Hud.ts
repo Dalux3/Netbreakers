@@ -1,5 +1,7 @@
 import type { Input } from '../core/Input';
 import { BALANCE } from '../data/balance';
+import { instruction } from './Coach';
+import { keyName } from '../core/Bindings';
 import { ROLE_NAMES } from '../data/characters';
 import type { Match } from '../sim/Match';
 import { isFrontRow } from '../sim/Formation';
@@ -29,7 +31,7 @@ export class Hud {
   private abilities: { btn: HTMLButtonElement; label: HTMLElement; cd: HTMLElement }[] = [];
   private bannerTimer = 0;
 
-  constructor(m: Match, colors: [string, string], input: Input, onPause: () => void) {
+  constructor(m: Match, colors: [string, string], private input: Input, onPause: () => void) {
     this.points = [h('strong', '', '0'), h('strong', '', '0')];
     this.sets = [h('em'), h('em')];
     this.serveDots = [h('u', '', '●'), h('u', '', '●')];
@@ -44,7 +46,7 @@ export class Hud {
       const def = m.abilities.def(0, slot);
       const label = h('span', '', def?.name ?? '—');
       const cd = h('b');
-      const btn = h('button', 'ability', h('small', '', String(slot + 1)), label, cd);
+      const btn = h('button', 'ability', h('small', '', keyName(input.bindings['Digit'+(slot+1)]??String(slot+1))), label, cd);
       btn.type = 'button';
       btn.disabled = !def;
       if (def) btn.style.setProperty('--c', def.color);
@@ -93,22 +95,18 @@ export class Hud {
     });
     if (m.control.human) {
       const p = m.player(m.control.playerId);
-      const plan = m.brains[0].plan;
-      const next = m.control.preview(m);
-      const lane = p.y > 0 ? m.blockLean : p.moveX;
-      const cue = next >= 0 && next !== p.id ? 'NEXT · ' + m.player(next).name
-        : plan.kind === 'block' ? 'BLOCK ' + (lane < -0.35 ? '◀ LEFT' : lane > 0.35 ? 'RIGHT ▶' : '◆ CENTER')
-        : plan.kind === 'attack' ? (m.lastShot?.kind === 'set' && m.lastShot.quality === 'perfect' ? 'PERFECT SET · HOLD TO SMASH' : 'TAP · LOB   HOLD · SPIKE') : '';
+      const cue=instruction(m,this.input);
+      this.role.classList.toggle('urgent',cue.endsWith('!'));
       if (m.phase==='serve') {
         const server=m.player(m.serverId);
         const clock=m.strictServe ? ' · '+Math.ceil((BALANCE.serve.autoTicks-m.phaseT)/60)+'s' : '';
         const turn=m.beach ? (server.team ? 'BEACH · RIVALS' : 'BEACH · OUR SERVE') : this.rotated ? (server.team?'RIVALS ROTATE':'WE ROTATE') : (server.team?'RIVAL SERVE':'OUR SERVE');
-        set(this.role,turn+' · #'+server.number+' '+server.name+(this.rotated?' serves':'')+clock);
+        set(this.role,(this.rotated?turn:server.name)+' · '+cue+clock);
       }
       else if (cue && m.phase === 'rally') set(this.role, '▼ ' + p.name + '   /   ' + cue);
       else set(this.role, `YOU: ${p.name} · ${ROLE_NAMES[p.role]}${isFrontRow(m, p) ? '' : ' · BACK ROW'}`);
     }
-    const serving = m.phase === 'serve' && m.control.human && m.serverId === m.control.playerId;
+    const serving = m.phase === 'serve' && m.control.human && (m.serverId === m.control.playerId || m.serverId===m.secondId);
     this.power.classList.toggle('on', serving);
     if (serving) {
       this.powerFill.style.width = `${servePower(m) * 100}%`;

@@ -19,6 +19,7 @@ import { teamScreen } from '../ui/screens/Team';
 import { howToScreen } from '../ui/screens/HowTo';
 import { detectQuality, isTouchDevice, Renderer, type Quality } from '../view/Renderer';
 import { finishDaily } from './Daily';
+import { matchGrowth } from './Roster';
 import { applyResult, finishTutorial } from './Career';
 import { QualityGovernor } from './QualityGovernor';
 import { Session } from './Session';
@@ -151,9 +152,34 @@ export class App {
         onFinish: (outcome, bestRally, history) => {
           // automatische Testmatches verändern keinen Spielstand
           if (auto) return;
+          if(config.challenge) {
+            const s=this.save.data, key=config.challenge;
+            const achieved=(config.stage??0)+Number(outcome.won);
+            const old=s.club.records[key]??0;
+            const prize=achieved>old && !['Local Duel','Coach'].includes(key)?60:0;
+            s.club.records[key]=Math.max(old,achieved);
+            s.coins+=prize;
+            this.save.save();
+            audio.setMusic('menu');
+            this.show(resultsScreen(this,original,outcome,{coins:prize,stars:0,training:[],achievements:[],unlocks:prize?['New best · '+key]:[]},history));
+            return;
+          }
           const reward = config.daily ? finishDaily(this.save.data, config.daily.day, outcome)
             : config.kind === 'tutorial' ? finishTutorial(this.save.data, outcome, bestRally)
             : applyResult(this.save.data, config.kind === 'career' ? config.opponent.id : null, outcome, bestRally, session.bench.played);
+          if (['career','quick','beach'].includes(config.kind)) {
+            const s = this.save.data;
+            reward.training.unshift(...matchGrowth(s,session.bench.played,outcome.won,id=>session.bench.lowest(id)));
+            const rival = s.club.rivals[config.opponent.id] ??= [0,0];
+            rival[outcome.won ? 0 : 1]!++;
+            s.club.history.unshift((outcome.won?'W':'L')+' · '+config.opponent.name+' · '+history.map(line=>line.join('–')).join(' / '));
+            s.club.history.length=Math.min(20,s.club.history.length);
+            const week=String(Math.floor((Date.now()+3*86400000)/604800000));
+            if (week!==s.club.weekly) { s.club.weekly=week; s.club.weekWins=0; s.club.claimed=false; }
+            if(outcome.won) s.club.weekWins++;
+            const bonus=(s.club.facilities.stadium??0)*10;
+            s.coins+=bonus; reward.coins+=bonus; s.totals.coinsEarned+=bonus;
+          }
           if (outcome.won && config.tournament) advanceTournament(this.save.data,config,reward);
           this.save.save();
           audio.setMusic('menu');
@@ -184,6 +210,7 @@ export class App {
       if (d) session.setAbility(d.slot, skill);
       const serve = !d || d.trigger === 'serve';
       session.drill(serve ? 0 : 1);
+      if(d) session.lesson='Tap '+d.name+' before '+d.trigger+' · '+d.desc;
       session.hud!.banner(d ? 'Arm ' + d.name + ' · ' + d.trigger : 'Charge · jump halfway · release in gold', 'tip', 4);
     } else session.hud!.banner('Pause for drills and abilities', 'tip', 3.5);
   }
