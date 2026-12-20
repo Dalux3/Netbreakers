@@ -60,7 +60,8 @@ export class BallView {
   }
 
   update(b: { x: number; y: number; z: number; vx: number; vy: number; vz: number }, dt: number, ghostOffsets: number[], progress: number): void {
-    this.mesh.position.set(b.x, b.y, b.z);
+    // Die sichtbare Kugel ist grösser als der physikalische Ball.
+    this.mesh.position.set(b.x, Math.max(RADIUS * 1.65, b.y), b.z);
     this.squash = Math.max(0,this.squash-dt);
     this.axis.set(b.vx,b.vy,b.vz);
     const speed = this.axis.length();

@@ -2,6 +2,10 @@
 
 ## 2026-12-20
 
+- Die Blockwirkung folgt dem Abstand zur Handmitte und der Zeit zum Sprungscheitel. Schnelle Angriffe mindern den Bonus. Beide Teams verwenden dieselbe Berechnung.
+- Der letzte Angriff oder Block des Punktgewinners verankert die Kamera. Die Wiederholung verwendet aufgezeichnete Ball- und Spielerpositionen bis zum Punkt. Ein Kameraschnitt trennt die Zeitlupe am Netz von der freien Sichtachse zur Landung. Die Armkorrektur ist rein visuell.
+- Nach dem Build prüft `node scripts/check-replay.mjs` Angriff, Block, Überspringen, Hochformat und Kameraoptionen in Chromium. Optional erzeugt `--video` mit lokalem FFmpeg eine stumme Vorschau.
+
 - Ein perfektes Zuspiel vergrössert das Timingfenster des anschliessenden Angriffs um 22 %. Der Tempoansatz steigt um 12 %, die Streuung sinkt um 20 %. Bei knappem Zuspiel sinken Fenster und Tempo um 8 % bzw. 11 %. Nur der unmittelbar folgende Angriff eines Mitspielers profitiert. Die Bogenhöhe von Lobs bleibt davon unabhängig.
 - Bei normalem Smash bestimmen Qualität, Höhe und Netzentfernung die Verkürzung des Ziels. Die Flugbahnberechnung prüft weiter die Netzhöhe. Die tatsächliche Geschwindigkeit hängt damit auch vom Winkel ab. Beide Mannschaften nutzen dasselbe Modell.
 - Nach der Umstellung lag Skyreach in 48 Vergleichen bei 31 Siegen (64,6 %). Der Boss der dritten Liga reagiert näher am Niveau der nächsten Liga. Die Schwelle bleibt bei 65 %, der Bericht zeigt eine Nachkommastelle.

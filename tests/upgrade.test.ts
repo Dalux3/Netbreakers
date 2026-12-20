@@ -211,3 +211,27 @@ it('Vorschau zeigt den Angreifer, manueller Modus bleibt frei', () => {
   m.control.mode='manual';
   expect(m.control.preview(m)).toBe(-1);
 });
+
+it('Mittige Blocks am Scheitelpunkt sind steiler, nur synchroner Doppelblock hilft', () => {
+  const reflect = (x:number, vy:number, partner?:number) => {
+    const {m} = fixture();
+    m.phase='rally';
+    m.rules.serverIndex[0]=0;
+    Object.assign(m.player(1), {x,y:1,z:.5,vy});
+    if (partner !== undefined) Object.assign(m.player(2), {x:-.3,y:1,z:.5,vy:partner});
+    m.lastShot={team:1,playerId:7,kind:'spike',incoming:null};
+    Object.assign(m.ball,{x:0,y:2.7,z:-.22,vz:14});
+    let chance = 0;
+    m.rng.chance = value => { chance=value; return true; };
+    checkBlock(m,-.4);
+    expect(m.ball.vz).toBeLessThan(0);
+    return { down: -m.ball.vy, chance };
+  };
+  const solo = reflect(0,0);
+  for (const weaker of [reflect(.37,0),reflect(0,3.5)]) {
+    expect(solo.down).toBeGreaterThan(weaker.down);
+    expect(solo.chance).toBeGreaterThan(weaker.chance);
+  }
+  expect(reflect(0,0,0).down).toBeGreaterThan(solo.down);
+  expect(reflect(0,0,7)).toEqual(solo);
+});

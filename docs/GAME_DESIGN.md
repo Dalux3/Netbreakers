@@ -340,8 +340,7 @@ Publikum in allen Hallen (auch School Gym): instanzierte runde Figuren, die bei 
 ## §13 Feedback und «Juice»
 - Jeder Kontakt: Timing-Label (PERFECT/GOOD/OK), Ton mit passender Tonhöhe, kleiner Partikel-Puff.
 - Spike-Treffer: Hit-Stop 60 ms, Kamera-Ruck, Ball-Trail. Ass/Punkt: Zeitlupe des Bodenkontakts, Staubring.
-- **Highlight-Replay:** Nach spektakulären Punkten (Fähigkeit, langer Ballwechsel > 10 Kontakte, Block-Punkt) 2–3 s Wiederholung aus
-  Kinokamera-Winkel; überspringbar mit Tipp.
+- **Highlight-Replay** bei perfektem Abschluss, Fähigkeit, langem Ballwechsel (> 10 Kontakte), Blockpunkt oder Matchgewinn mit aufgezeichnetem Abschluss. 2,85 s Kamerafahrt mit Zeitlupe am Kontakt und Gegenschuss zur Landung. Überspringbar mit Tipp, Klick, Schlag oder Sprung. Entfällt bei Calm oder Cinematics Off.
 - Punktestand-Anzeige wie TV-Einblendung, «SET POINT!», «MATCH POINT!»-Banner, Spirit-Leiste glüht wenn voll.
 - Spieler reagieren: Abklatschen nach Punkten, Kopf schütteln nach Fehlern.
 

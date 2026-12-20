@@ -1,5 +1,10 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-20 – Block und Wiederholung
+
+- Mittige Blocks im Sprungmaximum prallen häufiger direkt und steiler ins gegnerische Feld. Ein zweiter Blocker muss rechtzeitig mitspringen.
+- Die Wiederholung fährt aus tiefer Perspektive zum entscheidenden Kontakt und zeigt die Landung aus Bodennähe. Tippen, Klicken, Schlag oder Sprung überspringt sie. Bei ruhiger Kamera und ausgeschalteten Inszenierungen entfällt sie.
+
 ## 2026-12-20 – Angriff und Meisterschaft
 
 - Das Zuspiel beeinflusst Timing, Tempo und Präzision des direkten Angriffs. Ein hoher, perfekt getroffener Smash landet steiler. Ein knapper Treffer trägt bei weniger Tempo weiter nach hinten.

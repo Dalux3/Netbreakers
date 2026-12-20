@@ -410,3 +410,10 @@ body.calm :is(.chest,.medal,.medalist,.reveal){animation:none}
  .tour .row span { font-size:12px }
  .stages span { font-size:12px; flex-basis:80px; padding:6px }
 }
+
+.hud.replaying { pointer-events:auto;cursor:pointer;touch-action:none }
+.hud.replaying > :not(.replay) { display:none !important }
+.hud.replaying .banner.replay {
+  inset:auto auto 3% 3%;font-size:clamp(12px,1.25vw,19px);color:white;letter-spacing:1.5px;
+  border-left:4px solid #ff8b23;padding:5px 12px;background:#110e22db;animation:none;text-shadow:none
+}

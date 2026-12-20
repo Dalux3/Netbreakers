@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type CameraMode = 'broadcast' | 'side' | 'menu' | 'replay';
+export type CameraMode = 'broadcast' | 'side' | 'menu';
 export type Shot = 'none' | 'zoom' | 'face' | 'orbit' | 'low' | 'sky' | 'wide';
 
 interface Focus {
@@ -132,10 +132,6 @@ export class CameraDirector {
       p.set(Math.sin(a) * 11, 4, 3.5 + Math.cos(a) * 9);
       l.set(0, 1.4, 3.5);
       fov = aspect < 1 ? 62 : 40;
-    } else if (this.mode === 'replay') {
-      p.set(7.8, 2.4 + Math.min(2, this.shotT * 0.5), (ball.z > 0 ? -1 : 1) * 4 + 3);
-      l.set(ball.x * 0.8, Math.max(1, ball.y * 0.8), ball.z * 0.8);
-      fov = aspect < 1 ? 68 : 45;
     } else if (this.spotlight && !this.calm) {
       const a = this.spotlight;
       p.set(a.x + Math.sin(this.orbit)*3.25, a.y+1.45, a.z+Math.cos(this.orbit)*3.25);

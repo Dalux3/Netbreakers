@@ -18,6 +18,7 @@ import { Indicators } from './Indicators';
 import { juice } from './Juice';
 import { looksFor, type Kit } from './Looks';
 import { Popups } from './Popups';
+import { DURATION, Replay, type Clip, type Impact } from './Replay';
 import type { Renderer } from './Renderer';
 
 export interface ViewOptions {
@@ -47,7 +48,10 @@ export class GameView {
   readonly screen: ScreenFX;
   private root = new THREE.Group();
   private history: Frame[] = [];
-  private replay: { frames: Frame[]; t: number; done: () => void } | null = null;
+  private replay: Replay | null = null;
+  private clip: Clip | null = null;
+  private impacts: Impact[] = [];
+  private liveFov = 42;
   private time = 0;
   private board: () => void;
   entrance = 0;
@@ -92,6 +96,28 @@ export class GameView {
     });
     this.history.push(capture(match));
     this.yaw = match.players.map((p) => (p.team === 0 ? Math.PI : 0));
+    match.events.on('serveReady', () => {
+      this.history = [capture(match)];
+      this.clip = null;
+      this.impacts = [];
+    });
+    match.events.on('contact', e => {
+      if (e.kind === 'spike' || e.kind === 'serve')
+        this.impacts[e.team] = { ...e, tick: match.tick, block: false, perfect: e.quality === 'perfect' && !e.lob };
+    });
+    match.events.on('block', e => {
+      this.impacts[e.team] = { ...e, tick: match.tick, block: true, perfect: e.quality === 'perfect' };
+    });
+    match.events.on('point', e => {
+      const hit = this.impacts[e.team];
+      if (!hit || e.reason === 'error' || hit.block !== (e.reason === 'block')) return;
+      const flight = match.tick - hit.tick;
+      const frames = this.history.slice(-flight - 39);
+      const index = frames.length - flight;
+      if (index < 1 || flight < 1) return;
+      frames.push(capture(match));
+      this.clip = { frames, hit: index, impact: hit };
+    });
     juice(this);
   }
 
@@ -101,15 +127,23 @@ export class GameView {
     if (this.history.length > HISTORY) this.history.shift();
   }
 
+  get perfectFinish(): boolean { return !!this.clip?.impact.perfect; }
+
   get replaying(): boolean {
     return this.replay !== null;
   }
 
   startReplay(done: () => void): void {
-    if (this.history.length < 90) return done();
+    const clip = this.clip;
+    if (!clip || this.director.calm || this.cinematics.mode === 'off') return done();
     this.cinematics.finish();
-    this.replay = { frames: this.history.slice(-170), t: 0, done };
-    this.director.mode = 'replay';
+    this.replay = new Replay(clip.frames, clip.hit, clip.impact, done);
+    this.liveFov = this.renderer.camera.fov;
+    this.focusId = -1;
+    this.ball.clear();
+    this.effects.clear();
+    this.particles.mesh.visible = false;
+    this.screen.clear();
     this.screen.letterbox(true);
     this.popups.clear();
   }
@@ -118,6 +152,9 @@ export class GameView {
     const r = this.replay;
     if (!r) return;
     this.replay = null;
+    this.particles.mesh.visible = true;
+    this.renderer.camera.fov = this.liveFov;
+    this.renderer.camera.updateProjectionMatrix();
     this.director.mode = mode;
     this.screen.letterbox(false);
     this.ball.trail.reset();
@@ -131,20 +168,22 @@ export class GameView {
   }
 
   render(dt: number, alpha: number): void {
-    this.time += dt;
+    if (!this.replay) this.time += dt;
     const m = this.match;
     const n = this.history.length;
     let frame = n > 1 ? blend(this.history[n - 2]!, this.history[n - 1]!, alpha) : this.history[0]!;
-    if (this.replay) {
-      this.replay.t += dt * 60 * 0.65;
-      const i = Math.floor(this.replay.t);
-      const f = this.replay.frames;
-      if (i >= f.length - 1) {
-        frame = f[f.length - 1]!;
-        this.endReplay(this.standard);
-      } else frame = blend(f[i]!, f[i + 1]!, this.replay.t - i);
+    let replayDt = 0;
+    const r = this.replay;
+    if (r) {
+      const previous = r.index;
+      r.t += dt;
+      if (r.t >= DURATION) this.endReplay(this.standard);
+      else {
+        frame = r.sample(this.renderer.camera);
+        replayDt = (r.index - previous) / 60;
+      }
     }
-    const scaled = dt * Math.max(0.15, this.timeScale.value);
+    const scaled = this.replay ? replayDt : dt * Math.max(0.15, this.timeScale.value);
     const d = this.director;
     this.focusTime -= dt;
     if (this.focusTime <= 0 || m.phase === 'serve') this.focusId = -1;
@@ -177,11 +216,11 @@ export class GameView {
     this.particles.update(scaled);
     this.screen.update(dt);
     this.director.portraitHero = this.cinematics.heroShot;
-    this.director.update(dt, frame.ball);
+    if (!this.replay) this.director.update(dt, frame.ball);
     // Auch beim Übergang aus einer Nahaufnahme darf das Netz die Linse nicht verdecken.
     const eye=this.renderer.camera.position;
     const nearNet=Math.abs(eye.z)<2.7 && eye.y<3.6;
-    this.arena.group.getObjectByName('net')!.visible=!nearNet && !this.cinematics.frontal && !d.spotlight;
+    this.arena.group.getObjectByName('net')!.visible=(!this.replay || this.replay.landing) && !nearNet && !this.cinematics.frontal && !d.spotlight;
     this.popups.update(dt, this.renderer.camera);
     this.renderer.render();
   }
@@ -196,16 +235,16 @@ export class GameView {
       const a = frame.actors[i]!;
       const p = m.players[i]!;
       const net = p.team === 0 ? Math.PI : 0;
-      const attacking = m.touches.side === p.team && m.touches.count >= 2;
+      const attacking = frame.attacking === p.team;
       const posed = posing === i;
-      const { pose, face, snap } = poseFor(a, { time: this.time, id: i, blocking: Math.abs(a.z) < 1.4 && !attacking, power: posed ? 1 : 0, style: this.cinematics.pose });
+      const { pose, face, snap } = poseFor(a, { time: this.replay ? this.replay.index / 60 : this.time, id: i, blocking: Math.abs(a.z) < 1.4 && !attacking, power: posed ? 1 : 0, style: this.cinematics.pose });
       // die Fähigkeiten-Pose schnappt trotz Zeitlupe sofort ein
       if (this.entrance && p.team === 1) {
         pose.aRx = Math.sin(this.time * 11 + i);
         pose.lL = -pose.aRx * 0.65;
         pose.lR = -pose.lL;
       }
-      if (p.id === m.blockerId && a.y > 0 && Math.abs(a.z) < 1.4) pose.aLz = pose.aRz = -m.blockLean * 0.45;
+      if (p.id === frame.blocker && a.y > 0 && Math.abs(a.z) < 1.4) pose.aLz = pose.aRz = -frame.lean * 0.45;
       if (!posed && a.y <= .05 && this.squash[i]! > 0) {
         const flex=.46*Math.sin(this.squash[i]!/.18*Math.PI);
         pose.y-=.24*flex;
@@ -213,7 +252,9 @@ export class GameView {
         pose.lL-=flex*.55; pose.lR-=flex*.55;
         pose.spine+=flex*.28;
       }
-      applyPose(rig, pose, 1 - Math.exp(-(posed ? realDt : dt) * snap));
+      // Die Armkorrektur der Nahaufnahme darf nicht in der nächsten Pose bleiben.
+      rig.joints.armR.rotation.y = rig.joints.armL.rotation.y = 0;
+      applyPose(rig, pose, this.replay ? 1 : 1 - Math.exp(-(posed ? realDt : dt) * snap));
       const awake=m.momentum.awake[p.team]!>0;
       const fire=m.momentum.hot(p.team);
       const fallen=star===i && p.team===1 && m.phase==='over' && m.rules.sets[0]>m.rules.sets[1];
@@ -240,7 +281,7 @@ export class GameView {
       if (a.anim === 'run' && Math.hypot(a.vx, a.vz) > 3.2) diff = Math.atan2(Math.sin(Math.atan2(a.vx, a.vz) - net), Math.cos(Math.atan2(a.vx, a.vz) - net)) * 0.65;
       if (a.anim === 'cheer' && p.team === 0) diff = Math.PI * 0.85;
       want = star===i ? 0 : net + (solo === i || (this.entrance && p.team) ? 0 : diff);
-      this.yaw[i]! += Math.atan2(Math.sin(want - this.yaw[i]!), Math.cos(want - this.yaw[i]!)) * Math.min(1, star===i ? realDt*21 : dt * 11);
+      this.yaw[i]! += Math.atan2(Math.sin(want - this.yaw[i]!), Math.cos(want - this.yaw[i]!)) * (this.replay ? 1 : Math.min(1, star===i ? realDt*21 : dt * 11));
       const air = a.y > 0.05;
       if (this.wasAir[i] && !air) this.squash[i] = 0.18;
       this.wasAir[i] = air;
@@ -253,6 +294,10 @@ export class GameView {
       if (star >= 0 && i !== star && Math.hypot(a.x-frame.actors[star]!.x,a.z-frame.actors[star]!.z)<3.5) rig.root.scale.setScalar(0);
       rig.root.position.set(a.x, a.y, a.z - (p.team ? 6 * (this.entrance / 2) ** 2 : 0));
       rig.root.rotation.y = this.yaw[i]!;
+      if (this.replay) {
+        if (this.replay.impact.playerId === i) this.replay.reach(rig, frame.ball);
+        else if (this.replay.occludes(this.renderer.camera, i, new THREE.Vector3(a.x, a.y+1.4, a.z))) rig.root.scale.setScalar(0);
+      }
     });
     this.batch.update();
   }

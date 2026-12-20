@@ -179,6 +179,7 @@ export class Session {
       if (!m.practice && rally === BALANCE.tactics.rally) drama('LONG RALLY!');
     });
     m.events.on('serveReady', (e) => {
+      this.replayIn = -1;
       this.bench.replaceExhausted();
       const tired = this.bench.ids.findIndex((id,slot) => this.bench.remaining(id) < 30 && this.bench.choices(slot).length > 0);
       if (tired >= 0) this.hud?.banner(m.player(tired).name + ' tired · Pause to swap', 'tip', 2);
@@ -211,12 +212,15 @@ export class Session {
       if(e.reason==='block') this.hud?.banner(e.team===0?'OUR BLOCK +1':'RIVAL BLOCK +1',e.team===0?'block won':'block lost',.6);
       else this.hud?.banner(e.detail ?? label, e.team === 0 ? 'good' : 'bad', 1.2);
       // Highlight-Wiederholung nach spektakulären Punkten
-      const spectacular = e.ability || e.contacts > 10 || e.reason === 'block';
+      const spectacular = this.view.perfectFinish || m.rules.winner !== null || e.ability || e.contacts > 10 || e.reason === 'block';
       if (this.hooks && this.replays && spectacular && !m.practice && !this.tutorial && m.phase === 'point') this.replayIn = 1;
       if (this.config.kind === 'training' && this.drillSide!==null) {
         m.rules.serving = this.drillSide;
         if (this.drillSide === 0) m.rules.serverIndex[0] = m.hero;
       }
+    });
+    this.hud?.root.addEventListener('pointerdown', () => {
+      if (this.view.replaying) this.view.endReplay(this.deps.save.settings.camera);
     });
     m.events.on('setEnd', () => { deficit = 0; });
     m.events.on('setEnd', (e) => this.hud?.banner(e.team === 0 ? 'SET WON!' : 'SET LOST', e.team === 0 ? 'good' : 'bad', 2.6));
@@ -254,8 +258,12 @@ export class Session {
       if (f.actionPressed || f.jumpPressed) this.view.endReplay(this.deps.save.settings.camera);
     }
     if (this.replayIn > 0 && !this.view.cinematics.busy && !this.paused && (this.replayIn -= dt) <= 0) {
-      this.hud?.banner('REPLAY — tap to skip', 'replay', 3);
-      this.view.startReplay(() => this.hud?.banner('', '', 0.01));
+      this.hud?.root.classList.add('replaying');
+      this.hud?.banner('REPLAY   /   TAP TO SKIP', 'replay', 3);
+      this.view.startReplay(() => {
+        this.hud?.root.classList.remove('replaying');
+        this.hud?.banner('', '', 0.01);
+      });
     }
     if (this.finishIn > 0 && !this.view.replaying && (this.finishIn -= dt) <= 0) this.finish();
     this.hud?.update(this.match, dt);
