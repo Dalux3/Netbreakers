@@ -98,7 +98,7 @@ export class Hud {
       const lane = p.y > 0 ? m.blockLean : p.moveX;
       const cue = next >= 0 && next !== p.id ? 'NEXT · ' + m.player(next).name
         : plan.kind === 'block' ? 'BLOCK ' + (lane < -0.35 ? '◀ LEFT' : lane > 0.35 ? 'RIGHT ▶' : '◆ CENTER')
-        : plan.kind === 'attack' ? 'TAP · LOB   HOLD · SPIKE' : '';
+        : plan.kind === 'attack' ? (m.lastShot?.kind === 'set' && m.lastShot.quality === 'perfect' ? 'PERFECT SET · HOLD TO SMASH' : 'TAP · LOB   HOLD · SPIKE') : '';
       if (m.phase==='serve') {
         const server=m.player(m.serverId);
         const clock=m.strictServe ? ' · '+Math.ceil((BALANCE.serve.autoTicks-m.phaseT)/60)+'s' : '';

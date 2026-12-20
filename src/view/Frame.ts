@@ -10,6 +10,7 @@ export interface Actor {
   vz: number;
   anim: Anim;
   animT: number;
+  swing?: number;
 }
 
 /** Sichtbarer Zustand eines Sim-Schritts: für Interpolation und Wiederholung */
@@ -22,7 +23,7 @@ export function capture(m: Match): Frame {
   const { x, y, z, vx, vy, vz } = m.ball;
   return {
     ball: { x, y, z, vx, vy, vz },
-    actors: m.players.map((p) => ({ x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy, vz: p.vz, anim: p.anim, animT: p.animT })),
+    actors: m.players.map((p) => ({ x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy, vz: p.vz, anim: p.anim, animT: p.animT, swing:p.swing })),
   };
 }
 

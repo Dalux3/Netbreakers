@@ -60,6 +60,14 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
     }
   } else if (def.id === 'gym') {
     stands('#9c7447');
+    // Von oben bleibt das Dach für die taktische Kamera durchsichtig.
+    b.add(new THREE.PlaneGeometry(26,34).rotateX(Math.PI/2).translate(0,9,0),'#5b6470','basic');
+    for (let z=-15; z<=15; z+=5) {
+      for (const x of [-8,-4,0,4,8]) {
+        b.add(new THREE.PlaneGeometry(2.8,.19).rotateX(Math.PI/2).translate(x,8.88,z+.45),'#fff1d6','basic');
+      }
+      b.add(new THREE.PlaneGeometry(25,.32).translate(0,8.83,z),'#39424e','basic');
+    }
     b.box('#e7dcc3', 30, 9, 0.5, 0, 4.5, -16);
     b.box('#a8855a', 30, 1.4, 0.55, 0, 0.7, -15.95);
     for (const s of [-1, 1]) {
@@ -67,8 +75,11 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
       for (let z = -12; z <= 8; z += 5) b.box('#cfe3ee', 0.1, 2.6, 3, s * 12.2, 6, z, 'basic');
     }
     for (let x = -10; x <= 10; x += 4) {
-      b.box('#d8ecf7', 2.8, 2.4, 0.1, x, 6.3, -15.7, 'basic');
-      b.box('#8a6f4d', 0.1, 2.4, 0.16, x, 6.3, -15.65);
+      b.box('#8a6f4d', 3, 2.6, 0.1, x, 6.3, -15.69);
+      b.box('#d8ecf7', 2.8, 2.4, 0.1, x, 6.3, -15.61, 'basic');
+      b.box('#8a6f4d', 2.84, .065, .13, x, 6.72, -15.52);
+      b.box('#8a6f4d', 3.16, .12, .34, x, 5.04, -15.54);
+      b.box('#8a6f4d', 0.1, 2.4, 0.16, x, 6.3, -15.52);
     }
     for (const x of [-7.5, 7.5]) {
       b.box('#ffffff', 1.8, 1.1, 0.12, x, 3.7, -15.1);
@@ -108,7 +119,35 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
     const stars = new THREE.BufferGeometry();
     stars.setAttribute('position', new THREE.BufferAttribute(pts, 3));
     scenery.add(new THREE.Points(stars, new THREE.PointsMaterial({ color: '#ffffff', size: 0.35 })));
-  } else if (def.id === 'grand') {
+  } else if (def.id === 'grand' || def.id === 'finals') {
+    if (def.id === 'finals') {
+      // Leuchtringe und goldene Fächer hinter den Rängen.
+      for (const y of [6.8,8.7]) {
+        const ring = new THREE.TorusGeometry(21,.085,6,80).rotateX(Math.PI/2).translate(0,y,0);
+        b.add(ring,'#ffc85e','basic');
+      }
+      for (let i=0;i<36;i++) {
+        const angle=Math.PI*i/18;
+        const x=20.8*Math.sin(angle), z=20.8*Math.cos(angle);
+        b.box('#ffcf3f',.16,2.1,.12,x,7.75,z,'basic',angle);
+        for (const side of [-1,1]) {
+          const ray=new THREE.BoxGeometry(.24,6,.18).rotateZ(side*.48).rotateY(angle).translate(x,11.45,z);
+          b.add(ray,'#ffcf3f','basic');
+        }
+      }
+      const ribbon=canvasTexture(1024,128,g=>{
+        g.fillStyle='#10203e';g.fillRect(0,0,1024,128);
+        g.fillStyle='#ffe195';g.textAlign='center';g.font='bold 74px Impact, sans-serif';
+        g.fillText('★   WORLD FINAL   ★',512,91,970);
+      });
+      const mat=new THREE.MeshBasicMaterial({map:ribbon});
+      const geometry=new THREE.PlaneGeometry(5.6,.87);
+      for (const side of [-1,1]) {
+        const banner=new THREE.Mesh(geometry,mat);
+        banner.position.set(side*10.9,5.8,-16);
+        scenery.add(banner);
+      }
+    }
     stands('#2c2440');
     b.box('#191228', 60, 20, 0.5, 0, 10, -23);
     for (let x = -14; x <= 14; x += 3.5) b.box(x % 7 === 0 ? '#ffcf3f' : '#ff4d6d', 2.4, 0.5, 0.1, x, 7.6, -22.6, 'basic');

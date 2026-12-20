@@ -118,6 +118,7 @@ export class Session {
     if (hooks) {
       audio.setMusic('match');
       if (this.view.entrance) { this.hud?.banner('BOSS · ' + config.opponent.name, 'hot', 2); this.view.arena.excite(1); audio.play('gong'); }
+      if (config.tournament) this.hud?.banner(config.tournament.name+' · First to '+config.target,'tip',2);
       if (config.daily) {
         audio.play('bell');
         this.hud?.banner('DAILY · ' + Math.round(config.daily.pace * 100) + '% SPEED', 'hot');

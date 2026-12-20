@@ -51,7 +51,8 @@ const LEAGUE_STAT = [2.5, 6, 9.5, 13.5, 17.5];
 export function leagueDifficulty(league: number, t = 0.5, boss = false): { difficulty: Difficulty; stats: Stats } {
   const base = LEAGUE_DIFF[league - 1]!;
   const next = LEAGUE_DIFF[Math.min(4, league)]!;
-  const k = boss ? 0.55 : (t - 0.5) * 0.2;
+  // Skyreach muss auch die steileren Angriffe nach perfektem Zuspiel lesen.
+  const k = boss ? (league === 3 ? 0.82 : 0.55) : (t - 0.5) * 0.2;
   const mix = (a: number, b: number): number => a + (b - a) * k;
   const difficulty: Difficulty = {
     reactionMs: mix(base.reactionMs, next.reactionMs),

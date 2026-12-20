@@ -41,6 +41,7 @@ export interface PendingContact extends ContactWindow {
 }
 
 export interface Player {
+  swing?: number;
   id: number;
   team: TeamId;
   role: Role;

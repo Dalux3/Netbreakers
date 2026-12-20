@@ -11,7 +11,7 @@ import type { SimEvents } from './events';
 import { formationSpot, roleSpot } from './Formation';
 import { Rules, TouchCounter, other, sign, type TeamId } from './Rules';
 import { jump, setAnim, stepPlayer } from './Player';
-import { emptyStats, type AttackInfo, type ContactKind, type Member, type Player, type SetOption, type TeamState } from './types';
+import { emptyStats, type AttackInfo, type ContactKind, type Member, type Player, type Quality, type SetOption, type TeamState } from './types';
 import { AbilitySystem } from './abilities/AbilitySystem';
 import { TeamBrain } from './ai/TeamBrain';
 import { checkBlock } from './Block';
@@ -49,6 +49,7 @@ export interface MatchOptions {
 export type Phase = 'serve' | 'rally' | 'point' | 'setEnd' | 'over';
 
 export interface LastShot {
+  quality?: Quality;
   team: TeamId;
   kind: ContactKind;
   playerId: number;

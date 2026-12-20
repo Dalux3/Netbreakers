@@ -381,3 +381,32 @@ body.calm :is(.chest,.medal,.medalist,.reveal){animation:none}
 @media(min-width:901px) { .squad-layout>section:first-child { position:sticky; top:0 } }
 @media(max-width:900px) { .squad-layout { grid-template-columns:1fr } .reserve-list { grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)) } }
 @media(max-width:540px) { .stat > .row { flex-direction:column } .reserve-list .reserve { grid-template-columns:58px 1fr 1fr } .reserve .portrait { width:58px } }
+
+/* Karrierepfad */
+.tour,.bracket { padding:clamp(12px,2vw,22px); border:1px solid #625289; border-radius:12px; background:linear-gradient(117deg,#121a39,#29204b); display:grid; gap:14px }
+.tour { background:radial-gradient(ellipse at 90% 0%,#1a6170,transparent 62%),linear-gradient(120deg,#151633,#202844) }
+.tour>.row,.bracket>.row { justify-content:space-between }
+.tour .row span,.bracket p,.prize { font:600 14px var(--body); color:#caf2ff }
+.tour-track { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); position:relative; gap:5px }
+.tour-track:before { content:''; position:absolute; top:23px; left:10%; right:10%; height:3px; background:#7191ac }
+.btn.milestone { position:relative; background:transparent; clip-path:none; padding:0; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0 }
+.milestone span { background:#252240; border:2px solid #8e97b6; width:48px; height:48px; line-height:44px; border-radius:50%; color:#ccd2ec }
+.milestone:disabled { opacity:1; color:#a9b2cb }
+.milestone.active span { color:#211832; background:#ffc356; border-color:#ffe4a3; box-shadow:0 0 19px #ffaf4255 }
+.milestone.done span,.stages .done { color:#78ffcf; border-color:#5eeab7; background:#104640 }
+.milestone b { font:17px var(--title); letter-spacing:.4px }
+.milestone small,.fixture { font:700 12px var(--body); color:#b6cbe6; letter-spacing:.5px }
+.next-game { border-color:#ffbf52; background:linear-gradient(155deg,#513345,#151532) }
+.next-game .fixture,.prize { color:#ffcf76 }
+.bracket.world { background:linear-gradient(110deg,#352344,#15102a); border-color:#9d7348 }
+.stages { display:flex; flex-wrap:wrap; gap:6px }
+.stages span { flex:1 1 112px; padding:10px; border-left:3px solid #696588; color:#c7c7de; background:#0b0b2466; font-size:14px }
+.stages .live { color:#ffe2a9; background:#503133; border-color:#ffaf37 }
+@media(max-width:640px){
+ .milestone b { font:600 11px var(--body); letter-spacing:0; overflow-wrap:anywhere }
+ .milestone small { font-size:10px; letter-spacing:0 }
+ .tour-track { gap:0 }
+ .tour { padding:9px }
+ .tour .row span { font-size:12px }
+ .stages span { font-size:12px; flex-basis:80px; padding:6px }
+}

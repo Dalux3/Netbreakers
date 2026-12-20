@@ -206,6 +206,13 @@ export class GameView {
         pose.lR = -pose.lL;
       }
       if (p.id === m.blockerId && a.y > 0 && Math.abs(a.z) < 1.4) pose.aLz = pose.aRz = -m.blockLean * 0.45;
+      if (!posed && a.y <= .05 && this.squash[i]! > 0) {
+        const flex=.46*Math.sin(this.squash[i]!/.18*Math.PI);
+        pose.y-=.24*flex;
+        pose.sL+=flex; pose.sR+=flex;
+        pose.lL-=flex*.55; pose.lR-=flex*.55;
+        pose.spine+=flex*.28;
+      }
       applyPose(rig, pose, 1 - Math.exp(-(posed ? realDt : dt) * snap));
       const awake=m.momentum.awake[p.team]!>0;
       const fire=m.momentum.hot(p.team);
@@ -239,7 +246,7 @@ export class GameView {
       this.wasAir[i] = air;
       this.squash[i] = Math.max(0, (this.squash[i] ?? 0) - dt);
       // Squash & Stretch
-      const stretch = air ? 1 + Math.max(-0.03, Math.min(0.13, a.vy * 0.036)) : 1 - Math.sin((this.squash[i]! / 0.18) * Math.PI) * 0.18;
+      const stretch = air ? 1 + Math.max(-0.03, Math.min(0.04, a.vy * 0.012)) : 1 - Math.sin((this.squash[i]! / 0.18) * Math.PI) * 0.065;
       const size = p.scale * 0.96;
       rig.root.scale.set((size * (2 - stretch) + size) / 2, size * stretch, (size * (2 - stretch) + size) / 2);
       if (solo >= 0 && solo !== i) rig.root.scale.setScalar(0);

@@ -104,9 +104,17 @@ export function updateWindows(m: Match): void {
   m.abilities.autoReceive();
 }
 
+/** Nur der direkte Angriff nach eigenem Zuspiel bekommt den Timingvorteil. */
+export function setupQuality(m: Match, p: Player): Quality | undefined {
+  const last = m.lastShot;
+  return last?.kind === 'set' && last.team === p.team && last.playerId !== p.id ? last.quality : undefined;
+}
+
 export function windowScale(m: Match, p: Player): number {
   const base = 1 + p.stats.reception * 0.012;
-  return m.isHuman(p) ? base * m.assist : base;
+  const setup = p.y > 0 ? setupQuality(m,p) : undefined;
+  const timing = setup === 'perfect' ? 1.22 : setup === 'ok' ? 0.92 : 1;
+  return base * timing * (m.isHuman(p) ? m.assist : 1);
 }
 
 export function qualityFor(errMs: number, scale: number): Quality | null {

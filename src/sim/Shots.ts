@@ -2,7 +2,7 @@ import { serveWindow } from './Serve';
 import { BALANCE } from '../data/balance';
 import { type Kick, solveVelocity, stepBall, copyBall, createBall } from './Ball';
 import { scorePoint } from './Scoring';
-import { teamTouches } from './Contacts';
+import { setupQuality, teamTouches } from './Contacts';
 import { SET_SPOTS, toWorld } from './Formation';
 import type { Match } from './Match';
 import { other, sign, type TeamId } from './Rules';
@@ -114,11 +114,14 @@ export function performContact(m: Match, p: Player, pc: PendingContact, quality:
 
   // Am äusseren Zielrand bewusst über die Hände ins Aus spielen.
   m.toolSide = m.isHuman(p) && pc.kind === 'spike' && !lob && pc.aim && Math.abs(pc.aim.x) >= BALANCE.tactics.edge ? Math.sign(pc.aim.x) : 0;
-  m.lastShot = { team: p.team, kind: s.kind, playerId: p.id, incoming };
+  m.lastShot = { team: p.team, kind: s.kind, playerId: p.id, incoming, quality };
   m.attack = null;
   m.decoy = m.pull = null;
   if (incoming) m.blockDelay[p.team] = 0;
-  if (pc.kind === 'spike') m.nextPerfect[p.team] = false;
+  if (pc.kind === 'spike') {
+    m.nextPerfect[p.team] = false;
+    p.swing = lob ? 0.28 : quality === 'ok' ? 0.64 : quality === 'perfect' ? 1.12 : 0.9;
+  }
   finishContact(m, p, s, shanked);
   setAnim(p, p.anim === 'dive' ? 'dive' : s.kind === 'spike' ? 'spike' : s.kind === 'set' ? 'set' : 'bump', 22);
 }
@@ -213,9 +216,22 @@ function spikeShot(m: Match, p: Player, aim: Point2 | null, q: Quality, lob: boo
   const s = shot('spike', q, t.x, B.radius, t.z);
   const high = m.ball.y > NET + 0.2;
   s.speed = (BALANCE.spike.base + stats.power * BALANCE.spike.perPower) * BALANCE.spike.qual[q] * (high ? 1 : 0.75);
+  const setup = setupQuality(m,p);
+  if (!lob) {
+    const depth = Math.abs(t.z);
+    const limit = m.beach ? 8 : 9;
+    const height = Math.max(0, Math.min(1, (m.ball.y - NET - B.radius) / 0.68));
+    const angle = q === 'perfect' ? 0.42 : q === 'good' ? 0.12 : 0;
+    // Ein hoher Treffpunkt nahe am Netz erlaubt den steilen Abschluss.
+    // Bei tiefem Kontakt oder langem Anlauf aus dem Hinterfeld bleibt der Ball länger.
+    const steep = angle * height / Math.max(1, Math.abs(m.ball.z));
+    const carry = q === 'ok' ? Math.max(0, limit - 0.7 - depth) * 0.52 : 0;
+    s.tz = sign(opp) * (depth - Math.max(0, depth - 1.6) * steep + carry);
+    s.speed *= setup === 'perfect' ? 1.12 : setup === 'ok' ? 0.89 : 1;
+  }
   if (m.momentum.awake[p.team]) s.speed *= BALANCE.momentum.spike;
   if (m.abilities.isAwakened(p.team)) s.speed *= 1.5;
-  scatter(m, s, BALANCE.error.spike[q] * statFactor(stats.power));
+  scatter(m, s, BALANCE.error.spike[q] * statFactor(stats.power) * (!lob && setup === 'perfect' ? 0.8 : 1));
   if (lob) {
     s.lob = true;
     s.apex = Math.max(NET + 1.25, m.ball.y + 0.3);

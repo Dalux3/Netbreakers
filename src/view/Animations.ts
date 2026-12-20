@@ -76,15 +76,16 @@ export function poseFor(a: Actor, c: AnimContext): { pose: Pose; face: Expressio
       break;
     case 'spike': {
       face = 'serious';
-      const s = snapOut(Math.min(1, t / 0.12));
-      p.aRx = -3.4 + s * 3.05;
+      const swing = a.swing ?? 1;
+      const s = snapOut(Math.min(1, t / (0.20 - .08*swing)));
+      p.aRx = -3.1 + s * (1.15 + swing*1.55);
       p.aRz = -0.75 + s * 0.95;
-      p.fR = Math.min(0, -2.05 * (1 - s));
+      p.fR = -.36 * (1-s) - .38 * s * swing;
       p.aLx = -2.75 + s * 3.35;
       p.aLz = 0.15 + s * 0.45;
       p.fL = -0.15 - s * 1.5;
-      p.spine = -0.48 + s * 1.2;
-      p.twist = 0.78 - s * 1.5;
+      p.spine = -0.2 + s * .85 * swing;
+      p.twist = 0.32 - s * .99 * swing;
       p.head = -0.2 + s * 0.15;
       if (a.y > 0) legs(p, 0.6 - s * 1.45, 1.95 - s * 1.35, 0.3 - s * 0.9, 1.6 - s * 1.05);
       else crouch(p, 0.5, 0.2);

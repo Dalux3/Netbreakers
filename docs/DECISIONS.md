@@ -2,6 +2,11 @@
 
 ## 2026-12-20
 
+- Ein perfektes Zuspiel vergrössert das Timingfenster des anschliessenden Angriffs um 22 %. Der Tempoansatz steigt um 12 %, die Streuung sinkt um 20 %. Bei knappem Zuspiel sinken Fenster und Tempo um 8 % bzw. 11 %. Nur der unmittelbar folgende Angriff eines Mitspielers profitiert. Die Bogenhöhe von Lobs bleibt davon unabhängig.
+- Bei normalem Smash bestimmen Qualität, Höhe und Netzentfernung die Verkürzung des Ziels. Die Flugbahnberechnung prüft weiter die Netzhöhe. Die tatsächliche Geschwindigkeit hängt damit auch vom Winkel ab. Beide Mannschaften nutzen dasselbe Modell.
+- Nach der Umstellung lag Skyreach in 48 Vergleichen bei 31 Siegen (64,6 %). Der Boss der dritten Liga reagiert näher am Niveau der nächsten Liga. Die Schwelle bleibt bei 65 %, der Bericht zeigt eine Nachkommastelle.
+- Die Pokale öffnen sich nach dem ersten Sieg der jeweiligen Liga. Ein Pokalsieg zählt unabhängig von Ligasternen. Für die WM braucht man 25 Ligagegner und fünf Pokale. Ein WM-Sieg löscht nur die fünf WM-Runden, die Titelanzahl bleibt erhalten. Gespeicherte Turnierdaten werden über die Standardwerte ergänzt.
+
 - Die frühere Zählung übersprang alle Spieler im Blockplan, selbst wenn der dritte Bot nur mitlief. Die zusätzliche Messung in `scripts/spacing.ts` zählt pro Mannschaft alle 100 ms einen engen Pulk, wenn ein Spieler mindestens zwei Mitspieler im Umkreis von 1,5 m hat. Nur Paare gleichzeitig springender Blocker sind ausgenommen. In zwölf Botspielen mit denselben Startwerten sank der Anteil von 3,79 % auf 1,26 %. Stichproben mit zwei springenden Blockern am Netz lagen bei 4,30 % bzw. 4,12 %.
 
 - Das schnellere Aufschlagfenster gilt für den Menschen nach dem Tutorial. Die Goldzone wächst mit dem Serve-Wert des Aufschlägers. Eine Berührung der Netzkante mit Überflug bleibt spielbar. Eine zweite Ballberührung des aufschlagenden Teams ist gesperrt.

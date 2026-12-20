@@ -10,6 +10,7 @@ import { SaveManager } from '../save/SaveManager';
 import { careerScreen } from '../ui/screens/Career';
 import { pauseScreen } from '../ui/screens/InMatch';
 import { mainMenu } from '../ui/screens/MainMenu';
+import { advanceTournament } from './Championship';
 import { ability } from '../data/abilities';
 import { quickScreen } from '../ui/screens/QuickMatch';
 import { resultsScreen } from '../ui/screens/Results';
@@ -153,6 +154,7 @@ export class App {
           const reward = config.daily ? finishDaily(this.save.data, config.daily.day, outcome)
             : config.kind === 'tutorial' ? finishTutorial(this.save.data, outcome, bestRally)
             : applyResult(this.save.data, config.kind === 'career' ? config.opponent.id : null, outcome, bestRally, session.bench.played);
+          if (outcome.won && config.tournament) advanceTournament(this.save.data,config,reward);
           this.save.save();
           audio.setMusic('menu');
           if (outcome.won) PlatformSDK.happytime();

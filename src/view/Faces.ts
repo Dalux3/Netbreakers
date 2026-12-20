@@ -104,7 +104,12 @@ export function faceTexture(kind: Expression): THREE.CanvasTexture {
 
 export function numberTexture(num: number, color: string): THREE.CanvasTexture {
   return canvasTexture(128, 128, (g) => {
-    g.font = 'italic 900 100px Impact, "Bebas Neue", sans-serif';
+    for(const x of [6,116]){
+      g.fillStyle=color;
+      g.fillRect(x,7,6,14);
+      g.fillRect(x,107,6,14);
+    }
+    g.font = 'italic 900 94px Impact, "Bebas Neue", sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.lineWidth = 12;

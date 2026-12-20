@@ -15,6 +15,7 @@ export type MatchKind = 'career' | 'quick' | 'training' | 'tutorial' | 'daily' |
 
 export interface MatchConfig {
   kind: MatchKind;
+  tournament?: { league: number; round: number; season: number; name: string };
   daily?: { day: string; seed: number; pace: number };
   opponent: TeamDef;
   bestOf: number;
@@ -62,7 +63,7 @@ export function kitsFor(s: SaveData, c: MatchConfig): [Kit, Kit] {
 }
 
 export function formatFor(c: MatchConfig, format: SaveData['settings']['format']): MatchConfig {
-  return format === 'official' && (c.kind === 'career' || c.kind === 'quick') ? { ...c, ...BALANCE.official, cap: Infinity } : c;
+  return !c.tournament && format === 'official' && (c.kind === 'career' || c.kind === 'quick') ? { ...c, ...BALANCE.official, cap: Infinity } : c;
 }
 
 export function helpFactor(s: SaveData): number {

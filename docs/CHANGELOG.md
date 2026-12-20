@@ -1,5 +1,11 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-20 – Angriff und Meisterschaft
+
+- Das Zuspiel beeinflusst Timing, Tempo und Präzision des direkten Angriffs. Ein hoher, perfekt getroffener Smash landet steiler. Ein knapper Treffer trägt bei weniger Tempo weiter nach hinten.
+- Der Karrierepfad verbindet 25 Ligaspiele mit 15 Pokalspielen und fünf WM-Runden. Gewonnene Runden bleiben gespeichert. Nach dem ersten Titel beginnt die Titelverteidigung.
+- Crown Stadium, Hallendach, Parkettmaserung, Sandspuren, Netzdetails, Ballnähte und Rotation. Angriffe und Landungen haben eine angepasste Körperbewegung.
+
 ## 2026-12-20 – Block und Felddeckung
 
 - In der Halle übernehmen die beiden Vorderfeldspieler mit dem kürzesten Anlauf den Block. Der dritte deckt kurze Bälle ab. Auf Sand bleibt es bei einem Blocker.

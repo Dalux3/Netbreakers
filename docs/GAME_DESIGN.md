@@ -7,6 +7,8 @@
 
 ## Nachtrag 20.12.2026
 
+Unter Career zeigt der Pfad die Siege und Pokale jeder Liga. Viertelfinale, Halbfinale und Finale bleiben bis zum Sieg offen. Die Halbfinals ungerader Ligen finden im Sand statt. Ein Pokal bringt 250 Spielmünzen pro Ligastufe. Nach der Qualifikation folgen fünf WM-Spiele mit einem Beach-Achtelfinale und dem Finale im Crown Stadium. Der Weltmeister erhält 2500 Spielmünzen und kann seinen Titel gegen wechselnde Herausforderer verteidigen. Turnierformate sind fest, Endspiele gehen über zwei Gewinnsätze.
+
 Der Einstieg behält die vier kurzen Lektionen und einen sofort spielbaren Power Spike. In der Halle zeigt der Aufstellungsplan die sechs Startplätze vor der ersten Rotation. Das Profil eines Spielers bleibt bei Positionswechseln erhalten. Für Ausdauer und Erholung trainiert der ganze Kader, die übrigen Übungen im Gym verbessern Ace. Reserven können zusätzlich während abgeschlossener Spiele ein individuelles Trainingsziel verfolgen.
 
 Im Trainingsmodus zählt die tatsächliche Auslösung einer Fähigkeit der eigenen Mannschaft. Bei speziellen Aufschlägen zählt nur ein auf das gegnerische Feld gerichteter erfolgreicher Versuch. Die vorhandenen Liga- und Slotfreigaben gelten weiter. Das Training bleibt kostenlos.

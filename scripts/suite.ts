@@ -9,7 +9,7 @@ export interface Report {
   abilities: Record<string, { used: number; points: number }>;
 }
 
-const pct = (v: number): string => `${(v * 100).toFixed(0)} %`;
+const pct = (v: number): string => `${(v * 100).toFixed(1)} %`;
 
 /** Alle Kennzahlen aus §9.6. n = Matches je Paarung */
 export function runSuite(n: number): Report {

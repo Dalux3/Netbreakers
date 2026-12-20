@@ -1,3 +1,4 @@
+import { tournamentMatch } from '../../game/Championship';
 import { audio } from '../../audio/AudioManager';
 import type { Reward } from '../../game/Career';
 import type { Outcome } from '../../game/Economy';
@@ -46,9 +47,10 @@ export function resultsScreen(app: App, config: MatchConfig, o: Outcome, reward:
   };
   requestAnimationFrame(count);
   const stat = (label: string, v: number): HTMLElement => h('div', 'card', h('b', '', String(v)), h('small', '', label));
-  const leave = (): void => app.go(config.kind === 'career' ? 'career' : 'menu');
+  const leave = (): void => app.go(config.kind === 'career' || config.tournament ? 'career' : 'menu');
   // §10.1: nach dem ersten Sieg über den letzten Boss folgt der Abspann
   const onward = reward.unlocks.includes(LEGEND) ? () => app.show(creditsScreen(app)) : leave;
+  const upcoming = config.tournament && o.won ? tournamentMatch(app.save.data,config.tournament.league) : null;
   const next = button(config.kind === 'tutorial' ? 'To the main menu' : 'Continue', onward, 'primary');
   return screen(
     o.won ? 'VICTORY!' : 'DEFEAT',
@@ -67,7 +69,8 @@ export function resultsScreen(app: App, config: MatchConfig, o: Outcome, reward:
       ...reward.unlocks.map((t) => h('p', 'unlock', `🔓 ${t}`)),
       ...reward.achievements.map((t) => h('p', 'unlock', `🏆 ${t}`)),
       ...reward.training.map((t) => h('p', 'unlock', `💪 ${t}`)),
-      h('div', 'row', config.kind === 'tutorial' ? null : button(`Rematch · ${replay.target} pts · BO${replay.bestOf}`, () => app.startMatch(config)), next),
+      h('div', 'row', upcoming ? button(upcoming.tournament!.season !== config.tournament!.season ? 'Defend title' : 'Next · '+upcoming.tournament!.name,()=>app.startMatch(upcoming))
+        : config.kind === 'tutorial' || (config.tournament && o.won) ? null : button(`Rematch · ${replay.target} pts · BO${replay.bestOf}`, () => app.startMatch(config)), next),
     ),
   );
 }

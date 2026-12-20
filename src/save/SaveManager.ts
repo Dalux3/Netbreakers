@@ -21,6 +21,7 @@ export interface Settings {
 }
 
 export interface SaveData {
+  tour: { cups: Record<string,number>; finals: number; titles: number };
   jumpServe: boolean;
   fitness: { stamina: number; energy: number };
   practice: Record<string,number>;
@@ -53,6 +54,7 @@ export interface SaveData {
 }
 
 export const defaultSave = (): SaveData => ({
+  tour: { cups: {}, finals: 0, titles: 0 },
   jumpServe: false, fitness: { stamina: 1, energy: 1 }, practice: {},
   version: SAVE_VERSION,
   form: 0, daily: { day: '', best: 0, wins: 0 }, coins: 0,
