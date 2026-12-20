@@ -2,7 +2,7 @@ import { BALANCE } from '../../data/balance';
 import type { Command } from '../Commands';
 import { homeSpot, isFrontRow, toWorld, type FormationName } from '../Formation';
 import { sign } from '../Rules';
-import { jumpVelocity, steer } from '../Player';
+import { arrivalTime, jumpVelocity, steer } from '../Player';
 import { servePower, serveSpot } from '../Serve';
 import type { Player } from '../types';
 import { sampleServePower } from './Difficulty';
@@ -27,6 +27,11 @@ export function thinkPlayer(brain: TeamBrain, p: Player, out: Command[]): void {
   let formation: FormationName = 'defense';
   if (plan.primary >= 0 || plan.kind === 'cover') formation = plan.kind === 'receive' ? 'receive' : 'attack';
   let spot = homeSpot(m, p, formation);
+  if (plan.kind === 'block' && !m.beach && isFrontRow(m,p)) {
+    // Hinter dem Block kurze Bälle abdecken, bei Aussenangriffen die Mitte halten.
+    spot.z = sign(p.team) * 3.15;
+    if (Math.abs(plan.blockX) > 2) spot.x *= 0.55;
+  }
   // Hinterfeld-Zuspieler läuft während der Annahme ans Netz
   if (m.beach && plan.kind === 'receive') spot = toWorld(p.team, 0.6, 2);
   else if (p.role === 'S' && plan.kind === 'receive') spot = toWorld(p.team, 1.65, 1.3);
@@ -34,12 +39,14 @@ export function thinkPlayer(brain: TeamBrain, p: Player, out: Command[]): void {
   let takeOver = false;
   // Absicherung: ist der Mensch zuständig, rückt ein Mitspieler nach und übernimmt, falls der zu weit weg ist
   if (lead && m.isHuman(lead) && plan.backup === p.id && plan.kind !== 'block') {
-    takeOver = Math.hypot(lead.x - plan.x, lead.z - plan.z) > 1.5;
+    const left = (plan.tick - m.tick) / 60;
+    takeOver = !lead.pending && !lead.window && Math.hypot(lead.x - plan.x, lead.z - plan.z) > 1.5
+      && (arrivalTime(lead, lead.stats, plan.x, plan.z) > left || arrivalTime(p,p.stats,plan.x,plan.z) + 0.15 >= left);
     if (takeOver) spot = plan;
     else {
       // Auf der eigenen Seite des Treffpunkts absichern, auch wenn beide schon dort stehen.
       const d = Math.hypot(spot.x - plan.x, spot.z - plan.z) || 1;
-      const k = Math.min(1, 1.8 / d);
+      const k = Math.min(1, (plan.kind === 'attack' ? 3 : 2.35) / d);
       spot = { x: plan.x + (spot.x - plan.x) * k, z: plan.z + (spot.z - plan.z) * k };
     }
   }
@@ -64,7 +71,7 @@ function moveSupport(brain: TeamBrain, p: Player, x: number, z: number, out: Com
     // Kurz vorausblicken, damit sich kreuzende Laufwege früh genug trennen.
     const rx = p.x - q.x - q.vx * 0.1;
     const rz = p.z - q.z - q.vz * 0.1;
-    const gap = 1.7;
+    const gap = brain.m.beach ? 1.7 : id === brain.plan.primary || brain.m.isHuman(q) ? 2.15 : 1.95;
     const d2 = rx * rx + rz * rz;
     if (d2 >= gap * gap) continue;
     const d = Math.sqrt(d2);
@@ -117,7 +124,7 @@ function thinkBlock(brain: TeamBrain, p: Player, plan: Plan, out: Command[]): vo
   const m = brain.m;
   const side = sign(p.team);
   // Der nächste Blocker nimmt die Mitte, die anderen schliessen an
-  const order = plan.blockers.filter((id) => !m.isHuman(m.player(id))).sort((a, b) => Math.abs(m.player(a).x - plan.blockX) - Math.abs(m.player(b).x - plan.blockX));
+  const order = plan.blockers;
   const rank = order.indexOf(p.id);
   const offset = rank <= 0 ? 0 : Math.sign(p.x - plan.blockX || 1) * rank * 0.85;
   const x = plan.blockX + offset + plan.errX;

@@ -1,5 +1,10 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-20 – Block und Felddeckung
+
+- In der Halle übernehmen die beiden Vorderfeldspieler mit dem kürzesten Anlauf den Block. Der dritte deckt kurze Bälle ab. Auf Sand bleibt es bei einem Blocker.
+- Die Absicherung berücksichtigt die verbleibende Flugzeit und lässt für Annahme und Angriff mehr Platz. Wenn die Zeit knapp wird, bleibt der direkte Rettungsweg frei.
+
 ## 2026-12-20 – Training, Kader und Sunset Beach
 
 - Aufschläge laden nach dem Tutorial schneller. Frühe und späte Treffer sind riskanter. Ein im Netz hängen bleibender Aufschlag beendet den Ballwechsel unmittelbar.

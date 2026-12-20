@@ -49,6 +49,28 @@ it('die Absicherung lässt dem Menschen Platz und übernimmt bei zu grosser Dist
   expect(movement(m, p.id).dz).toBeGreaterThan(0);
   lead.x = 3;
   expect(movement(m, p.id)).toMatchObject(steer(p, 0, 6));
+  // Bei ausreichend Flugzeit hat der Mensch noch Zeit für die Annahme.
+  m.brains[0].plan.tick = m.tick + 90;
+  expect(movement(m,p.id).dz).toBeGreaterThan(0);
+});
+
+it.each([0,1] as const)('Team %i lässt beim gegnerischen Zuspiel einen Spieler zur Absicherung zurück', team => {
+  const m = rally();
+  const other = team === 0 ? 1 : 0;
+  const side = team === 0 ? 1 : -1;
+  const brain = m.brains[team];
+  const setter = other * 6;
+  m.lastShot = { kind:'set', team:other, playerId:setter, incoming:'bump' };
+  m.touches.register(other,setter);
+  Object.assign(m.ball, { x:0, y:3.6, z:-side });
+  m.launch(0,3,0);
+  brain.think();
+  m.tick += 40;
+  brain.think();
+  expect(brain.plan.kind).toBe('block');
+  expect(brain.plan.blockers).toHaveLength(2);
+  const cover = m.teamPlayers(team).find(p => Math.abs(p.z)<3 && !brain.plan.blockers.includes(p.id))!;
+  expect(movement(m,cover.id).dz * side).toBeGreaterThan(0);
 });
 
 it('Ballspieler und gemeinsamer Block behalten ihren direkten Laufweg', () => {
@@ -57,7 +79,7 @@ it('Ballspieler und gemeinsamer Block behalten ihren direkten Laufweg', () => {
   Object.assign(plan, { kind: 'receive', primary: 2, x: 0, z: 4 });
   Object.assign(m.player(1), { x: 0, z: 1.4 });
   expect(movement(m, 2)).toMatchObject(steer(m.player(2), 0, 4));
-  Object.assign(plan, { kind: 'block', primary: -1, blockers: [1, 2, 3], blockX: 0 });
+  Object.assign(plan, { kind: 'block', primary: -1, blockers: [2, 1], blockX: 0 });
   Object.assign(m.player(1), { x: -1, z: 0.55 });
   Object.assign(m.player(2), { x: 0, z: 0.55 });
   expect(movement(m, 1)).toMatchObject(steer(m.player(1), -0.85, 0.55));

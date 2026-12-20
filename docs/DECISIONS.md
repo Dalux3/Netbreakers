@@ -2,6 +2,8 @@
 
 ## 2026-12-20
 
+- Die frühere Zählung übersprang alle Spieler im Blockplan, selbst wenn der dritte Bot nur mitlief. Die zusätzliche Messung in `scripts/spacing.ts` zählt pro Mannschaft alle 100 ms einen engen Pulk, wenn ein Spieler mindestens zwei Mitspieler im Umkreis von 1,5 m hat. Nur Paare gleichzeitig springender Blocker sind ausgenommen. In zwölf Botspielen mit denselben Startwerten sank der Anteil von 3,79 % auf 1,26 %. Stichproben mit zwei springenden Blockern am Netz lagen bei 4,30 % bzw. 4,12 %.
+
 - Das schnellere Aufschlagfenster gilt für den Menschen nach dem Tutorial. Die Goldzone wächst mit dem Serve-Wert des Aufschlägers. Eine Berührung der Netzkante mit Überflug bleibt spielbar. Eine zweite Ballberührung des aufschlagenden Teams ist gesperrt.
 - Drei gültige Sprungaufschläge oder 1600 Spielmünzen schalten den Sprung frei. Ein vorhandener Jump Float enthält den Sprungaufschlag. Weitere Fähigkeiten brauchen je nach Stufe 4 bis 12 Einsätze im Training oder 1400 bis 8500 Spielmünzen. Alte Spielstände erhalten für neue Felder Standardwerte.
 - Ein Scout-Pack kostet 320 Spielmünzen und enthält genau ein neues Mitglied. Die Ziehungsgewichte entsprechen dem Kehrwert der Kaufpreise. Bei vollständigem Kader ist der Kauf gesperrt.

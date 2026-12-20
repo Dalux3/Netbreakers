@@ -169,16 +169,17 @@ export class TeamBrain {
     const high = this.seen.descendTo(3.05, sign(opp));
     if (!high) return;
     plan.kind = 'block';
-    plan.blockers = m.teamPlayers(this.team).filter((p) => isFrontRow(m, p)).map((p) => p.id);
-    if (m.beach) plan.blockers = [plan.blockers.reduce((a,b) =>
-      arrivalTime(m.player(a), m.player(a).stats, high.x, 0.55 * sign(this.team)) <=
-      arrivalTime(m.player(b), m.player(b).stats, high.x, 0.55 * sign(this.team)) ? a : b)];
     plan.blockX = high.x;
     plan.blockTick = this.seen.startTick + high.i;
     if (m.rng.chance(d.blockError)) {
       plan.blockX += (m.rng.chance(0.5) ? 1 : -1) * m.rng.range(1.2, 2.6);
       plan.jumpError += Math.round(m.rng.range(-14, 14));
     }
+    // Nur die beiden schnellsten Spieler schliessen den Block. Die Zuordnung
+    // bleibt während des Anlaufs stabil, auch wenn jemand die Mitte kreuzt.
+    const eta = (p: Player) => arrivalTime(p, p.stats, plan.blockX, 0.55 * sign(this.team));
+    plan.blockers = m.teamPlayers(this.team).filter(p => isFrontRow(m,p))
+      .sort((a,b) => eta(a) - eta(b)).slice(0, m.beach ? 1 : 2).map(p => p.id);
   }
 
   /** Spieler, den der Mensch als Nächstes steuern sollte (§5.4) */
@@ -192,7 +193,7 @@ export class TeamBrain {
     }
     if (plan.primary >= 0) return plan.primary;
     if (plan.kind === 'block') {
-      return plan.blockers.reduce((a, b) => (Math.abs(m.player(a).x - plan.blockX) <= Math.abs(m.player(b).x - plan.blockX) ? a : b));
+      return plan.blockers[0]!;
     }
     return -1;
   }
