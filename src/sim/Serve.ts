@@ -1,6 +1,6 @@
 import { scorePoint } from './Scoring';
 import { BALANCE } from '../data/balance';
-import { formationSpot, homeSpot, rotationSpot, toWorld } from './Formation';
+import { formationSpot, rotationSpot, toWorld } from './Formation';
 import type { Match } from './Match';
 import { other, sign, type TeamId } from './Rules';
 import { setAnim } from './Player';
@@ -17,8 +17,7 @@ export const serverOf = (m: Match, team: TeamId): number => team * 6 + m.rules.s
  */
 export function serveSpot(m: Match, p: Player): Point2 {
   if (p.id === serverOf(m, m.rules.serving)) return toWorld(p.team, 2.2, 9.7);
-  if (p.team === m.rules.serving) return homeSpot(m, p, 'serving');
-  return formationSpot('receive', p.team, rotationSpot(p.id % 6, m.rules.serverIndex[p.team]));
+  return formationSpot(p.team === m.rules.serving ? 'serving' : 'receive', p.team, rotationSpot(p.id % 6, m.rules.serverIndex[p.team]));
 }
 
 export function startServe(m: Match): void {
@@ -37,6 +36,7 @@ export function startServe(m: Match): void {
   m.touches.reset(team);
   for (const p of m.players) {
     p.window = p.pending = null;
+    p.moveX = p.moveZ = 0;
     p.stun = p.animLock = 0;
     setAnim(p, 'idle');
     Object.assign(p, { ...serveSpot(m, p), y: 0, vx: 0, vy: 0, vz: 0 });

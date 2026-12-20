@@ -53,12 +53,17 @@ export class Rules {
     return null;
   }
 
-  awardPoint(team: TeamId): { setOver: boolean; matchOver: boolean } {
-    this.points[team]++;
+  /** FIVB 7.6 und 12.2. Nur bei Aufschlagwechsel rotiert die annehmende Mannschaft. */
+  awardServe(team: TeamId): void {
     if (this.serving !== team) {
       this.serving = team;
       this.serverIndex[team] = (this.serverIndex[team] + 1) % 6;
     }
+  }
+
+  awardPoint(team: TeamId): { setOver: boolean; matchOver: boolean } {
+    this.points[team]++;
+    this.awardServe(team);
     const setOver = this.wins(this.points[team], this.points[other(team)]);
     if (setOver) {
       this.sets[team]++;
@@ -71,6 +76,7 @@ export class Rules {
   nextSet(toss?: TeamId): void {
     this.points = [0, 0];
     this.first = this.deciding && toss !== undefined ? toss : other(this.first);
+    this.serverIndex = [0,0];
     this.serving = this.first;
   }
 

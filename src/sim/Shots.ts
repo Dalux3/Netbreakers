@@ -1,5 +1,6 @@
 import { BALANCE } from '../data/balance';
 import { type Kick, solveVelocity, stepBall, copyBall, createBall } from './Ball';
+import { scorePoint } from './Scoring';
 import { teamTouches } from './Contacts';
 import { SET_SPOTS, toWorld } from './Formation';
 import type { Match } from './Match';
@@ -94,6 +95,11 @@ const statFactor = (v: number): number => 1.55 - v / 22;
 /** Ablauf eines Ballkontakts: Zählung, Fähigkeiten, Abschlag, Ereignisse */
 export function performContact(m: Match, p: Player, pc: PendingContact, quality: Quality, lob: boolean): void {
   const before = teamTouches(m, p);
+  // Auch direkte Kontakte ausserhalb der Eingabefenster müssen gültig sein.
+  if(m.lastShot?.kind==='serve' && m.lastShot.team===p.team)
+    return scorePoint(m,other(p.team),'error','SERVICE FAULT');
+  const fault=m.touches.register(p.team,p.id);
+  if(fault) return scorePoint(m,other(p.team),'error',fault==='double'?'DOUBLE CONTACT':'FOUR HITS');
   const incoming = m.lastShot && m.lastShot.team !== p.team ? m.lastShot.kind : null;
   if (m.abilities.isAwakened(p.team)) quality = 'perfect';
   if (pc.kind === 'spike' && m.nextPerfect[p.team]) quality = 'perfect';
@@ -107,7 +113,6 @@ export function performContact(m: Match, p: Player, pc: PendingContact, quality:
 
   // Am äusseren Zielrand bewusst über die Hände ins Aus spielen.
   m.toolSide = m.isHuman(p) && pc.kind === 'spike' && !lob && pc.aim && Math.abs(pc.aim.x) >= BALANCE.tactics.edge ? Math.sign(pc.aim.x) : 0;
-  m.touches.register(p.team, p.id);
   m.lastShot = { team: p.team, kind: s.kind, playerId: p.id, incoming };
   m.attack = null;
   m.decoy = m.pull = null;
@@ -229,8 +234,8 @@ export function serveShot(m: Match, p: Player, power: number, jumped: boolean, a
   const opp = other(p.team);
   const side = sign(opp);
   const s = shot('serve', q, aim.x, B.radius, aim.z);
-  s.speed = S.base + power * S.perPower + (jumped ? S.jumpBonus : 0) + stats.serve * 0.15;
-  m.ball.y = jumped ? p.y + 2.35 : 2.35;
+  s.speed = S.base + S.bonus[q] + (jumped ? S.jumpBonus : 0) + stats.serve * 0.15;
+  m.ball.y = 2.35 + (jumped ? p.y : 0) + (q==='perfect' ? .28 : 0);
   scatter(m, s, { perfect: 0.25, good: 0.65, ok: 1.25 }[q] * (jumped ? 1.5 : 1) * statFactor(stats.serve));
   if (power > 0.86) s.tz += side * (power - 0.86) * 30;
   if (power < 0.55 && !m.abilities.isAwakened(p.team)) {

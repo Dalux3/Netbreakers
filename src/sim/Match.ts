@@ -241,8 +241,7 @@ export class Match {
     if (hovering && !b.hover) this.pred.compute(b, this.tick);
     this.rallyTicks++;
     this.stepPull();
-    const side: TeamId = b.z > 0 ? 0 : 1;
-    if (side !== this.touches.side) this.touches.reset(side);
+    // Erst ein gegnerischer Kontakt setzt die Zählung zurück, kein Überflug.
     if (hit === 'net' || hit === 'netcord') {
       this.events.emit('netHit', { x: b.x, y: b.y, z: b.z });
       this.refresh();

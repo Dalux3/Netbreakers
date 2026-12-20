@@ -34,6 +34,7 @@ export function scorePoint(m: Match, winner: TeamId, reason: PointReason, detail
   m.abilities.gainSpirit(winner, BALANCE.spirit.point);
 
   const ball = { x: m.ball.x, z: m.ball.z };
+  if (m.practice) m.rules.awardServe(winner);
   const result = m.practice ? { setOver: false, matchOver: false } : m.rules.awardPoint(winner);
   const behind = m.rules.points[loser] - m.rules.points[winner];
   rec.maxDeficit = Math.max(rec.maxDeficit, behind);

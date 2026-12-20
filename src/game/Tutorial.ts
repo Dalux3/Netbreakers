@@ -7,8 +7,6 @@ import type { TeamId } from '../sim/Rules';
 export type Lesson = 'serve' | 'receive' | 'attack' | 'block' | 'match';
 
 const ORDER: Lesson[] = ['serve', 'receive', 'attack', 'block', 'match'];
-/** Welches Team in der jeweiligen Lektion aufschlägt */
-const SERVER: Record<Lesson, TeamId> = { serve: 0, receive: 1, attack: 1, block: 0, match: 1 };
 /** Nach so vielen Ballwechseln geht es auch ohne Erfolg weiter: niemand bleibt hängen */
 const MAX_TRIES = 6;
 
@@ -19,6 +17,7 @@ export class Tutorial {
   private tries = 0;
   private solved = false;
   private spiked = false;
+  private ownServe = false;
   private points = 0;
   private opponent;
 
@@ -37,7 +36,8 @@ export class Tutorial {
     m.events.on('contact', (e) => {
       const mine = m.isHuman(m.player(e.playerId));
       if (!m.guaranteeSpike) this.spiked = true;
-      if (this.lesson === 'serve' && e.team === 1) this.solve();
+      if (e.kind === 'serve') this.ownServe = e.team === 0;
+      if (this.lesson === 'serve' && this.ownServe && e.team === 1) this.solve();
       if (this.lesson === 'receive' && mine && e.kind === 'bump') this.solve();
       if (this.lesson === 'attack' && mine && e.kind === 'spike') this.solve();
     });
@@ -60,9 +60,9 @@ export class Tutorial {
       if (this.points >= 3) m.assist = 1.6;
       return;
     }
-    if (this.lesson === 'serve' && winner === 0) this.solve();
+    if (this.lesson === 'serve' && this.ownServe && winner === 0) this.solve();
+    this.ownServe = false;
     if (this.solved || ++this.tries >= MAX_TRIES) this.next();
-    m.rules.serving = SERVER[this.lesson];
   }
 
   private next(): void {
@@ -73,6 +73,7 @@ export class Tutorial {
     if (this.lesson !== 'match') return;
     m.practice = false;
     m.rules.points = [0, 0];
+    m.rules.serverIndex=[0,0];
     m.teams[1].difficulty = this.opponent;
     m.assist = 2;
     this.hint = TEXTS.tutorial.match;
@@ -85,8 +86,12 @@ export class Tutorial {
     const t = TEXTS.tutorial;
     const p = m.player(m.control.playerId);
     const out: Command[] = [];
-    this.hint = t[this.lesson];
-    if (m.phase !== 'rally') return out;
+    this.hint = this.solved || m.phase==='point' || (this.lesson==='serve' && m.phase==='rally') ? '' : t[this.lesson];
+    if (m.phase==='serve' && m.rules.serving===1 && this.lesson==='serve')
+      this.hint='1/4 · Win the rally to serve again';
+    if (m.phase==='serve' && m.rules.serving===0 && this.lesson!=='serve')
+      this.hint = (ORDER.indexOf(this.lesson)+1)+'/4 · Serve first · Release {action} on gold';
+    if (m.phase !== 'rally' || this.solved) return out;
     if (this.lesson === 'attack') {
       const attacking = m.touches.side === 0 && m.touches.count === 2 && m.setPlan?.team === 0;
       if (attacking && !this.spiked && !m.abilities.state[0].armed[0] && m.abilities.ready(0, 0)) out.push({ type: 'ability', team: 0, slot: 0 });
