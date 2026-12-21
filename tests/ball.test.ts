@@ -19,8 +19,8 @@ describe('Ballphysik (§4)', () => {
     const p = new Prediction().compute(b, 0);
     for (let i = 1; i <= p.n; i++) {
       stepBall(b);
-      expect(b.x).toBeCloseTo(p.xs[i]!, 4);
-      expect(b.y).toBeCloseTo(p.ys[i]!, 4);
+      expect(b.x).toBeCloseTo(p.xs[i], 4);
+      expect(b.y).toBeCloseTo(p.ys[i], 4);
     }
     expect(b.y).toBeCloseTo(0.105, 3);
   });

@@ -1,3 +1,4 @@
+import { required } from '../../../core/required';
 import { drawCutIn } from './CutIn';
 
 /** Bildschirm-Effekte als DOM/CSS: Impact-Frame, Speedlines, Schnitte, Augen-Einblendung, Letterbox, Tönung, Schriftzug */
@@ -23,7 +24,7 @@ export class ScreenFX {
   private cutLeft = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
-    this.root = document.getElementById('fx')!;
+    this.root = required(document.getElementById('fx'), "document.getElementById('fx')");
     const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string): HTMLElementTagNameMap[K] => {
       const e = document.createElement(tag);
       e.className = cls;
@@ -47,7 +48,10 @@ export class ScreenFX {
   flash(color: string, seconds = 0.25): void {
     if (this.calm) return;
     this.flashEl.style.background = color;
-    this.flashEl.animate([{ opacity: 0.52 }, { opacity: 0 }], { duration: Math.min(seconds,0.05) * 1000, easing: 'ease-out' });
+    this.flashEl.animate([{ opacity: 0.52 }, { opacity: 0 }], {
+      duration: Math.min(seconds, 0.05) * 1000,
+      easing: 'ease-out',
+    });
   }
 
   /** Kurzer Doppelschlag aus Inversion und hartem Schwarz-Weiss (einmalig, kein Stroboskop) */
@@ -82,7 +86,11 @@ export class ScreenFX {
       this.root.append(cut);
       const at = (x: number, y: number): string => `rotate(${angle}deg) scale(${x}, ${y})`;
       cut.animate(
-        [{ transform: at(0, 1), opacity: 1 }, { transform: at(1, 1), opacity: 1, offset: 0.3 }, { transform: at(1.1, 0.05), opacity: 0 }],
+        [
+          { transform: at(0, 1), opacity: 1 },
+          { transform: at(1, 1), opacity: 1, offset: 0.3 },
+          { transform: at(1.1, 0.05), opacity: 0 },
+        ],
         { duration: 340, delay: i * 70, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' },
       ).onfinish = () => cut.remove();
     }
@@ -109,7 +117,7 @@ export class ScreenFX {
     this.titleEl.classList.remove('on');
     void this.titleEl.offsetWidth;
     this.titleEl.classList.add('on');
-    this.titleLeft = Math.min(0.6,seconds);
+    this.titleLeft = Math.min(0.6, seconds);
   }
 
   clear(): void {
@@ -147,7 +155,7 @@ export class ScreenFX {
     this.lineClock = 1 / 14;
     const w = (c.width = Math.round(window.innerWidth / 1.5));
     const h = (c.height = Math.round(window.innerHeight / 1.5));
-    const g = c.getContext('2d')!;
+    const g = required(c.getContext('2d'), "c.getContext('2d')");
     g.globalAlpha = Math.min(0.9, this.linesLeft * 5);
     const R = Math.hypot(w, h) / 2;
     for (let i = 0; i < 110; i++) {

@@ -23,7 +23,26 @@ export interface Pose {
   sR: number;
 }
 
-export const base = (): Pose => ({ y: 0, pitch: 0, spine: 0.08, twist: 0, head: 0, aLx: -0.15, aLz: 0.18, aRx: -0.15, aRz: -0.18, fL: -0.35, fR: -0.35, fLz: 0, fRz: 0, lL: -0.12, lR: -0.12, lz: 0.05, sL: 0.22, sR: 0.22 });
+export const base = (): Pose => ({
+  y: 0,
+  pitch: 0,
+  spine: 0.08,
+  twist: 0,
+  head: 0,
+  aLx: -0.15,
+  aLz: 0.18,
+  aRx: -0.15,
+  aRz: -0.18,
+  fL: -0.35,
+  fR: -0.35,
+  fLz: 0,
+  fRz: 0,
+  lL: -0.12,
+  lR: -0.12,
+  lz: 0.05,
+  sL: 0.22,
+  sR: 0.22,
+});
 export const both = (p: Pose, ax: number, az: number, f: number): void => {
   p.aLx = p.aRx = ax;
   p.aLz = az;

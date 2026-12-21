@@ -1,3 +1,4 @@
+import { required } from '../core/required';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { glow, toon } from './ToonMaterials';
@@ -13,7 +14,17 @@ export class GeoBuilder {
     this.lists.set(key, list);
   }
 
-  box(color: string, w: number, h: number, d: number, x: number, y: number, z: number, kind: 'toon' | 'basic' | 'glow' = 'toon', ry = 0): void {
+  box(
+    color: string,
+    w: number,
+    h: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    kind: 'toon' | 'basic' | 'glow' = 'toon',
+    ry = 0,
+  ): void {
     const g = new THREE.BoxGeometry(w, h, d);
     if (ry) g.rotateY(ry);
     this.add(g.translate(x, y, z), color, kind);
@@ -22,8 +33,13 @@ export class GeoBuilder {
   build(group: THREE.Group): void {
     for (const [key, list] of this.lists) {
       const [kind, color] = key.split('|') as [string, string];
-      const mat = kind === 'toon' ? toon(color) : kind === 'glow' ? glow(color, 0.55) : new THREE.MeshBasicMaterial({ color });
-      group.add(new THREE.Mesh(mergeGeometries(list)!, mat));
+      const mat =
+        kind === 'toon'
+          ? toon(color)
+          : kind === 'glow'
+            ? glow(color, 0.55)
+            : new THREE.MeshBasicMaterial({ color });
+      group.add(new THREE.Mesh(required(mergeGeometries(list), 'merged geometry'), mat));
     }
   }
 }

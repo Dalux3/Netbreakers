@@ -18,7 +18,10 @@ export class AudioManager {
     const unlock = (): void => this.unlock();
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
-    document.addEventListener('visibilitychange', () => void (document.hidden ? this.ctx?.suspend() : this.ctx?.resume()));
+    document.addEventListener(
+      'visibilitychange',
+      () => void (document.hidden ? this.ctx?.suspend() : this.ctx?.resume()),
+    );
   }
 
   /** Browser erlauben Ton erst nach einer Eingabe */
@@ -53,11 +56,12 @@ export class AudioManager {
   }
 
   private async loadFiles(): Promise<void> {
+    if (!this.ctx) return;
     try {
       const ids = (await (await fetch('audio/manifest.json')).json()) as string[];
       for (const id of ids) {
         const data = await (await fetch(`audio/${id}.mp3`)).arrayBuffer();
-        this.files.set(id, await this.ctx!.decodeAudioData(data));
+        this.files.set(id, await this.ctx.decodeAudioData(data));
       }
     } catch {
       // ohne Dateien bleiben die Platzhalter
@@ -66,35 +70,38 @@ export class AudioManager {
 
   setVolumes(music: number, sfx: number): void {
     this.volumes = { music, sfx };
-    if (this.musicBus) this.musicBus.gain.setTargetAtTime(music * 0.42, this.ctx!.currentTime, 0.02);
-    if (this.sfx) this.sfx.gain.setTargetAtTime(sfx * 0.85, this.ctx!.currentTime, 0.02);
+    if (!this.ctx) return;
+    if (this.musicBus) this.musicBus.gain.setTargetAtTime(music * 0.42, this.ctx.currentTime, 0.02);
+    if (this.sfx) this.sfx.gain.setTargetAtTime(sfx * 0.85, this.ctx.currentTime, 0.02);
   }
 
   play(id: string, pitch = 1): void {
-    if (!this.synth || this.ctx!.state !== 'running') return;
+    if (!this.synth || !this.sfx || this.ctx?.state !== 'running') return;
     const file = this.files.get(id);
     if (file) {
-      const s = this.ctx!.createBufferSource();
+      const s = this.ctx.createBufferSource();
       s.buffer = file;
       s.playbackRate.value = pitch;
-      s.connect(this.sfx!);
+      s.connect(this.sfx);
       s.start();
     } else SOUNDS[id]?.(this.synth, pitch);
   }
 
-  drums(on:boolean):void { if (this.music) this.music.fire = on; }
+  drums(on: boolean): void {
+    if (this.music) this.music.fire = on;
+  }
 
-  climax():void {
+  climax(): void {
     if (!this.ctx || !this.master || !this.synth) return;
     const t = this.ctx.currentTime;
     const gain = this.master.gain;
     gain.cancelScheduledValues(t);
-    gain.setValueAtTime(1,t);
-    gain.linearRampToValueAtTime(0,t+0.015);
-    gain.setValueAtTime(0,t+0.26);
-    gain.linearRampToValueAtTime(1,t+0.29);
-    this.synth.tone(165,0.72,'sine',0.95,31,0.29);
-    this.synth.noise(0.85,4500,0.85,'lowpass',180,0.29);
+    gain.setValueAtTime(1, t);
+    gain.linearRampToValueAtTime(0, t + 0.015);
+    gain.setValueAtTime(0, t + 0.26);
+    gain.linearRampToValueAtTime(1, t + 0.29);
+    this.synth.tone(165, 0.72, 'sine', 0.95, 31, 0.29);
+    this.synth.noise(0.85, 4500, 0.85, 'lowpass', 180, 0.29);
   }
 
   private crowdBase = 0;
@@ -114,7 +121,7 @@ export class AudioManager {
   /** Publikum schwillt in langen Ballwechseln an (§11) */
   swell(extra: number): void {
     const level = this.crowdBase && this.crowdBase + extra;
-    this.crowd?.gain.setTargetAtTime(level * 0.12, this.ctx!.currentTime, 0.4);
+    if (this.ctx) this.crowd?.gain.setTargetAtTime(level * 0.12, this.ctx.currentTime, 0.4);
   }
 
   /** Ultimate: Musik und Publikum kurz ganz still */
@@ -125,8 +132,8 @@ export class AudioManager {
     g.cancelScheduledValues(t);
     g.setTargetAtTime(0, t, 0.05);
     g.setTargetAtTime(this.volumes.music * 0.42, t + seconds, 0.4);
-    this.crowd?.gain.setTargetAtTime(0, t, 0.05);
-    this.crowd?.gain.setTargetAtTime(this.crowdBase * 0.12, t + seconds, 0.4);
+    if (this.ctx) this.crowd?.gain.setTargetAtTime(0, t, 0.05);
+    if (this.ctx) this.crowd?.gain.setTargetAtTime(this.crowdBase * 0.12, t + seconds, 0.4);
   }
 }
 

@@ -20,7 +20,7 @@ export class Rng {
     return this.next() < p;
   }
   pick<T>(list: readonly T[]): T {
-    return list[this.int(list.length)]!;
+    return list[this.int(list.length)];
   }
   /** Standardnormalverteilt (Box-Muller). */
   gauss(): number {

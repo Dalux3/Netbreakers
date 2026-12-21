@@ -1,3 +1,4 @@
+import { required } from '../../core/required';
 import { ability, type AbilityDef, type Slot } from '../../data/abilities';
 import { BALANCE } from '../../data/balance';
 import type { Match } from '../Match';
@@ -20,10 +21,20 @@ export interface TeamAbilities {
   uses: Record<string, number>;
 }
 
-const fresh = (): TeamAbilities => ({ cooldown: [0, 0, 0, 0], armed: [false, false, false, false], spirit: 0, awakened: false, palms: 0, shield: 0, usedAttack: null, uses: {} });
+const fresh = (): TeamAbilities => ({
+  cooldown: [0, 0, 0, 0],
+  armed: [false, false, false, false],
+  spirit: 0,
+  awakened: false,
+  palms: 0,
+  shield: 0,
+  usedAttack: null,
+  uses: {},
+});
 
 export const potency = (level: number): number => 1 + (level - 1) * 0.07;
-export const cooldownFor = (d: AbilityDef, level: number): number => Math.max(1, d.cd - Math.floor((level - 1) / 2));
+export const cooldownFor = (d: AbilityDef, level: number): number =>
+  Math.max(1, d.cd - Math.floor((level - 1) / 2));
 
 /** Slots, Cooldowns in Ballwechseln, Spirit-Leiste, Tier-Konter (§7.1) */
 export class AbilitySystem {
@@ -55,7 +66,7 @@ export class AbilitySystem {
     if (s.armed[slot]) s.armed[slot] = false;
     else if (this.ready(team, slot)) {
       s.armed[slot] = true;
-      const d = this.def(team, slot)!;
+      const d = required(this.def(team, slot), 'this.def(team, slot)');
       this.m.events.emit('abilityArmed', { id: d.id, team });
       this.afterArm(team);
     }
@@ -66,7 +77,7 @@ export class AbilitySystem {
     for (let slot = 0; slot < 4; slot++) {
       if (!this.state[team].armed[slot]) continue;
       const def = this.def(team, slot);
-      if (def) out.push({ slot, def, fx: EFFECTS[def.id]! });
+      if (def) out.push({ slot, def, fx: EFFECTS[def.id] });
     }
     return out;
   }
@@ -85,7 +96,7 @@ export class AbilitySystem {
 
   private spend(team: TeamId, slot: number, p: Player): AbilityEffect {
     const s = this.state[team];
-    const d = this.def(team, slot)!;
+    const d = required(this.def(team, slot), 'this.def(team, slot)');
     const level = this.level(team, slot);
     s.armed[slot] = false;
     if (!this.free) {
@@ -95,7 +106,7 @@ export class AbilitySystem {
     s.uses[d.id] = (s.uses[d.id] ?? 0) + 1;
     this.m.teams[team].record.abilityUses++;
     this.m.events.emit('ability', { id: d.id, team, playerId: p.id, level });
-    const fx = EFFECTS[d.id]!;
+    const fx = EFFECTS[d.id];
     if (fx.rally === 'awakened') s.awakened = true;
     if (fx.rally === 'palms') s.palms = d.tier;
     if (d.slot === 2 || fx.rally === 'palms') s.shield = Math.max(s.shield, d.tier);
@@ -116,12 +127,28 @@ export class AbilitySystem {
       const fx = this.spend(team, slot, p);
       const level = this.level(team, slot);
       fx.apply?.({ match: this.m, player: p, level, k: potency(level), shot });
-      const sure = def.id === 'powerSpike' && this.m.guaranteeSpike && shot.kind === 'spike' && this.m.isHuman(p);
-      if (sure) Object.assign(shot, { lob: false, apex: 0, clearNet: true, tx: shot.tx > 0 ? 3.2 : -3.2, tz: -6.5, ty: 0.1 });
+      const sure =
+        def.id === 'powerSpike' && this.m.guaranteeSpike && shot.kind === 'spike' && this.m.isHuman(p);
+      if (sure)
+        Object.assign(shot, {
+          lob: false,
+          apex: 0,
+          clearNet: true,
+          tx: shot.tx > 0 ? 3.2 : -3.2,
+          tz: -6.5,
+          ty: 0.1,
+        });
       if (shot.kind === 'serve' || shot.kind === 'spike') {
         if (def.slot !== 2) {
           this.state[team].usedAttack = def.id;
-          if (def.trigger !== 'any') this.m.attack = { team, abilityId: def.id, tier: def.tier, unblockable: def.id === 'deadSerious', level };
+          if (def.trigger !== 'any')
+            this.m.attack = {
+              team,
+              abilityId: def.id,
+              tier: def.tier,
+              unblockable: def.id === 'deadSerious',
+              level,
+            };
           if (sure) {
             this.m.attack = { team, abilityId: def.id, tier: 5, unblockable: true, level };
             this.m.guaranteeSpike = false;
@@ -146,7 +173,13 @@ export class AbilitySystem {
   /** Fähigkeiten mit onIncoming greifen auch, wenn sie erst während des Flugs aktiviert werden */
   private afterArm(team: TeamId): void {
     const shot = this.m.lastShot;
-    if (this.m.phase !== 'rally' || !shot || shot.team === team || (shot.kind !== 'spike' && shot.kind !== 'serve')) return;
+    if (
+      this.m.phase !== 'rally' ||
+      !shot ||
+      shot.team === team ||
+      (shot.kind !== 'spike' && shot.kind !== 'serve')
+    )
+      return;
     for (const { slot, fx } of this.armedList(team)) {
       if (!fx.onIncoming?.(this.m, team, this.level(team, slot))) continue;
       this.spend(team, slot, this.m.player(team * this.m.size));
@@ -180,21 +213,46 @@ export class AbilitySystem {
       if (!m.lastShot || m.lastShot.team === team || m.teamPlayers(team).some((p) => p.pending)) continue;
       // Bälle, die ins Aus fliegen, nicht automatisch retten
       if (!m.pred.landsIn) continue;
-      const p = m.teamPlayers(team).find((x) => x.window && x.window.kind === 'bump' && Math.abs(x.window.tick - m.tick) <= 1);
-      if (p) p.pending = { ...p.window!, err: 0, pressTick: m.tick, runTick: Math.max(m.tick, p.window!.tick), aim: null, released: false, auto: 'good' };
+      const p = m
+        .teamPlayers(team)
+        .find((x) => x.window && x.window.kind === 'bump' && Math.abs(x.window.tick - m.tick) <= 1);
+      if (p?.window)
+        p.pending = {
+          ...p.window,
+          err: 0,
+          pressTick: m.tick,
+          runTick: Math.max(m.tick, p.window.tick),
+          aim: null,
+          released: false,
+          auto: 'good',
+        };
     }
   }
 
   /** Tier-Konter: gelingt die Abwehr des laufenden Fähigkeiten-Angriffs? */
   defend(p: Player, q: Quality): boolean {
-    const attack = this.m.attack!;
+    const attack = this.m.attack;
+    if (!attack) return true;
     const s = this.state[p.team];
     // Thousand Palms liegt im Ultimate-Slot, schützt aber schon beim ersten Kontakt
     const armed = this.armedList(p.team).filter((a) => a.def.slot === 2 || a.fx.rally === 'palms');
     const shield = Math.max(s.shield, s.palms, ...armed.map((a) => a.def.tier));
-    const ok = resolveCounter(this.m.rng.next(), attack.tier, shield, q, p.stats.reception, attack.unblockable);
+    const ok = resolveCounter(
+      this.m.rng.next(),
+      attack.tier,
+      shield,
+      q,
+      p.stats.reception,
+      attack.unblockable,
+    );
     if (ok) this.gainSpirit(p.team, BALANCE.spirit.defense);
-    this.m.events.emit('abilityImpact', { id: attack.abilityId, team: attack.team, x: this.m.ball.x, z: this.m.ball.z, defended: ok });
+    this.m.events.emit('abilityImpact', {
+      id: attack.abilityId,
+      team: attack.team,
+      x: this.m.ball.x,
+      z: this.m.ball.z,
+      defended: ok,
+    });
     s.usedAttack = null;
     return ok;
   }
@@ -217,7 +275,7 @@ export class AbilitySystem {
     s.spirit = Math.min(100, s.spirit + n);
     if (s.spirit === 100) {
       this.m.momentum.charge(team);
-      if (!this.def(team,3)) s.spirit = 0;
+      if (!this.def(team, 3)) s.spirit = 0;
     }
   }
 
@@ -242,14 +300,21 @@ export class AbilitySystem {
   }
 }
 
-export function resolveCounter(roll: number, attackTier: number, shield: number, q: Quality, reception: number, unblockable: boolean): boolean {
+export function resolveCounter(
+  roll: number,
+  attackTier: number,
+  shield: number,
+  q: Quality,
+  reception: number,
+  unblockable: boolean,
+): boolean {
   if (unblockable) return shield >= 5;
   if (shield > 0) {
     if (shield >= attackTier) return true;
-    if (attackTier === 4 && roll < BALANCE.tierFourRescue[shield]!) return true;
+    if (attackTier === 4 && roll < BALANCE.tierFourRescue[shield]) return true;
     if (shield === attackTier - 1 && roll < 0.5) return true;
   }
   // Auch mit zu schwacher Fähigkeit bleibt die PERFECT-Chance: eine Abwehr-Fähigkeit schadet nie
   if (q !== 'perfect') return false;
-  return roll < BALANCE.abilityDefense[attackTier]! * Math.min(1.1, 0.75 + reception / 40);
+  return roll < BALANCE.abilityDefense[attackTier] * Math.min(1.1, 0.75 + reception / 40);
 }

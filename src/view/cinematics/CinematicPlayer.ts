@@ -1,3 +1,4 @@
+import { required } from '../../core/required';
 import * as THREE from 'three';
 import { audio } from '../../audio/AudioManager';
 import type { TimeScale } from '../../core/TimeScale';
@@ -53,7 +54,9 @@ export class CinematicPlayer {
 
   constructor(private s: Stage) {}
 
-  setBatch(batch: CharacterBatch): void { this.s.batch = batch; }
+  setBatch(batch: CharacterBatch): void {
+    this.s.batch = batch;
+  }
 
   get busy(): boolean {
     return this.active !== null;
@@ -62,12 +65,21 @@ export class CinematicPlayer {
   /** Bei Nahaufnahmen ist nur dieser Spieler zu sehen (-1 = alle) */
   get heroShot(): boolean {
     const a = this.active;
-    return !!a && !a.quiet && !a.released && (a.preset.start.includes('palms') || a.preset.start.includes('spirit'));
+    return (
+      !!a &&
+      !a.quiet &&
+      !a.released &&
+      (a.preset.start.includes('palms') || a.preset.start.includes('spirit'))
+    );
   }
 
   get solo(): number {
-    if (this.heroShot) return this.active!.player;
-    return this.active && !this.active.quiet && (this.active.preset.camera === 'sky' || (!this.active.released && this.active.preset.camera === 'face')) ? this.active.player : -1;
+    if (this.heroShot) return required(this.active, 'this.active').player;
+    return this.active &&
+      !this.active.quiet &&
+      (this.active.preset.camera === 'sky' || (!this.active.released && this.active.preset.camera === 'face'))
+      ? this.active.player
+      : -1;
   }
 
   /** Spieler, der gerade seine Fähigkeiten-Pose zeigt */
@@ -82,7 +94,9 @@ export class CinematicPlayer {
   /** Die Kamera steht vor dem Spieler, das Netz wäre im Weg */
   get frontal(): boolean {
     const a = this.active;
-    return this.heroShot || !!a && !a.released && !a.quiet && ['face', 'low', 'orbit'].includes(a.preset.camera);
+    return (
+      this.heroShot || (!!a && !a.released && !a.quiet && ['face', 'low', 'orbit'].includes(a.preset.camera))
+    );
   }
 
   play(id: string, player: number, level: number, enemy: boolean): void {
@@ -97,7 +111,18 @@ export class CinematicPlayer {
     const quiet = this.mode === 'off';
     const k = short ? 0.4 : 1;
     const release = quiet ? 0 : preset.anticipation * k;
-    this.active = { preset, player, side: player < 6 ? 1 : -1, tier: def.tier, t: 0, release, end: release + (quiet ? 0 : preset.after * k), released: false, quiet, level };
+    this.active = {
+      preset,
+      player,
+      side: player < 6 ? 1 : -1,
+      tier: def.tier,
+      t: 0,
+      release,
+      end: release + (quiet ? 0 : preset.after * k),
+      released: false,
+      quiet,
+      level,
+    };
     const { screen, director, timeScale } = this.s;
     screen.title(def.name, preset.color, quiet ? 1 : release + 0.7, enemy);
     if (quiet) return this.doRelease();
@@ -117,7 +142,7 @@ export class CinematicPlayer {
     const { effects, screen, batch } = this.s;
     const { color, camera } = a.preset;
     const follow = (): THREE.Vector3 => this.position(a.player);
-    if (a.tier >= 2) eyeGlint(effects, batch.rigs[a.player]!.face, color, a.release + 0.25);
+    if (a.tier >= 2) eyeGlint(effects, batch.rigs[a.player].face, color, a.release + 0.25);
     if (a.tier < 3 || camera === 'face') return;
     screen.cutIn(color, a.release, enemy);
     debris(effects, follow, color, a.release + 0.6);
@@ -125,16 +150,20 @@ export class CinematicPlayer {
   }
 
   private position(player: number): THREE.Vector3 {
-    return this.s.batch.rigs[player]!.root.position;
+    return this.s.batch.rigs[player].root.position;
   }
 
   private doRelease(): void {
-    const a = this.active!;
+    const a = required(this.active, 'this.active');
     a.released = true;
     const p = a.preset;
     const { screen, director, timeScale, trail, particles } = this.s;
     audio.play(p.sound.hit);
-    trail.style(p.trail.color, p.trail.width * (1 + (a.level >= 3 ? 0.3 : 0) + (a.level >= 5 ? 0.3 : 0)), 2.2);
+    trail.style(
+      p.trail.color,
+      p.trail.width * (1 + (a.level >= 3 ? 0.3 : 0) + (a.level >= 5 ? 0.3 : 0)),
+      2.2,
+    );
     this.travel = { left: 1.4, preset: p };
     if (a.quiet) return;
     this.s.arena.scenery.visible = true;
@@ -161,7 +190,13 @@ export class CinematicPlayer {
     this.travel.left = 0;
     effects.shockwave(x, z, p.color, defended ? 2.4 : 4.5);
     effects.shockwave(x, z, '#ffffff', defended ? 1.4 : 2.6, 0.35, 0.08);
-    particles.burst(x, y, z, { ...STYLE[p.particles], color: defended ? '#ffffff' : p.color, count: 40, speed: 5, up: 2 });
+    particles.burst(x, y, z, {
+      ...STYLE[p.particles],
+      color: defended ? '#ffffff' : p.color,
+      count: 40,
+      speed: 5,
+      up: 2,
+    });
     particles.burst(x, 0.1, z, { ...STYLE.dust, color: '#d8c8aa', count: 18, spread: 0.8 });
     if (this.mode === 'off') return;
     impactStar(effects, { x, y: y + 0.4, z }, p.color, defended ? 2.2 : 3.4);
@@ -184,7 +219,15 @@ export class CinematicPlayer {
       case 'aura':
         effects.aura(follow, color, life, 1);
         // dunkle Aussenaura im Farbton der Fähigkeit, auch wenn die Kosmetik die Flamme umfärbt
-        if (strong) effects.aura(follow, `#${new THREE.Color(p.color).multiplyScalar(0.14).getHexString()}`, life, 1.35, 0.78, 0);
+        if (strong)
+          effects.aura(
+            follow,
+            `#${new THREE.Color(p.color).multiplyScalar(0.14).getHexString()}`,
+            life,
+            1.35,
+            0.78,
+            0,
+          );
         if ((a?.level ?? 1) >= 5) effects.shockwave(at.x, at.z, color, 3, 0.9);
         break;
       case 'dome':
@@ -194,7 +237,14 @@ export class CinematicPlayer {
         props.wall(effects, at.x, side * 0.2, color, life);
         break;
       case 'dragon':
-        props.dragon(effects, at.clone().setY(at.y + 1), color, life,side,a?.released?this.s.ball:undefined);
+        props.dragon(
+          effects,
+          at.clone().setY(at.y + 1),
+          color,
+          life,
+          side,
+          a?.released ? this.s.ball : undefined,
+        );
         break;
       case 'blackhole':
         props.blackHole(effects, () => (a?.released ? this.s.ball() : at.clone().setY(3.2)), life);
@@ -212,12 +262,13 @@ export class CinematicPlayer {
         props.clouds(effects, '#fff6e0', false, life);
         break;
       case 'split':
-        props.fissure(effects,at.x,side);
+        props.fissure(effects, at.x, side);
         props.clouds(effects, '#e8ecf5', true, 2.6, 5.6);
         break;
       case 'storm':
         props.clouds(effects, '#39405c', false, life + 0.5, 7.5);
-        for (let i = 0; i < 4; i++) this.bolt(new THREE.Vector3((Math.random() - 0.5) * 12, 0, -3 - Math.random() * 6), p.color, 0.7);
+        for (let i = 0; i < 4; i++)
+          this.bolt(new THREE.Vector3((Math.random() - 0.5) * 12, 0, -3 - Math.random() * 6), p.color, 0.7);
         break;
       case 'crater':
         props.crater(effects, at.x, at.z);
@@ -226,7 +277,10 @@ export class CinematicPlayer {
         // Hintergrund wird zu flachen Farbflächen
         this.s.arena.scenery.visible = false;
         this.s.scene.background = new THREE.Color('#e9e4da');
-        const slab = new THREE.Mesh(new THREE.PlaneGeometry(60, 5), new THREE.MeshBasicMaterial({ color: '#15101a' }));
+        const slab = new THREE.Mesh(
+          new THREE.PlaneGeometry(60, 5),
+          new THREE.MeshBasicMaterial({ color: '#15101a' }),
+        );
         slab.position.set(at.x, 1, at.z + side * 6 * -1);
         slab.rotation.z = 0.22;
         effects.add(slab, a?.release ?? 1);
@@ -253,13 +307,25 @@ export class CinematicPlayer {
         break;
       }
       case 'sparks':
-        particles.burst(at.x, at.y + 0.4, at.z, { ...STYLE.spark, color: '#ffe9a0', count: 50, speed: 7, up: 3 });
+        particles.burst(at.x, at.y + 0.4, at.z, {
+          ...STYLE.spark,
+          color: '#ffe9a0',
+          count: 50,
+          speed: 7,
+          up: 3,
+        });
         break;
     }
   }
 
   private bolt(at: THREE.Vector3, color: string, life: number): void {
-    this.s.effects.lightning(new THREE.Vector3(at.x + (Math.random() - 0.5) * 3, 10, at.z), at.clone(), color, life, 0.09);
+    this.s.effects.lightning(
+      new THREE.Vector3(at.x + (Math.random() - 0.5) * 3, 10, at.z),
+      at.clone(),
+      color,
+      life,
+      0.09,
+    );
   }
 
   /** Nachbild einer Figur */
@@ -279,7 +345,12 @@ export class CinematicPlayer {
     if (t.left > 0 && t.preset && this.active?.released !== false) {
       t.left -= dt;
       const b = this.s.ball();
-      this.s.particles.burst(b.x, b.y, b.z, { ...STYLE[t.preset.particles], color: t.preset.color, count: 2, speed: 0.8 });
+      this.s.particles.burst(b.x, b.y, b.z, {
+        ...STYLE[t.preset.particles],
+        color: t.preset.color,
+        count: 2,
+        speed: 0.8,
+      });
     }
     const a = this.active;
     if (!a) return;

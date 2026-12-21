@@ -16,39 +16,56 @@ const CUT = 1.58;
 
 /** Die Uhr läuft in Sekunden, der Mitschnitt in 60-Hz-Schritten. */
 export function replayIndex(t: number, hit: number, end: number): number {
-  const before = Math.min(5, hit * .25);
-  const after = Math.min(4, (end - hit) * .25);
-  if (t < .7) return (hit - before) * Math.max(0, t) / .7;
-  if (t < CONTACT) return hit - before * (CONTACT - t) / (CONTACT - .7);
-  if (t < CUT) return hit + after * (t - CONTACT) / (CUT - CONTACT);
+  const before = Math.min(5, hit * 0.25);
+  const after = Math.min(4, (end - hit) * 0.25);
+  if (t < 0.7) return ((hit - before) * Math.max(0, t)) / 0.7;
+  if (t < CONTACT) return hit - (before * (CONTACT - t)) / (CONTACT - 0.7);
+  if (t < CUT) return hit + (after * (t - CONTACT)) / (CUT - CONTACT);
   return hit + after + (end - hit - after) * Math.min(1, (t - CUT) / 1.04);
 }
 
-export interface Clip { frames: Frame[]; hit: number; impact: Impact }
+export interface Clip {
+  frames: Frame[];
+  hit: number;
+  impact: Impact;
+}
 
 export class Replay {
   t = 0;
   private readonly angle: number;
-  constructor(readonly frames: Frame[], readonly hit: number, readonly impact: Impact, readonly done: () => void) {
+  constructor(
+    readonly frames: Frame[],
+    readonly hit: number,
+    readonly impact: Impact,
+    readonly done: () => void,
+  ) {
     // Vor dem Schnitt eine freie Sichtachse wählen und bis zum Ende beibehalten.
-    const {ball, actors} = frames[frames.length - 1]!;
+    const { ball, actors } = frames[frames.length - 1];
     const side = impact.team ? -1 : 1;
     const clearance = (angle: number) => {
-      const dx = side * Math.sin(angle), dz = -side * Math.cos(angle);
+      const dx = side * Math.sin(angle),
+        dz = -side * Math.cos(angle);
       let space = 1.2;
       for (const a of actors) {
-        const x = a.x - ball.x, z = a.z - ball.z;
+        const x = a.x - ball.x,
+          z = a.z - ball.z;
         const along = MathUtils.clamp(x * dx + z * dz, 0, 3);
         space = Math.min(space, Math.hypot(x - along * dx, z - along * dz));
       }
       return space;
     };
-    this.angle = [.53,-.53,1.02,-1.02,.12].reduce((best, a) => clearance(a) > clearance(best) ? a : best);
+    this.angle = [0.53, -0.53, 1.02, -1.02, 0.12].reduce((best, a) =>
+      clearance(a) > clearance(best) ? a : best,
+    );
   }
 
-  get landing(): boolean { return this.t >= CUT; }
+  get landing(): boolean {
+    return this.t >= CUT;
+  }
 
-  get index(): number { return replayIndex(this.t, this.hit, this.frames.length - 1); }
+  get index(): number {
+    return replayIndex(this.t, this.hit, this.frames.length - 1);
+  }
 
   // Die Kamera sitzt beim Kontakt zwischen Netz und Abwehr. Vordergrundspieler
   // ausblenden, wenn sie die Sicht auf den Schlagarm verdecken.
@@ -61,12 +78,19 @@ export class Replay {
   reach(rig: Rig, ball: Frame['ball']): void {
     const weight = 1 - MathUtils.smoothstep(Math.abs(this.index - this.hit), 0, 4);
     if (!weight) return;
-    const {spine, armR, foreR, armL, foreL} = rig.joints;
+    const { spine, armR, foreR, armL, foreL } = rig.joints;
     const target = spine.worldToLocal(new Vector3().copy(ball));
-    for (const [arm, fore] of this.impact.block ? [[armR, foreR], [armL, foreL]] as const : [[armR, foreR]] as const) {
+    for (const [arm, fore] of this.impact.block
+      ? ([
+          [armR, foreR],
+          [armL, foreL],
+        ] as const)
+      : ([[armR, foreR]] as const)) {
       const direction = target.clone().sub(arm.position);
-      if (this.impact.block) direction.x += Math.sign(arm.position.x) * .13;
-      const extended = arm.quaternion.clone().setFromUnitVectors(new Vector3(0,-1,0), direction.normalize());
+      if (this.impact.block) direction.x += Math.sign(arm.position.x) * 0.13;
+      const extended = arm.quaternion
+        .clone()
+        .setFromUnitVectors(new Vector3(0, -1, 0), direction.normalize());
       arm.quaternion.slerp(extended, weight);
       fore.rotation.x *= 1 - weight;
       fore.rotation.z *= 1 - weight;
@@ -77,34 +101,41 @@ export class Replay {
     const end = this.frames.length - 1;
     const index = this.index;
     const i = Math.min(end - 1, Math.floor(index));
-    const frame = blend(this.frames[i]!, this.frames[i + 1]!, index - i);
-    const a = frame.actors[this.impact.playerId]!;
+    const frame = blend(this.frames[i], this.frames[i + 1], index - i);
+    const a = frame.actors[this.impact.playerId];
     const ball = new Vector3().copy(frame.ball);
     const side = this.impact.team ? -1 : 1;
-    const portrait = camera.aspect < .8;
+    const portrait = camera.aspect < 0.8;
     const eye = camera.position;
     if (!this.landing) {
       // Von der Schulter im Bogen nach vorn. Die Achse bleibt am Schlagarm.
       const u = MathUtils.smoothstep(this.t, 0, CUT);
-      const angle = .69 + 1.56 * u;
+      const angle = 0.69 + 1.56 * u;
       const chest = new Vector3(a.x, a.y + 1.49, a.z);
-      const target = chest.clone().lerp(ball, .56);
+      const target = chest.clone().lerp(ball, 0.56);
       const span = chest.distanceTo(ball);
       const radius = Math.max(4.6 - u * 2.2, span * (portrait ? 2.15 : 1.47));
-      eye.set(target.x + side * Math.sin(angle) * radius, .55 + u * (target.y - .82),
-        target.z + side * Math.cos(angle) * radius);
+      eye.set(
+        target.x + side * Math.sin(angle) * radius,
+        0.55 + u * (target.y - 0.82),
+        target.z + side * Math.cos(angle) * radius,
+      );
       camera.fov = (portrait ? 67 : 49) - 6 * u;
       camera.lookAt(target);
-      camera.rotateZ(-.15 + .23 * u);
+      camera.rotateZ(-0.15 + 0.23 * u);
     } else {
       // Gegenschuss knapp über dem Boden, fest an der Landestelle verankert.
-      const floor = this.frames[end]!.ball;
+      const floor = this.frames[end].ball;
       const u = MathUtils.smoothstep(this.t, CUT, DURATION);
       const distance = side * (3.12 - 1.12 * u);
-      eye.set(floor.x + distance * Math.sin(this.angle), .62 - .36 * u, floor.z - distance * Math.cos(this.angle));
+      eye.set(
+        floor.x + distance * Math.sin(this.angle),
+        0.62 - 0.36 * u,
+        floor.z - distance * Math.cos(this.angle),
+      );
       camera.fov = (portrait ? 64 : 51) - 9 * u;
       camera.lookAt(ball);
-      camera.rotateZ(.062 * (1 - u));
+      camera.rotateZ(0.062 * (1 - u));
     }
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

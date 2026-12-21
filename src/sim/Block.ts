@@ -21,19 +21,20 @@ export function checkBlock(m: Match, prevZ: number): void {
   if (!(prevZ * side > ZONE && b.z * side <= ZONE)) return;
   if (b.y < 2.2 || Math.abs(b.x) > BALANCE.court.halfW + 0.3) return;
   const width = BALANCE.reach.blockW * m.abilities.blockMul(team);
-  const gap = (p: Player) => Math.abs(p.x + (m.blockerId === p.id ? m.blockLean * BALANCE.tactics.lean : 0) - b.x) / (width * p.scale);
-  const hands = m.teamPlayers(team).filter(
-    (p) => p.y > 0.15 && Math.abs(p.z) < 1.3 && gap(p) <= 1 && b.y <= p.y + standReach(p) + 0.2,
-  );
+  const gap = (p: Player) =>
+    Math.abs(p.x + (m.blockerId === p.id ? m.blockLean * BALANCE.tactics.lean : 0) - b.x) / (width * p.scale);
+  const hands = m
+    .teamPlayers(team)
+    .filter((p) => p.y > 0.15 && Math.abs(p.z) < 1.3 && gap(p) <= 1 && b.y <= p.y + standReach(p) + 0.2);
   if (!hands.length) return;
   hands.sort((a, c) => timing(a) - timing(c) || gap(a) - gap(c));
-  const main = hands[0]!;
+  const main = hands[0];
   const off = timing(main);
   if (off > 22) return;
   // Hinterfeldspieler dürfen nicht blocken (FIVB 14.6.2)
   if (hands.some((p) => !isFrontRow(m, p))) return scorePoint(m, attacker, 'error', 'BACK-ROW BLOCK');
   const q: Quality = m.abilities.isAwakened(team) || off <= 6 ? 'perfect' : off <= 12 ? 'good' : 'ok';
-  resolve(m, main, team, attacker, q, hands.filter(p => timing(p) <= 12).length, gap(main));
+  resolve(m, main, team, attacker, q, hands.filter((p) => timing(p) <= 12).length, gap(main));
 }
 
 /** Abstand (Ticks) vom höchsten Sprungpunkt */
@@ -42,7 +43,15 @@ function timing(p: Player): number {
   return Math.abs(p.jumpTick - apex);
 }
 
-function resolve(m: Match, p: Player, team: TeamId, attacker: TeamId, q: Quality, count: number, gap: number): void {
+function resolve(
+  m: Match,
+  p: Player,
+  team: TeamId,
+  attacker: TeamId,
+  q: Quality,
+  count: number,
+  gap: number,
+): void {
   const b = m.ball;
   const incoming = Math.hypot(b.vx, b.vy, b.vz);
   const effect = m.abilities.onBlock(p, q);
@@ -54,8 +63,11 @@ function resolve(m: Match, p: Player, team: TeamId, attacker: TeamId, q: Quality
   // Geschlossene Hände im Sprungmaximum drücken den Ball steil zurück.
   const center = 1 - gap * gap;
   const support = Math.max(0, count - 1);
-  const press = (q === 'perfect' ? 1 : q === 'good' ? .4 : 0) * center * Math.min(1, power);
-  const stuffChance = Math.min(.96, ({ perfect: .53, good: .27, ok: .06 }[q] + press * .13 + support * .12) * power);
+  const press = (q === 'perfect' ? 1 : q === 'good' ? 0.4 : 0) * center * Math.min(1, power);
+  const stuffChance = Math.min(
+    0.96,
+    ({ perfect: 0.53, good: 0.27, ok: 0.06 }[q] + press * 0.13 + support * 0.12) * power,
+  );
   const away = sign(attacker);
   const own = sign(team);
   let stuff = false;
@@ -66,7 +78,11 @@ function resolve(m: Match, p: Player, team: TeamId, attacker: TeamId, q: Quality
     stuff = true;
     land = attacker;
     const v = Math.max(4, Math.abs(b.vz) * 0.55) * effect.rebound;
-    m.launch(b.vx * 0.3 + m.rng.range(-1.8, 1.8), -(4.8 + press * (2.4 + support * .8)) * effect.rebound, away * v);
+    m.launch(
+      b.vx * 0.3 + m.rng.range(-1.8, 1.8),
+      -(4.8 + press * (2.4 + support * 0.8)) * effect.rebound,
+      away * v,
+    );
   } else if (q !== 'ok' && m.rng.chance(0.55)) {
     m.launch(b.vx * 0.3 + m.rng.range(-1.5, 1.5), m.rng.range(4.5, 6.5), own * m.rng.range(1.2, 3.2));
   } else if (m.rng.chance(0.22)) {
@@ -88,5 +104,5 @@ function resolve(m: Match, p: Player, team: TeamId, attacker: TeamId, q: Quality
   m.rallyContacts++;
   setAnim(p, 'block', 18);
   m.refresh();
-  m.events.emit('block', { quality:q, playerId: p.id, team, stuff, x: b.x, y: b.y, z: b.z });
+  m.events.emit('block', { quality: q, playerId: p.id, team, stuff, x: b.x, y: b.y, z: b.z });
 }

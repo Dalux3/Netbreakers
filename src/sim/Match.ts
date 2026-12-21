@@ -11,7 +11,16 @@ import type { SimEvents } from './events';
 import { formationSpot, roleSpot } from './Formation';
 import { Rules, TouchCounter, other, sign, type TeamId } from './Rules';
 import { jump, setAnim, stepPlayer } from './Player';
-import { emptyStats, type AttackInfo, type ContactKind, type Member, type Player, type Quality, type SetOption, type TeamState } from './types';
+import {
+  emptyStats,
+  type AttackInfo,
+  type ContactKind,
+  type Member,
+  type Player,
+  type Quality,
+  type SetOption,
+  type TeamState,
+} from './types';
 import { AbilitySystem } from './abilities/AbilitySystem';
 import { TeamBrain } from './ai/TeamBrain';
 import { checkBlock } from './Block';
@@ -120,12 +129,26 @@ export class Match {
     this.beach = this.ball.beach = !!opts.beach;
     this.size = this.beach ? 2 : 6;
     this.rng = new Rng(opts.seed ?? 1);
-    this.rules = new Rules(opts.bestOf ?? 1, opts.target ?? BALANCE.rules.setPoints, opts.cap ?? BALANCE.rules.setCap, opts.firstServe ?? 0, this.size);
+    this.rules = new Rules(
+      opts.bestOf ?? 1,
+      opts.target ?? BALANCE.rules.setPoints,
+      opts.cap ?? BALANCE.rules.setCap,
+      opts.firstServe ?? 0,
+      this.size,
+    );
     this.teams = [0, 1].map((i) => {
       const s = opts.sides[i as TeamId];
-      return { id: i as TeamId, name: s.name, difficulty: s.difficulty, stats: s.stats, loadout: s.loadout, record: emptyStats() };
+      return {
+        id: i as TeamId,
+        name: s.name,
+        difficulty: s.difficulty,
+        stats: s.stats,
+        loadout: s.loadout,
+        record: emptyStats(),
+      };
     }) as [TeamState, TeamState];
-    for (const t of [0, 1] as TeamId[]) this.createPlayers(t, new Rng(hash(opts.sides[t].name)), opts.sides[t]);
+    for (const t of [0, 1] as TeamId[])
+      this.createPlayers(t, new Rng(hash(opts.sides[t].name)), opts.sides[t]);
     this.ball.pace = opts.pace ?? 1;
     this.abilities = new AbilitySystem(this);
     this.brains = [new TeamBrain(this, 0), new TeamBrain(this, 1)];
@@ -142,16 +165,38 @@ export class Match {
     ROSTER.slice(0, this.size).forEach((role, i) => {
       const pos = formationSpot('defense', team, roleSpot(role, i >= 1 && i <= 3));
       const member = side.players?.[i];
-      const look = { name: NAMES[(offset + i) % NAMES.length]!, hair: rng.pick(HAIR_IDS), hairColor: rng.pick(HAIR_COLORS), skin: rng.pick(SKIN_COLORS) };
+      const look = {
+        name: NAMES[(offset + i) % NAMES.length],
+        hair: rng.pick(HAIR_IDS),
+        hairColor: rng.pick(HAIR_COLORS),
+        skin: rng.pick(SKIN_COLORS),
+      };
       this.players.push({
-        id: team * this.size + i, team, role,
+        id: team * this.size + i,
+        team,
+        role,
         number: 1 + i + rng.int(2) * 6,
         ...look,
         ...member,
         stats: { ...(member?.stats ?? side.stats) },
         scale: (role === 'MB' ? 1.06 : 1) * rng.range(0.98, 1.02),
-        x: pos.x, y: 0, z: pos.z, vx: 0, vy: 0, vz: 0, moveX: 0, moveZ: 0,
-        anim: 'idle', animT: rng.int(100), animLock: 0, stun: 0, whiff: 0, jumpTick: 0, takeoff: 9, window: null, pending: null,
+        x: pos.x,
+        y: 0,
+        z: pos.z,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        moveX: 0,
+        moveZ: 0,
+        anim: 'idle',
+        animT: rng.int(100),
+        animLock: 0,
+        stun: 0,
+        whiff: 0,
+        jumpTick: 0,
+        takeoff: 9,
+        window: null,
+        pending: null,
       });
     });
   }
@@ -167,11 +212,11 @@ export class Match {
   }
 
   player(id: number): Player {
-    return this.players[id]!;
+    return this.players[id];
   }
 
   isHuman(p: Player): boolean {
-    return p.id===this.secondId || (this.control.human && p.id === this.control.playerId);
+    return p.id === this.secondId || (this.control.human && p.id === this.control.playerId);
   }
 
   /** Ballbahn hat sich geändert: neu vorhersagen, offene Kontaktfenster verwerfen */

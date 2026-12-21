@@ -1,3 +1,4 @@
+import { required } from '../../../core/required';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { glow } from '../../ToonMaterials';
@@ -71,7 +72,8 @@ export class Effects {
     obj.traverse((o) => {
       const mesh = o as THREE.Mesh;
       // Geteilte Geometrien (Figuren-Nachbilder, Sprites) bleiben erhalten
-      if (mesh.geometry && !mesh.geometry.userData.shared && !(o as THREE.Sprite).isSprite) mesh.geometry.dispose();
+      if (mesh.geometry && !mesh.geometry.userData.shared && !(o as THREE.Sprite).isSprite)
+        mesh.geometry.dispose();
       (mesh.material as THREE.Material | undefined)?.dispose?.();
     });
   }
@@ -88,16 +90,25 @@ export class Effects {
   }
 
   /** Flammen-Aura um eine Figur; hot = wie weiss die Kante glüht (0 = dunkle Aura, liegt hinten) */
-  aura(follow: () => { x: number; y: number; z: number }, color: string, life: number, size = 1, strength = 0.95, hot = 0.65): void {
+  aura(
+    follow: () => { x: number; y: number; z: number },
+    color: string,
+    life: number,
+    size = 1,
+    strength = 0.95,
+    hot = 0.65,
+  ): void {
     const m = flameMesh(color, 1.2 * size, 1.95 * size, hot);
     if (!hot) m.renderOrder = -1;
     this.add(m, life, (k, t) => {
       const p = follow();
       m.position.set(p.x, p.y + 1.35 * size, p.z);
-      m.material.uniforms.time!.value = t;
+      m.material.uniforms.time.value = t;
       // schiesst beim Zünden kurz über die Endgrösse hinaus
-      m.material.uniforms.size!.value.set(1.2 * size, 1.95 * size).multiplyScalar(1 + 0.35 * Math.max(0, 1 - t * 5));
-      m.material.uniforms.fade!.value = strength * Math.min(1, k * 14) * Math.min(1, (1 - k) * 4);
+      m.material.uniforms.size.value
+        .set(1.2 * size, 1.95 * size)
+        .multiplyScalar(1 + 0.35 * Math.max(0, 1 - t * 5));
+      m.material.uniforms.fade.value = strength * Math.min(1, k * 14) * Math.min(1, (1 - k) * 4);
     });
   }
 
@@ -107,11 +118,15 @@ export class Effects {
     const core: THREE.BufferGeometry[] = [];
     const dummy = new THREE.Object3D();
     const jag = Math.min(0.6, from.distanceTo(to) * 0.17);
-    const kink = (v: THREE.Vector3, scale: number): THREE.Vector3 => v.add(new THREE.Vector3().randomDirection().multiplyScalar(jag * scale * (0.5 + Math.random())));
+    const kink = (v: THREE.Vector3, scale: number): THREE.Vector3 =>
+      v.add(new THREE.Vector3().randomDirection().multiplyScalar(jag * scale * (0.5 + Math.random())));
     const segment = (a: THREE.Vector3, b: THREE.Vector3, w: number): void => {
       dummy.position.copy(a).lerp(b, 0.5);
       dummy.lookAt(b);
-      for (const [list, thick] of [[outer, w * 1.7], [core, w * 0.6]] as const) {
+      for (const [list, thick] of [
+        [outer, w * 1.7],
+        [core, w * 0.6],
+      ] as const) {
         dummy.scale.set(thick, thick, a.distanceTo(b));
         dummy.updateMatrix();
         list.push(new THREE.BoxGeometry(1, 1, 1).applyMatrix4(dummy.matrix));
@@ -133,7 +148,10 @@ export class Effects {
     }
     const mats = [glow(color), glow('#ffffff')];
     const bolt = new THREE.Group();
-    bolt.add(new THREE.Mesh(mergeGeometries(outer)!, mats[0]), new THREE.Mesh(mergeGeometries(core)!, mats[1]));
+    bolt.add(
+      new THREE.Mesh(required(mergeGeometries(outer), 'merged geometry'), mats[0]),
+      new THREE.Mesh(required(mergeGeometries(core), 'merged geometry'), mats[1]),
+    );
     this.add(bolt, life, (k) => {
       for (const m of mats) m.opacity = 1 - k * k;
       bolt.visible = Math.floor(k * 14) % 4 !== 2;
@@ -145,7 +163,10 @@ export class Effects {
     const g = new THREE.Group();
     const ico = new THREE.IcosahedronGeometry(1, 1);
     const shell = new THREE.Mesh(ico, glow(color, 0.16));
-    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(ico), new THREE.LineBasicMaterial({ color, transparent: true }));
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(ico),
+      new THREE.LineBasicMaterial({ color, transparent: true }),
+    );
     edges.scale.setScalar(1.01);
     const crown = new THREE.LineSegments(edges.geometry.clone(), edges.material);
     crown.scale.setScalar(1.035);
@@ -162,7 +183,8 @@ export class Effects {
   /** Sechseck-Ringe, die einen Punkt umkreisen (Gravity Set) */
   rings(follow: () => THREE.Vector3Like, color: string, life: number): void {
     const g = new THREE.Group();
-    for (let i = 0; i < 3; i++) g.add(new THREE.Mesh(new THREE.TorusGeometry(0.42 + i * 0.24, 0.028, 3, 6), glow(color)));
+    for (let i = 0; i < 3; i++)
+      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.42 + i * 0.24, 0.028, 3, 6), glow(color)));
     this.add(g, life, (k, t) => {
       g.position.copy(follow());
       g.children.forEach((c, i) => c.rotation.set(t * (2 + i), t * (1.3 - i), i + t * 3));

@@ -1,3 +1,4 @@
+import { contestModes, contestLabels } from '../../game/Contest';
 import { modes, challenge, draftChoices, type Challenge } from '../../game/Challenges';
 import { ROSTER } from '../../data/characters';
 import { nameOf, specialty } from '../../game/Roster';
@@ -20,59 +21,179 @@ interface Choice {
 export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf: 1 }): HTMLElement {
   const s = app.save.data;
   const daily = dailyMatch();
-  const today = s.daily.day === daily.daily!.day;
+  const today = s.daily.day === daily.daily.day;
   const redraw = (patch: Partial<Choice>): void => app.show(quickScreen(app, { ...c, ...patch }));
   const options = <K extends keyof Choice>(label: string, key: K, values: number[]): HTMLElement =>
-    h('div', 'row', h('span', '', label), ...values.map((v) => button(String(v), () => redraw({ [key]: v }), c[key] === v ? 'primary' : '')));
+    h(
+      'div',
+      'row',
+      h('span', '', label),
+      ...values.map((v) => button(String(v), () => redraw({ [key]: v }), c[key] === v ? 'primary' : '')),
+    );
   const cards = TEAMS.flatMap((t, i) => {
     if (!teamUnlocked(s, i)) return [];
     const card = button(null, () => redraw({ team: i }), `card team-card${c.team === i ? ' selected' : ''}`);
     card.append(logo(t), h('b', '', t.name), h('small', '', `League ${t.league}`));
     return [card];
   });
-  const t = TEAMS[c.team]!;
+  const t = TEAMS[c.team];
   return screen(
     'Quick Match',
     () => app.go('menu'),
     s.coins,
-    s.settings.format === 'official' ? h('p','', 'Official · Best of 5 · Sets to 25') : options('Points per set', 'points', [7, 15, 25]),
+    s.settings.format === 'official'
+      ? h('p', '', 'Official · Best of 5 · Sets to 25')
+      : options('Points per set', 'points', [7, 15, 25]),
     s.settings.format === 'official' ? null : options('Best of', 'bestOf', [1, 3]),
-    button(`PLAY vs ${t.name}`, () => app.startMatch({ kind: 'quick', opponent: t, bestOf: c.bestOf, target: c.points, cap: c.points + 6, arena: LEAGUES[t.league - 1]!.arena }), 'primary wide'),
-    h('div', 'card sand-card', h('b', '', 'SUNSET BEACH   /   2 VS 2'),
-      h('p', '', beachPair(s).map(nameOf).join(' + ')+' · First to 11, win by two. Sand slows your steps and jumps. A block counts as a touch.'),
-      button('Play beach vs ' + t.name, () => app.startMatch({kind:'beach', opponent:t, bestOf:1, target:11, cap:Infinity, arena:'beach'}), 'primary')),
-    h('div', 'card', h('b', '', 'DAILY CHALLENGE · ' + daily.daily!.day + ' UTC'),
-      h('p', '', 'First to 7 · Fixed squad · ' + Math.round(daily.daily!.pace * 100) + '% speed'),
+    button(
+      `PLAY vs ${t.name}`,
+      () =>
+        app.startMatch({
+          kind: 'quick',
+          opponent: t,
+          bestOf: c.bestOf,
+          target: c.points,
+          cap: c.points + 6,
+          arena: LEAGUES[t.league - 1].arena,
+        }),
+      'primary wide',
+    ),
+    h(
+      'div',
+      'card sand-card',
+      h('b', '', 'SUNSET BEACH   /   2 VS 2'),
+      h(
+        'p',
+        '',
+        beachPair(s).map(nameOf).join(' + ') +
+          ' · First to 11, win by two. Sand slows your steps and jumps. A block counts as a touch.',
+      ),
+      button(
+        'Play beach vs ' + t.name,
+        () =>
+          app.startMatch({
+            kind: 'beach',
+            opponent: t,
+            bestOf: 1,
+            target: 11,
+            cap: Infinity,
+            arena: 'beach',
+          }),
+        'primary',
+      ),
+    ),
+    h(
+      'div',
+      'card',
+      h('b', '', 'DAILY CHALLENGE · ' + daily.daily.day + ' UTC'),
+      h('p', '', 'First to 7 · Fixed squad · ' + Math.round(daily.daily.pace * 100) + '% speed'),
       h('small', '', 'Win +100 · Ace +25 · Block +15 · Perfect +10 · Point +5'),
       button('Play vs ' + daily.opponent.name, () => app.startMatch(daily), 'primary'),
-      h('span', '', 'Best ' + (today ? s.daily.best : 0) + (today && s.daily.wins ? ' · Reward claimed' : ' · First win +' + BALANCE.daily.prize + ' coins'))),
+      h(
+        'span',
+        '',
+        'Best ' +
+          (today ? s.daily.best : 0) +
+          (today && s.daily.wins ? ' · Reward claimed' : ' · First win +' + BALANCE.daily.prize + ' coins'),
+      ),
+    ),
     h('div', 'grid', ...cards),
-    h('h2','','Training challenges · 10 rallies'),
-    h('p','help','Serve into the named third, chase speed, count perfect sets or keep the ball alive. Records save after ten rallies.'),
-    h('div','row',...(['Targets','Serve speed','Perfect sets','Rally record'] as const).map(name=>button(name,()=>{
-      app.startTraining();app.session!.contest(name);
-    },'small'))),
-    h('h2','','Arcade · first clear +60 except Coach and Local Duel'),
-    h('div','grid',...(Object.keys(modes) as Challenge[]).map(mode=>h('section','card',
-      h('b','',mode),h('small','',modes[mode]),
-      h('small','',s.club.records[mode]?'Best stage · '+s.club.records[mode]:'Exhibition · no fatigue or XP'),
-      button('Play '+mode,()=>{
-        if(mode==='Draft'){
-          const picks=draftChoices(), ids=picks.map(pair=>pair[0]!);
-          app.show(screen('Draft',()=>redraw({}),null,
-            ...picks.map((pair,i)=>{
-              const select=h('select','drill',...pair.map(id=>Object.assign(h('option','',nameOf(id)+' · '+specialty(id)),{value:id})));
-              select.onchange=()=>{ids[i]=select.value;};
-              return h('label','setting',h('span','',ROSTER[i]!),select);
-            }),button('Start draft',()=>app.startMatch(challenge(mode,c.team,0,undefined,ids)),'primary')));
-        } else if (mode==='Cup') {
-          const draw=[0,1,2];
-          app.show(screen('Create cup',()=>redraw({}),null,...draw.map((n,i)=>{
-            const select=h('select','drill',...TEAMS.map((team,j)=>Object.assign(h('option','',team.name),{value:String(j)})));
-            select.selectedIndex=n;select.onchange=()=>{draw[i]=select.selectedIndex;};
-            return h('label','setting',h('span','','Round '+(i+1)),select);
-          }),button('Start cup',()=>app.startMatch(challenge(mode,c.team,0,draw)),'primary')));
-        } else app.startMatch(challenge(mode,c.team));
-      },'small')))),
+    h('h2', '', 'Training challenges · 10 rallies'),
+    h(
+      'p',
+      'help',
+      'Serve into the named third, chase speed, count perfect sets or keep the ball alive. Records save after ten rallies.',
+    ),
+    h(
+      'div',
+      'row',
+      ...contestModes.map((mode) =>
+        button(
+          contestLabels[mode],
+          () => {
+            app.startTraining();
+            app.session?.contest(mode);
+          },
+          'small',
+        ),
+      ),
+    ),
+    h('h2', '', 'Arcade · first clear +60 except Coach and Local Duel'),
+    h(
+      'div',
+      'grid',
+      ...(Object.keys(modes) as Challenge[]).map((mode) =>
+        h(
+          'section',
+          'card',
+          h('b', '', mode),
+          h('small', '', modes[mode]),
+          h(
+            'small',
+            '',
+            s.club.records[mode] ? 'Best stage · ' + s.club.records[mode] : 'Exhibition · no fatigue or XP',
+          ),
+          button(
+            'Play ' + mode,
+            () => {
+              if (mode === 'Draft') {
+                const picks = draftChoices(),
+                  ids = picks.map((pair) => pair[0]);
+                app.show(
+                  screen(
+                    'Draft',
+                    () => redraw({}),
+                    null,
+                    ...picks.map((pair, i) => {
+                      const select = h(
+                        'select',
+                        'drill',
+                        ...pair.map((id) =>
+                          Object.assign(h('option', '', nameOf(id) + ' · ' + specialty(id)), { value: id }),
+                        ),
+                      );
+                      select.onchange = () => {
+                        ids[i] = select.value;
+                      };
+                      return h('label', 'setting', h('span', '', ROSTER[i]), select);
+                    }),
+                    button(
+                      'Start draft',
+                      () => app.startMatch(challenge(mode, c.team, 0, undefined, ids)),
+                      'primary',
+                    ),
+                  ),
+                );
+              } else if (mode === 'Cup') {
+                const draw = [0, 1, 2];
+                app.show(
+                  screen(
+                    'Create cup',
+                    () => redraw({}),
+                    null,
+                    ...draw.map((n, i) => {
+                      const select = h(
+                        'select',
+                        'drill',
+                        ...TEAMS.map((team, j) =>
+                          Object.assign(h('option', '', team.name), { value: String(j) }),
+                        ),
+                      );
+                      select.selectedIndex = n;
+                      select.onchange = () => {
+                        draw[i] = select.selectedIndex;
+                      };
+                      return h('label', 'setting', h('span', '', 'Round ' + (i + 1)), select);
+                    }),
+                    button('Start cup', () => app.startMatch(challenge(mode, c.team, 0, draw)), 'primary'),
+                  ),
+                );
+              } else app.startMatch(challenge(mode, c.team));
+            },
+            'small',
+          ),
+        ),
+      ),
+    ),
   );
 }

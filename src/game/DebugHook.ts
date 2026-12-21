@@ -16,15 +16,24 @@ export function installDebugHook(app: App): void {
     app,
     /** Spielt 1 Satz Bot gegen Bot mit Darstellung; turbo = Sim-Schritte je Taktschritt */
     autoMatch(turbo = 8, team = 6): Promise<AutoResult> {
-      const t = TEAMS[team]!;
-      const session = app.startMatch({ ...careerConfig(t), bestOf: 1, arena: LEAGUES[t.league - 1]!.arena }, true, 1234);
+      const t = TEAMS[team];
+      const session = app.startMatch(
+        { ...careerConfig(t), bestOf: 1, arena: LEAGUES[t.league - 1].arena },
+        true,
+        1234,
+      );
       if (turbo > 1) debug.fast(turbo);
       let rallies = 0;
       session.match.events.on('point', () => rallies++);
       return new Promise((resolve) => {
         session.match.events.on('matchEnd', (e) => {
           app.turbo = 1;
-          resolve({ winner: e.winner, points: session.match.rules.history[0]!, ticks: session.match.tick, rallies });
+          resolve({
+            winner: e.winner,
+            points: session.match.rules.history[0],
+            ticks: session.match.tick,
+            rallies,
+          });
         });
       });
     },
@@ -38,7 +47,12 @@ export function installDebugHook(app: App): void {
       app.timeScale.clear();
       app.turbo = turbo;
     },
-    stats: () => ({ fps: app.loop.fps, drawCalls: app.renderer.drawCalls, quality: app.quality(), errors: app.errors }),
+    stats: () => ({
+      fps: app.loop.fps,
+      drawCalls: app.renderer.drawCalls,
+      quality: app.quality(),
+      errors: app.errors,
+    }),
     /** Inszenierung für Screenshots direkt abspielen */
     cinematic(id: string, player = 1): void {
       app.session?.view.cinematics.play(id, player, 5, false);

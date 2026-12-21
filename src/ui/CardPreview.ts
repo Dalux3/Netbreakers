@@ -1,3 +1,4 @@
+import { required } from '../core/required';
 import type { AbilityDef } from '../data/abilities';
 import { PRESETS } from '../view/cinematics/presets';
 
@@ -10,8 +11,8 @@ export function cardPreview(def: AbilityDef): HTMLCanvasElement {
   c.width = W;
   c.height = H;
   c.className = 'preview';
-  const g = c.getContext('2d')!;
-  const preset = PRESETS[def.id]!;
+  const g = required(c.getContext('2d'), "c.getContext('2d')");
+  const preset = PRESETS[def.id];
   const has = (s: string): boolean => preset.start.includes(s as never);
   const start = performance.now() - Math.random() * 2000;
   let wasShown = false;
@@ -33,7 +34,10 @@ export function cardPreview(def: AbilityDef): HTMLCanvasElement {
     const color = preset.color;
     const attack = def.slot === 0 || def.slot === 1 || def.trigger === 'spike' || def.trigger === 'any';
     const px = attack ? 46 : 62;
-    const jump = attack && def.trigger !== 'set' ? Math.sin(Math.min(1, t * 1.6) * Math.PI) * (def.id === 'heavenlyAscent' ? 46 : 20) : 0;
+    const jump =
+      attack && def.trigger !== 'set'
+        ? Math.sin(Math.min(1, t * 1.6) * Math.PI) * (def.id === 'heavenlyAscent' ? 46 : 20)
+        : 0;
     g.globalAlpha = 0.55 * (1 - fly);
     g.fillStyle = color;
     g.beginPath();
@@ -42,10 +46,11 @@ export function cardPreview(def: AbilityDef): HTMLCanvasElement {
     g.globalAlpha = has('spirit') ? 0.35 * charge : 0;
     figure(g, px - 14, 92, 2.6, color);
     g.globalAlpha = 1;
-    if (has('afterimage')) for (let i = 1; i < 4; i++) {
-      g.globalAlpha = 0.3 / i;
-      figure(g, px - i * 14, 92, 1, color);
-    }
+    if (has('afterimage'))
+      for (let i = 1; i < 4; i++) {
+        g.globalAlpha = 0.3 / i;
+        figure(g, px - i * 14, 92, 1, color);
+      }
     g.globalAlpha = 1;
     figure(g, px, 92 - jump, 1, has('flat') && t < 0.45 ? '#111' : '#f4f0ff');
     g.strokeStyle = color;
@@ -58,12 +63,19 @@ export function cardPreview(def: AbilityDef): HTMLCanvasElement {
       g.fillRect(104, 52 - charge * 22, has('wall') ? 18 : 7, charge * 40);
       g.globalAlpha = 1;
     }
-    if (has('palms')) for (let i = 0; i < 24; i++) {
-      const a = Math.PI * (i / 23);
-      g.fillStyle = color;
-      g.fillRect(px + Math.cos(a) * (28 + (i % 3) * 8) * charge, 74 - Math.sin(a) * (30 + (i % 3) * 8) * charge, 4, 6);
-    }
-    if (has('blackhole')) for (let i = 1; i < 4; i++) ellipse(g, 160, 60, i * 9 * charge, i * 4 * charge, -t * 9 + i);
+    if (has('palms'))
+      for (let i = 0; i < 24; i++) {
+        const a = Math.PI * (i / 23);
+        g.fillStyle = color;
+        g.fillRect(
+          px + Math.cos(a) * (28 + (i % 3) * 8) * charge,
+          74 - Math.sin(a) * (30 + (i % 3) * 8) * charge,
+          4,
+          6,
+        );
+      }
+    if (has('blackhole'))
+      for (let i = 1; i < 4; i++) ellipse(g, 160, 60, i * 9 * charge, i * 4 * charge, -t * 9 + i);
     if (has('storm') || has('clouds') || def.id === 'deadSerious') {
       const open = def.id === 'deadSerious' ? hit * 40 + fly * 20 : 0;
       g.fillStyle = has('storm') ? '#59627f' : '#e8ecf5';
@@ -79,7 +91,8 @@ export function cardPreview(def: AbilityDef): HTMLCanvasElement {
         const u = (i / 20) * Math.min(1, fly);
         x = px + 12 + u * 128 + off * u;
         y = 40 - jump * 0.8 + u * u * 48;
-        if (def.id === 'thunderServe' || def.id === 'stormServe') y += (Math.abs(((u * (def.id === 'stormServe' ? 4 : 2)) % 1) - 0.5) - 0.25) * 36;
+        if (def.id === 'thunderServe' || def.id === 'stormServe')
+          y += (Math.abs(((u * (def.id === 'stormServe' ? 4 : 2)) % 1) - 0.5) - 0.25) * 36;
         if (def.id === 'meteorServe') y = u < 0.55 ? 40 - Math.sin(u * 2.8) * 36 : 6 + (u - 0.55) * 190;
         if (def.id === 'jumpFloat') y += Math.sin(u * 22) * 5;
         if (def.id === 'spiralShot') y -= Math.sin(u * Math.PI) * 24;
@@ -134,7 +147,14 @@ function arc(g: CanvasRenderingContext2D, x: number, y: number, r: number): void
   g.stroke();
 }
 
-function ellipse(g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, rot: number): void {
+function ellipse(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  rot: number,
+): void {
   g.beginPath();
   g.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), Math.sin(rot) * 0.5, 0, 7);
   g.stroke();

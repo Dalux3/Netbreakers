@@ -67,13 +67,13 @@ export class Tutorial {
 
   private next(): void {
     const m = this.m;
-    this.lesson = ORDER[ORDER.indexOf(this.lesson) + 1]!;
+    this.lesson = ORDER[ORDER.indexOf(this.lesson) + 1];
     this.solved = false;
     this.tries = 0;
     if (this.lesson !== 'match') return;
     m.practice = false;
     m.rules.points = [0, 0];
-    m.rules.serverIndex=[0,0];
+    m.rules.serverIndex = [0, 0];
     m.teams[1].difficulty = this.opponent;
     m.assist = 2;
     this.hint = TEXTS.tutorial.match;
@@ -86,18 +86,29 @@ export class Tutorial {
     const t = TEXTS.tutorial;
     const p = m.player(m.control.playerId);
     const out: Command[] = [];
-    this.hint = this.solved || m.phase==='point' || (this.lesson==='serve' && m.phase==='rally') ? '' : t[this.lesson];
-    if (m.phase==='serve' && m.rules.serving===1 && this.lesson==='serve')
-      this.hint='1/4 · Win the rally to serve again';
-    if (m.phase==='serve' && m.rules.serving===0 && this.lesson!=='serve')
-      this.hint = (ORDER.indexOf(this.lesson)+1)+'/4 · Serve first · Release {action} on gold';
+    this.hint =
+      this.solved || m.phase === 'point' || (this.lesson === 'serve' && m.phase === 'rally')
+        ? ''
+        : t[this.lesson];
+    if (m.phase === 'serve' && m.rules.serving === 1 && this.lesson === 'serve')
+      this.hint = '1/4 · Win the rally to serve again';
+    if (m.phase === 'serve' && m.rules.serving === 0 && this.lesson !== 'serve')
+      this.hint = ORDER.indexOf(this.lesson) + 1 + '/4 · Serve first · Release {action} on gold';
     if (m.phase !== 'rally' || this.solved) return out;
     if (this.lesson === 'attack') {
       const attacking = m.touches.side === 0 && m.touches.count === 2 && m.setPlan?.team === 0;
-      if (attacking && !this.spiked && !m.abilities.state[0].armed[0] && m.abilities.ready(0, 0)) out.push({ type: 'ability', team: 0, slot: 0 });
+      if (attacking && !this.spiked && !m.abilities.state[0].armed[0] && m.abilities.ready(0, 0))
+        out.push({ type: 'ability', team: 0, slot: 0 });
     }
     // Block zählt auch ohne Ballberührung, wenn Absprung und Ort stimmen
-    if (this.lesson === 'block' && m.lastShot?.team === 1 && m.lastShot.kind === 'spike' && p.y > 0.2 && p.z < 1.5) this.solve();
+    if (
+      this.lesson === 'block' &&
+      m.lastShot?.team === 1 &&
+      m.lastShot.kind === 'spike' &&
+      p.y > 0.2 &&
+      p.z < 1.5
+    )
+      this.solve();
     const w = p.window;
     if (w && !p.pending && w.tick - m.tick < 30 && w.tick - m.tick > -4) {
       this.timeScale.set('tutorial', 0.45, 0.1);

@@ -8,7 +8,13 @@ export function mainMenu(app: App): HTMLElement {
   return h(
     'div',
     'screen menu',
-    h('div', 'title', h('h1', '', 'SPIKE'), h('h1', 'accent', 'AWAKENING'), h('p', '', `${TEXTS.homeTeam}${isLegend(s) ? ' · LEGEND' : ''} · 🪙 ${s.coins} · ★ ${totalStars(s)}`)),
+    h(
+      'div',
+      'title',
+      h('h1', '', 'SPIKE'),
+      h('h1', 'accent', 'AWAKENING'),
+      h('p', '', `${TEXTS.homeTeam}${isLegend(s) ? ' · LEGEND' : ''} · 🪙 ${s.coins} · ★ ${totalStars(s)}`),
+    ),
     h(
       'nav',
       '',

@@ -13,25 +13,72 @@ export const TEXTS = {
   },
   /** [Titel, Tasten, Erklärung] */
   howTo: [
-    ['Move', 'PC: WASD · Touch: stick', 'Run to the circle on the floor. If you are too far away, a teammate takes the ball for you.'],
-    ['Defend (bump)', 'PC: SPACE / left click · Touch: HIT', 'Press as the ball reaches your arms. Better timing gives a cleaner pass to your setter.'],
+    [
+      'Move',
+      'PC: WASD · Touch: stick',
+      'Run to the circle on the floor. If you are too far away, a teammate takes the ball for you.',
+    ],
+    [
+      'Defend (bump)',
+      'PC: SPACE / left click · Touch: HIT',
+      'Press as the ball reaches your arms. Better timing gives a cleaner pass to your setter.',
+    ],
     ['Set', 'PC: SPACE · Touch: HIT', 'The second hit. Aim left, middle or right with the mouse or stick.'],
-    ['Attack (spike)', 'Jump: SHIFT / right click · then SPACE', 'Jump into the set ball and hit it. The mouse or stick aims. A quick tap makes a soft tip.'],
-    ['Block', 'SHIFT / right click · Touch: JUMP', 'Stand at the net and jump when the opponent hits. Only front-row players may block.'],
-    ['Serve', 'Hold SPACE or HIT, release on gold', 'Better timing gives you a faster serve. Releasing too late can send the ball out.'],
-    ['Switch player', 'PC: Q · Touch: ⇄', 'Control follows the ball automatically. You can also switch yourself.'],
-    ['Abilities', 'PC: 1–4 · Touch: round buttons', 'Arm an ability before the matching action. The button glows when it fits.'],
-    ['Rules', '', 'Up to three hits per team. A player cannot hit twice in a row. A block is extra and the blocker may play the next ball.'],
-    ['Rotation', '', 'Win on serve and the same player serves again. Win on receive and rotate clockwise. Front right moves to back right to serve.'],
+    [
+      'Attack (spike)',
+      'Jump: SHIFT / right click · then SPACE',
+      'Jump into the set ball and hit it. The mouse or stick aims. A quick tap makes a soft tip.',
+    ],
+    [
+      'Block',
+      'SHIFT / right click · Touch: JUMP',
+      'Stand at the net and jump when the opponent hits. Only front-row players may block.',
+    ],
+    [
+      'Serve',
+      'Hold SPACE or HIT, release on gold',
+      'Better timing gives you a faster serve. Releasing too late can send the ball out.',
+    ],
+    [
+      'Switch player',
+      'PC: Q · Touch: ⇄',
+      'Control follows the ball automatically. You can also switch yourself.',
+    ],
+    [
+      'Abilities',
+      'PC: 1–4 · Touch: round buttons',
+      'Arm an ability before the matching action. The button glows when it fits.',
+    ],
+    [
+      'Rules',
+      '',
+      'Up to three hits per team. A player cannot hit twice in a row. A block is extra and the blocker may play the next ball.',
+    ],
+    [
+      'Rotation',
+      '',
+      'Win on serve and the same player serves again. Win on receive and rotate clockwise. Front right moves to back right to serve.',
+    ],
     ['Back row', '', 'To attack above net height, back-row players must take off behind the 3 m line.'],
-    ['Winning', '', 'Short format: sets to 15. Official format (Settings): sets to 25, best of 5, deciding set to 15. Always 2 points ahead.'],
+    [
+      'Winning',
+      '',
+      'Short format: sets to 15. Official format (Settings): sets to 25, best of 5, deciding set to 15. Always 2 points ahead.',
+    ],
     ['Your team', '', 'Buy players in the Shop. Bench players train while the others play.'],
   ],
   keys: {
     pc: { action: 'SPACE', jump: 'SHIFT', move: 'WASD' },
     touch: { action: 'HIT', jump: 'JUMP', move: 'Stick' },
   },
-  statNames: { power: 'Muscles', serve: 'Serve', jump: 'Jump', speed: 'Speed', reception: 'Defense', setting: 'Setting' },
+  statNames: {
+    power: 'Muscles',
+    serve: 'Serve',
+    jump: 'Jump',
+    speed: 'Speed',
+    reception: 'Defense',
+    setting: 'Setting',
+  },
   statHelp: {
     power: 'Harder spikes',
     serve: 'Faster, more accurate serves',

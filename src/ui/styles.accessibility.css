@@ -1,0 +1,58 @@
+:focus-visible {
+  outline: 3px solid #ffdf61;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 5px #201438;
+}
+.warmup,
+.save-warning {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #151027;
+  color: white;
+  text-align: center;
+  padding: 18px;
+}
+.save-warning {
+  inset: auto 0 0;
+  pointer-events: none;
+  padding: 4px;
+  background: #712840;
+  font-size: 12px;
+}
+.results {
+  padding-bottom: max(22px, env(safe-area-inset-bottom));
+}
+@media (orientation: portrait) {
+  body.touch .abilities {
+    top: calc(64px + env(safe-area-inset-top));
+    width: calc(100% - 14px);
+    display: grid;
+    grid-template-columns: 50px 50px;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  body.touch .abilities .ability {
+    pointer-events: auto;
+  }
+  body.touch .hint,
+  body.touch .role {
+    max-width: calc(100% - 126px);
+    white-space: normal;
+    text-align: center;
+  }
+  body.touch .power {
+    top: calc(112px + env(safe-area-inset-top));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

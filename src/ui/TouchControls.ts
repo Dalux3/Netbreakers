@@ -56,7 +56,12 @@ export function touchControls(input: Input): HTMLElement {
     'div',
     'touch-layer',
     stick,
-    key('HIT', 'act', () => input.press('action'), () => input.release()),
+    key(
+      'HIT',
+      'act',
+      () => input.press('action'),
+      () => input.release(),
+    ),
     key('JUMP', 'jmp', () => input.press('jump')),
     key('⇄', 'swp', () => input.press('switch')),
   );

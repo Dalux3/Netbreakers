@@ -16,9 +16,21 @@ export function showThumbnail(renderer: Renderer): void {
   scene.clear();
   const arena = buildArena('temple', 0.6);
   scene.background = arena.background;
-  const rig = new Rig({ skin: '#f2c198', hair: 'flame', hairColor: '#1c1712', jersey: '#1d6fe0', trim: '#ffffff', shorts: '#102f66', number: 1, scale: 1.05 });
+  const rig = new Rig({
+    skin: '#f2c198',
+    hair: 'flame',
+    hairColor: '#1c1712',
+    jersey: '#1d6fe0',
+    trim: '#ffffff',
+    shorts: '#102f66',
+    number: 1,
+    scale: 1.05,
+  });
   const batch = new CharacterBatch([rig]);
-  const { pose } = poseFor({ x: 0, y: 1.5, z: 0, vx: 0, vy: 0, vz: 0, anim: 'spike', animT: 1 }, { time: 0, id: 0, blocking: false, power: 1 });
+  const { pose } = poseFor(
+    { x: 0, y: 1.5, z: 0, vx: 0, vy: 0, vz: 0, anim: 'spike', animT: 1 },
+    { time: 0, id: 0, blocking: false, power: 1 },
+  );
   // Gegenarm zur Seite, damit die Faust das Gesicht nicht verdeckt
   pose.aLx = -1.7;
   pose.aLz = 0.95;
@@ -39,7 +51,12 @@ export function showThumbnail(renderer: Renderer): void {
   props.clouds(effects, '#ffd9c4', false, LIFE, 7);
   scene.add(arena.group, batch.group, ball.group, effects.group, particles.mesh);
   // Blitze nur vom Ball weg (links oben), damit Gesicht und Ball frei bleiben
-  for (const [x, y] of [[-1.1, 0.2], [-0.8, 0.8], [-0.2, 0.9], [-0.9, -0.6]] as const)
+  for (const [x, y] of [
+    [-1.1, 0.2],
+    [-0.8, 0.8],
+    [-0.2, 0.9],
+    [-0.9, -0.6],
+  ] as const)
     effects.lightning(at.clone(), at.clone().add(new THREE.Vector3(x, y, 0)), '#ffb43a', LIFE, 0.012);
   // Effekte auf die Mitte ihrer Laufzeit vorspulen, dort sind sie voll sichtbar
   effects.update(LIFE / 2);
@@ -60,7 +77,14 @@ export function showThumbnail(renderer: Renderer): void {
     // Querformat: Spieler rechts, Titel links; sonst Titel unter den Füssen
     cam.lookAt(wide ? -1.5 : -0.2, portrait ? 2.2 : wide ? 2.55 : 2.2, 3);
     cam.updateProjectionMatrix();
-    particles.burst(at.x, at.y, at.z, { color: '#ffd36e', count: 3, speed: 2.4, size: 0.07, life: 0.7, gravity: -1 });
+    particles.burst(at.x, at.y, at.z, {
+      color: '#ffd36e',
+      count: 3,
+      speed: 2.4,
+      size: 0.07,
+      life: 0.7,
+      gravity: -1,
+    });
     particles.update(1 / 60);
     effects.update(1 / 240);
     // Speedlines einmal zeichnen, damit das Bild ruhig bleibt

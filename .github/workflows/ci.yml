@@ -1,0 +1,25 @@
+name: Game checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  game:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix tools/lint
+      - run: npm run lint
+      - run: node tools/lint/node_modules/prettier/bin/prettier.cjs --check src tests scripts vite.config.ts index.html
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install chromium
+      - run: npm run smoke
+      - run: node scripts/check-club.mjs
+      - run: npm run build
+      - run: node scripts/check-release.mjs dist

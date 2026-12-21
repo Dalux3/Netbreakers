@@ -17,7 +17,16 @@ export interface AnimContext {
 }
 
 /** Übergangstempo je Animation: Aktionen schnappen, Bewegungen bleiben weich */
-const SNAP: Partial<Record<Actor['anim'], number>> = { jump: 32, block: 40, spike: 48, serve: 48, bump: 38, set: 38, dive: 36, cheer: 28 };
+const SNAP: Partial<Record<Actor['anim'], number>> = {
+  jump: 32,
+  block: 40,
+  spike: 48,
+  serve: 48,
+  bump: 38,
+  set: 38,
+  dive: 36,
+  cheer: 28,
+};
 
 export function poseFor(a: Actor, c: AnimContext): { pose: Pose; face: Expression; snap: number } {
   const p = base();
@@ -77,15 +86,15 @@ export function poseFor(a: Actor, c: AnimContext): { pose: Pose; face: Expressio
     case 'spike': {
       face = 'serious';
       const swing = a.swing ?? 1;
-      const s = snapOut(Math.min(1, t / (0.20 - .08*swing)));
-      p.aRx = -3.1 + s * (1.15 + swing*1.55);
+      const s = snapOut(Math.min(1, t / (0.2 - 0.08 * swing)));
+      p.aRx = -3.1 + s * (1.15 + swing * 1.55);
       p.aRz = -0.75 + s * 0.95;
-      p.fR = -.36 * (1-s) - .38 * s * swing;
+      p.fR = -0.36 * (1 - s) - 0.38 * s * swing;
       p.aLx = -2.75 + s * 3.35;
       p.aLz = 0.15 + s * 0.45;
       p.fL = -0.15 - s * 1.5;
-      p.spine = -0.2 + s * .85 * swing;
-      p.twist = 0.32 - s * .99 * swing;
+      p.spine = -0.2 + s * 0.85 * swing;
+      p.twist = 0.32 - s * 0.99 * swing;
       p.head = -0.2 + s * 0.15;
       if (a.y > 0) legs(p, 0.6 - s * 1.45, 1.95 - s * 1.35, 0.3 - s * 0.9, 1.6 - s * 1.05);
       else crouch(p, 0.5, 0.2);

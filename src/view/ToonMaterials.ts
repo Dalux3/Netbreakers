@@ -1,3 +1,4 @@
+import { required } from '../core/required';
 import * as THREE from 'three';
 
 let gradient: THREE.DataTexture | null = null;
@@ -11,7 +12,10 @@ function gradientMap(): THREE.DataTexture {
   return gradient;
 }
 
-export function toon(color: THREE.ColorRepresentation, opts: THREE.MeshToonMaterialParameters = {}): THREE.MeshToonMaterial {
+export function toon(
+  color: THREE.ColorRepresentation,
+  opts: THREE.MeshToonMaterialParameters = {},
+): THREE.MeshToonMaterial {
   return new THREE.MeshToonMaterial({ color, gradientMap: gradientMap(), ...opts });
 }
 
@@ -30,14 +34,25 @@ export function rimToon(color: THREE.ColorRepresentation): THREE.MeshToonMateria
 }
 
 export function glow(color: THREE.ColorRepresentation, opacity = 1): THREE.MeshBasicMaterial {
-  return new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  return new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
 }
 
-export function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
+export function canvasTexture(
+  w: number,
+  h: number,
+  draw: (g: CanvasRenderingContext2D) => void,
+): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  draw(c.getContext('2d')!);
+  draw(required(c.getContext('2d'), "c.getContext('2d')"));
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;

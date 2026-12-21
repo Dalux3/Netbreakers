@@ -69,7 +69,14 @@ export function stepPlayer(p: Player, s: Stats, sand = false): void {
   const depth = Math.max(0.22, Math.min(12.5, p.z * side));
   p.z = depth * side;
   p.x = Math.max(-7, Math.min(7, p.x));
-  if (p.y <= 0 && p.animLock === 0 && p.stun === 0 && p.anim !== 'serveHold' && p.anim !== 'cheer' && p.anim !== 'sad') {
+  if (
+    p.y <= 0 &&
+    p.animLock === 0 &&
+    p.stun === 0 &&
+    p.anim !== 'serveHold' &&
+    p.anim !== 'cheer' &&
+    p.anim !== 'sad'
+  ) {
     setAnim(p, Math.hypot(p.vx, p.vz) > 0.6 ? 'run' : 'idle');
   }
 }

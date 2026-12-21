@@ -14,11 +14,16 @@ npm run dev          # Entwicklungsserver, Adresse steht in der Konsole
 ## Befehle
 | Befehl | Zweck |
 |---|---|
+| `npm ci --prefix tools/lint` | Formatierer und Linter separat installieren (Parser benötigt TypeScript 6, Spiel nutzt 7) |
+| `npm run lint` / `npm run format` | ESLint mit Non-null-Verbot / Prettier |
+| `npm run build:smoke` | Testversion mit Debug-Zugriff nur in `.smoke-dist/` |
 | `npm run typecheck` | TypeScript prüfen |
 | `npm run test` | Vitest (Physik, Regeln, KI, Fähigkeiten, Ökonomie, Speichern) |
 | `npm run build` | Produktions-Build nach `dist/` |
 | `npm run smoke` | Build + Browser-Test mit Playwright, Screenshots in `smoke/` |
-| `npm run sim -- 20` | Bot-gegen-Bot-Simulation, 20 Matches je Paarung |
+| `npm run sim` | 24 Spiele je Paarung, gleiche Seeds mit Seitenwechsel und 12 Proben pro Fähigkeit |
+| `npm run sim -- 24 --boss` | Zusatzlauf mit 96 Spielen pro Endboss-Paarung in `smoke/sim-boss.md`. Die Gesamtdurchschnitte gewichten den Endboss entsprechend stärker. |
+| `node scripts/store.mjs` | Nach dem Browserlauf Titelbilder und PNG-Icon ausserhalb des Spiel-ZIPs ablegen |
 | `npm run package` | Build + `release/spike-awakening.zip` |
 
 Beim ersten Mal für den Smoke-Test: `npx playwright install chromium`.
@@ -44,7 +49,7 @@ Standard-Gamepad im Match mit linkem Stick zum Laufen und rechtem zum Zielen, A 
 - Quick Match → Daily Challenge für einen festen Tagesgegner und eine tägliche Siegprämie.
 - Career oder Quick Match → Pause zwischen Punkten für Wechsel und Auszeiten.
 - Settings → Difficulty, Reduce flashes & shake und High contrast teams.
-- `node --import tsx scripts/career.ts` prüft Spielzeiten und Kaufkraft. `node scripts/profile.mjs` nach dem Build vergleicht Renderpfade.
+- `node --import tsx scripts/career.ts` prüft Spielzeiten und Kaufkraft. `node scripts/profile.mjs` nach `npm run build:smoke` vergleicht Renderpfade.
 - `node scripts/check-release.mjs release/check` prüft die nach `release/check` entpackte Release-ZIP lokal in Chromium.
 
 ## Debug
@@ -71,3 +76,8 @@ Die Oberfläche nutzt lokale Systemschriften. Die Prüfliste steht in [docs/RELE
 ## Dokumente
 `docs/GAME_DESIGN.md` (was), `docs/ROADMAP.md` (Reihenfolge), `docs/REPORT.md` (Stand und Test-Checkliste),
 `docs/DECISIONS.md`, `docs/KNOWN_ISSUES.md`, `docs/CHANGELOG.md`.
+
+## Stabilisierung
+Vor einem externen Test [Spieltestprotokoll](docs/PLAYTEST.md) und [offene Punkte](docs/KNOWN_ISSUES.md) lesen. Aktuelle Regeln zu Käufen und Training stehen im [Vereinsleitfaden](docs/CLUB_GUIDE.md). Der Release enthält keinen Smoke-Zugang. Rekorde und Münzen werden weiterhin lokal gespeichert und sind keine verifizierten Online-Ranglisten.
+
+Bei Reparatur oder Migration bleibt der ursprüngliche Text im selben Browserprofil unter `spike-awakening-save-backup` oder einem nummerierten Folgeschlüssel erhalten. Vor dem Wiederherstellen beide Werte exportieren. Bei fremder Version die passende neuere Spielversion verwenden. Beim Löschen der Browserdaten gehen auch lokale Sicherungen verloren.

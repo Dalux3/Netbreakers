@@ -1,3 +1,4 @@
+import { required } from '../../../core/required';
 import * as THREE from 'three';
 
 const N = 26;
@@ -21,7 +22,16 @@ export class Trail {
     const index: number[] = [];
     for (let i = 0; i < N - 1; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     geo.setIndex(index);
-    this.mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    this.mesh = new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
     this.mesh.frustumCulled = false;
   }
 
@@ -58,7 +68,8 @@ export class Trail {
       const { r, g, b } = this.tint.copy(this.color).lerp(WHITE, live ? Math.max(0, 1 - i / 7) : 0);
       this.alpha.set([r, g, b, a, r, g, b, a], i * 8);
     }
-    this.mesh.geometry.attributes.position!.needsUpdate = true;
-    this.mesh.geometry.attributes.color!.needsUpdate = true;
+    required(this.mesh.geometry.attributes.position, 'this.mesh.geometry.attributes.position').needsUpdate =
+      true;
+    required(this.mesh.geometry.attributes.color, 'this.mesh.geometry.attributes.color').needsUpdate = true;
   }
 }

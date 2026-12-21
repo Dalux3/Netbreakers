@@ -23,10 +23,17 @@ export function checkAchievements(s: SaveData): string[] {
 }
 
 /** Verbucht ein beendetes Match. teamId = null für Matches ohne Karrierewirkung (Quick Match) */
-export function applyResult(s: SaveData, teamId: string | null, o: Outcome, bestRally: number, played?: Set<string>): Reward {
+export function applyResult(
+  s: SaveData,
+  teamId: string | null,
+  o: Outcome,
+  bestRally: number,
+  played?: Set<string>,
+): Reward {
   if (teamId) {
     const change = !o.won ? -1 : o.points[0] - o.points[1] >= 5 ? 1 : 0;
-    s.form = change === 0 ? 0 : Math.sign(s.form) !== change ? change : Math.max(-4, Math.min(4, s.form + change));
+    s.form =
+      change === 0 ? 0 : Math.sign(s.form) !== change ? change : Math.max(-4, Math.min(4, s.form + change));
   }
   const chest = teamId && o.won && !s.stars[teamId] ? 25 * o.league : 0;
   const coins = matchCoins(o) + chest;
@@ -55,12 +62,27 @@ export function applyResult(s: SaveData, teamId: string | null, o: Outcome, best
     // Neu freigeschalteter Abwehr-Slot bekommt direkt Rolling Dig
     if (index === 1) s.equipped[2] ??= 'rollingDig';
   }
-  return { coins, chest, xp, stars, unlocks, achievements: checkAchievements(s), training: advanceTraining(s, played) };
+  return {
+    coins,
+    chest,
+    xp,
+    stars,
+    unlocks,
+    achievements: checkAchievements(s),
+    training: advanceTraining(s, played),
+  };
 }
 
 export function finishTutorial(s: SaveData, o: Outcome, best: number): Reward {
   s.tutorialDone = true;
-  if (s.tutorialPaid) return { coins: 0, stars: 0, training: [], achievements: [], unlocks: ['Practice · reward already claimed'] };
+  if (s.tutorialPaid)
+    return {
+      coins: 0,
+      stars: 0,
+      training: [],
+      achievements: [],
+      unlocks: ['Practice · reward already claimed'],
+    };
   s.tutorialPaid = true;
-  return applyResult(s, TEAMS[0]!.id, o, best);
+  return applyResult(s, TEAMS[0].id, o, best);
 }

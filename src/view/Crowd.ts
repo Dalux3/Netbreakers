@@ -1,3 +1,4 @@
+import { required } from '../core/required';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Rng } from '../core/Rng';
@@ -36,7 +37,15 @@ export class Crowd {
   constructor(rows: number, density = 1, teams?: string[]) {
     const rng = new Rng(11);
     const seat = (x: number, y: number, z: number, ry: number): void => {
-      this.fans.push({ x: x + rng.range(-0.08, 0.08), y, z: z + rng.range(-0.08, 0.08), ry: ry + rng.range(-0.3, 0.3), phase: rng.range(0, 6.3), size: rng.range(0.88, 1.12), keen: rng.chance(0.18) ? 1 : 0 });
+      this.fans.push({
+        x: x + rng.range(-0.08, 0.08),
+        y,
+        z: z + rng.range(-0.08, 0.08),
+        ry: ry + rng.range(-0.3, 0.3),
+        phase: rng.range(0, 6.3),
+        size: rng.range(0.88, 1.12),
+        keen: rng.chance(0.18) ? 1 : 0,
+      });
     };
     for (let r = 0; r < rows; r++) {
       const y = 0.5 + r * 0.55;
@@ -47,34 +56,58 @@ export class Crowd {
       for (let x = -9; x <= 9; x += 0.66 / density) seat(x, y, -14.2 - r * 0.85, 0);
     }
     const mesh = (geo: THREE.BufferGeometry, colors: readonly string[], dim: number): THREE.InstancedMesh => {
-      const silhouette=toon(0xffffff);
-      silhouette.onBeforeCompile=shader=>{
-        shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      const silhouette = toon(0xffffff);
+      silhouette.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
           float edge=pow(1.0-abs(dot(normal,normalize(vViewPosition))),2.0);
-          outgoingLight=vec3(.006,.008,.024)+diffuseColor.rgb*(.018+.42*edge);
-          #include <opaque_fragment>`);
+          outgoingLight=vec3(.009,.009,.018)+diffuseColor.rgb*(.16+.065*normal.y+.035*edge);
+          #include <opaque_fragment>`,
+        );
       };
       const m = new THREE.InstancedMesh(geo, silhouette, Math.max(1, this.fans.length));
       m.count = this.fans.length;
       m.frustumCulled = false;
       const c = new THREE.Color();
-      for (let i = 0; i < this.fans.length; i++) m.setColorAt(i, c.set(teams && colors === SHIRTS && i % 4 ? teams[Number(this.fans[i]!.x > 0)]! : rng.pick(colors)).multiplyScalar(rng.range(dim, 1)));
+      for (let i = 0; i < this.fans.length; i++)
+        m.setColorAt(
+          i,
+          c
+            .set(teams && colors === SHIRTS && i % 4 ? teams[Number(this.fans[i].x > 0)] : rng.pick(colors))
+            .multiplyScalar(rng.range(dim, 1)),
+        );
       this.group.add(m);
       return m;
     };
     this.body = mesh(new THREE.CapsuleGeometry(0.19, 0.24, 2, 6).scale(1.15, 1, 0.8), SHIRTS, 0.65);
     this.head = mesh(new THREE.SphereGeometry(0.15, 8, 5).translate(0, 0.45, 0), SKIN_COLORS, 0.8);
-    this.hair = mesh(new THREE.SphereGeometry(0.163, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.55).rotateX(-0.45).translate(0, 0.465, -0.01), HAIR_COLORS, 0.8);
+    this.hair = mesh(
+      new THREE.SphereGeometry(0.163, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.55)
+        .rotateX(-0.45)
+        .translate(0, 0.465, -0.01),
+      HAIR_COLORS,
+      0.8,
+    );
     // Arme mit Fäusten, Drehpunkt an den Schultern
     const limbs = [-1, 1].flatMap((s) => [
       new THREE.CapsuleGeometry(0.052, 0.32, 1, 5).rotateZ(-s * 0.35).translate(s * 0.27, 0.19, 0),
       new THREE.SphereGeometry(0.075, 5, 4).translate(s * 0.34, 0.39, 0),
     ]);
-    this.arms = mesh(mergeGeometries(limbs)!, SKIN_COLORS, 0.8);
+    this.arms = mesh(required(mergeGeometries(limbs), 'merged geometry'), SKIN_COLORS, 0.8);
 
     const points = new THREE.BufferGeometry();
     points.setAttribute('position', new THREE.BufferAttribute(new Float32Array(FLASHES * 3).fill(-99), 3));
-    this.flashes = new THREE.Points(points, new THREE.PointsMaterial({ color: '#ffffff', size: 0.105, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    this.flashes = new THREE.Points(
+      points,
+      new THREE.PointsMaterial({
+        color: '#ffffff',
+        size: 0.105,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
     this.flashes.frustumCulled = false;
     this.group.add(this.flashes);
     this.place(0);
@@ -104,7 +137,10 @@ export class Crowd {
       this.head.setMatrixAt(i, this.root);
       this.hair.setMatrixAt(i, this.root);
       // Arme: im Schoss klein, beim Jubel ganz nach oben
-      const raise = Math.max(f.keen * (0.6 + 0.4 * Math.sin(time * 5 + f.phase)), mood * (0.55 + 0.45 * wave));
+      const raise = Math.max(
+        f.keen * (0.6 + 0.4 * Math.sin(time * 5 + f.phase)),
+        mood * (0.55 + 0.45 * wave),
+      );
       this.part.makeScale(0.55 + raise * 0.45, 0.12 + raise * 0.95, 1).setPosition(0, 0.16, 0.03);
       this.arms.setMatrixAt(i, this.part.premultiply(this.root));
     });

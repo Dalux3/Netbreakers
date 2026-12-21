@@ -13,11 +13,11 @@ export interface Arena {
   scenery: THREE.Group;
   background: THREE.Color | THREE.Texture;
   excite(n: number): void;
-  update(dt: number, time: number, awake:boolean): void;
+  update(dt: number, time: number, awake: boolean): void;
 }
 
 export function buildArena(id: string, density: number, colors?: string[]): Arena {
-  const def = ARENAS[id] ?? ARENAS.gym!;
+  const def = ARENAS[id] ?? ARENAS.gym;
   const group = new THREE.Group();
   const scenery = new THREE.Group();
   const b = new GeoBuilder();
@@ -38,35 +38,49 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
   };
 
   if (def.id === 'beach') {
-    b.box('#29a7bc', 140, .1, 62, 0, -.12, -46, 'basic');
-    for (let i=0; i<45; i++) b.box('#bcf3ed', 1+i%5, .025, .08, 24*Math.sin(i*29), -.055, -16-i*.54, 'basic');
-    b.box('#f2ca85', 60, .1, 34, 0,-.09,0);
-    const disc = new THREE.Mesh(new THREE.SphereGeometry(3,32,16),new THREE.MeshBasicMaterial({color:'#fff0ac'}));
-    disc.position.set(-16,9,-42);
+    b.box('#29a7bc', 140, 0.1, 62, 0, -0.12, -46, 'basic');
+    for (let i = 0; i < 45; i++)
+      b.box('#bcf3ed', 1 + (i % 5), 0.025, 0.08, 24 * Math.sin(i * 29), -0.055, -16 - i * 0.54, 'basic');
+    b.box('#f2ca85', 60, 0.1, 34, 0, -0.09, 0);
+    const disc = new THREE.Mesh(
+      new THREE.SphereGeometry(3, 32, 16),
+      new THREE.MeshBasicMaterial({ color: '#fff0ac' }),
+    );
+    disc.position.set(-16, 9, -42);
     scenery.add(disc);
-    for (const side of [-1,1]) for (const i of [0,1,2]) {
-      const x = side*(9+i*3), z = -9-i*3, height=5+i%2*2;
-      b.box('#96613d',.34,height,.34,x,height/2,z);
-      for (let j=0;j<7;j++) {
-        const a=j*Math.PI*2/7;
-        const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,9,5),new THREE.MeshPhongMaterial({color:j%2 ? '#409957':'#298570'}));
-        leaf.scale.set(1.6,.16,.52);
-        leaf.rotation.order='YXZ';
-        leaf.rotation.y=-a;
-        leaf.rotation.z=-.28;
-        leaf.position.set(x+Math.cos(a)*1.16,height-.25,z+Math.sin(a)*1.16);
-        scenery.add(leaf);
+    for (const side of [-1, 1])
+      for (const i of [0, 1, 2]) {
+        const x = side * (9 + i * 3),
+          z = -9 - i * 3,
+          height = 5 + (i % 2) * 2;
+        b.box('#96613d', 0.34, height, 0.34, x, height / 2, z);
+        for (let j = 0; j < 7; j++) {
+          const a = (j * Math.PI * 2) / 7;
+          const leaf = new THREE.Mesh(
+            new THREE.SphereGeometry(1, 9, 5),
+            new THREE.MeshPhongMaterial({ color: j % 2 ? '#409957' : '#298570' }),
+          );
+          leaf.scale.set(1.6, 0.16, 0.52);
+          leaf.rotation.order = 'YXZ';
+          leaf.rotation.y = -a;
+          leaf.rotation.z = -0.28;
+          leaf.position.set(x + Math.cos(a) * 1.16, height - 0.25, z + Math.sin(a) * 1.16);
+          scenery.add(leaf);
+        }
       }
-    }
   } else if (def.id === 'gym') {
     stands('#9c7447');
     // Von oben bleibt das Dach für die taktische Kamera durchsichtig.
-    b.add(new THREE.PlaneGeometry(26,34).rotateX(Math.PI/2).translate(0,9,0),'#5b6470','basic');
-    for (let z=-15; z<=15; z+=5) {
-      for (const x of [-8,-4,0,4,8]) {
-        b.add(new THREE.PlaneGeometry(2.8,.19).rotateX(Math.PI/2).translate(x,8.88,z+.45),'#fff1d6','basic');
+    b.add(new THREE.PlaneGeometry(26, 34).rotateX(Math.PI / 2).translate(0, 9, 0), '#5b6470', 'basic');
+    for (let z = -15; z <= 15; z += 5) {
+      for (const x of [-8, -4, 0, 4, 8]) {
+        b.add(
+          new THREE.PlaneGeometry(2.8, 0.19).rotateX(Math.PI / 2).translate(x, 8.88, z + 0.45),
+          '#fff1d6',
+          'basic',
+        );
       }
-      b.add(new THREE.PlaneGeometry(25,.32).translate(0,8.83,z),'#39424e','basic');
+      b.add(new THREE.PlaneGeometry(25, 0.32).rotateX(Math.PI / 2).translate(0, 8.83, z), '#39424e', 'basic');
     }
     b.box('#e7dcc3', 30, 9, 0.5, 0, 4.5, -16);
     b.box('#a8855a', 30, 1.4, 0.55, 0, 0.7, -15.95);
@@ -77,8 +91,8 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
     for (let x = -10; x <= 10; x += 4) {
       b.box('#8a6f4d', 3, 2.6, 0.1, x, 6.3, -15.69);
       b.box('#d8ecf7', 2.8, 2.4, 0.1, x, 6.3, -15.61, 'basic');
-      b.box('#8a6f4d', 2.84, .065, .13, x, 6.72, -15.52);
-      b.box('#8a6f4d', 3.16, .12, .34, x, 5.04, -15.54);
+      b.box('#8a6f4d', 2.84, 0.065, 0.13, x, 6.72, -15.52);
+      b.box('#8a6f4d', 3.16, 0.12, 0.34, x, 5.04, -15.54);
       b.box('#8a6f4d', 0.1, 2.4, 0.16, x, 6.3, -15.52);
     }
     for (const x of [-7.5, 7.5]) {
@@ -86,7 +100,9 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
       b.box('#ff6b1a', 0.7, 0.07, 0.7, x, 3.35, -14.7);
       b.box('#555f6b', 0.16, 0.16, 0.8, x, 3.9, -15.5);
     }
-    ['#2f9e6a', '#c0392b', '#1f8ac0'].forEach((c, i) => b.box(c, 2.2, 1.7, 0.08, -4.4 + i * 4.4, 3.4, -15.65));
+    ['#2f9e6a', '#c0392b', '#1f8ac0'].forEach((c, i) =>
+      b.box(c, 2.2, 1.7, 0.08, -4.4 + i * 4.4, 3.4, -15.65),
+    );
     b.box('#7c5b39', 6, 0.5, 0.8, -8, 0.25, -13);
   } else if (def.id === 'city') {
     stands('#3b4759');
@@ -106,7 +122,17 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
       const h = rng.range(4, 20);
       const w = rng.range(2.5, 6);
       b.box('#141a33', w, h, w, x, h / 2 - 6, z, 'basic');
-      for (let k = 0; k < 7; k++) b.box(rng.chance(0.5) ? '#ffd36e' : '#7ee8ff', 0.35, 0.45, 0.05, x + rng.range(-w / 2.4, w / 2.4), rng.range(-4, h - 7), z + w / 2 + 0.05, 'basic');
+      for (let k = 0; k < 7; k++)
+        b.box(
+          rng.chance(0.5) ? '#ffd36e' : '#7ee8ff',
+          0.35,
+          0.45,
+          0.05,
+          x + rng.range(-w / 2.4, w / 2.4),
+          rng.range(-4, h - 7),
+          z + w / 2 + 0.05,
+          'basic',
+        );
     }
     for (const s of [-1, 1]) {
       b.box('#ff3cac', 0.08, 0.08, 27, s * 11.8, 1.15, -2.5, 'basic');
@@ -122,38 +148,49 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
   } else if (def.id === 'grand' || def.id === 'finals') {
     if (def.id === 'finals') {
       // Leuchtringe und goldene Fächer hinter den Rängen.
-      for (const y of [6.8,8.7]) {
-        const ring = new THREE.TorusGeometry(21,.085,6,80).rotateX(Math.PI/2).translate(0,y,0);
-        b.add(ring,'#ffc85e','basic');
+      for (const y of [6.8, 8.7]) {
+        const ring = new THREE.TorusGeometry(21, 0.085, 6, 80).rotateX(Math.PI / 2).translate(0, y, 0);
+        b.add(ring, '#ffc85e', 'basic');
       }
-      for (let i=0;i<36;i++) {
-        const angle=Math.PI*i/18;
-        const x=20.8*Math.sin(angle), z=20.8*Math.cos(angle);
-        b.box('#ffcf3f',.16,2.1,.12,x,7.75,z,'basic',angle);
-        for (const side of [-1,1]) {
-          const ray=new THREE.BoxGeometry(.24,6,.18).rotateZ(side*.48).rotateY(angle).translate(x,11.45,z);
-          b.add(ray,'#ffcf3f','basic');
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * i) / 18;
+        const x = 20.8 * Math.sin(angle),
+          z = 20.8 * Math.cos(angle);
+        b.box('#ffcf3f', 0.16, 2.1, 0.12, x, 7.75, z, 'basic', angle);
+        for (const side of [-1, 1]) {
+          const ray = new THREE.BoxGeometry(0.24, 6, 0.18)
+            .rotateZ(side * 0.48)
+            .rotateY(angle)
+            .translate(x, 11.45, z);
+          b.add(ray, '#ffcf3f', 'basic');
         }
       }
-      const ribbon=canvasTexture(1024,128,g=>{
-        g.fillStyle='#10203e';g.fillRect(0,0,1024,128);
-        g.fillStyle='#ffe195';g.textAlign='center';g.font='bold 74px Impact, sans-serif';
-        g.fillText('★   WORLD FINAL   ★',512,91,970);
+      const ribbon = canvasTexture(1024, 128, (g) => {
+        g.fillStyle = '#10203e';
+        g.fillRect(0, 0, 1024, 128);
+        g.fillStyle = '#ffe195';
+        g.textAlign = 'center';
+        g.font = 'bold 74px Impact, sans-serif';
+        g.fillText('★   WORLD FINAL   ★', 512, 91, 970);
       });
-      const mat=new THREE.MeshBasicMaterial({map:ribbon});
-      const geometry=new THREE.PlaneGeometry(5.6,.87);
-      for (const side of [-1,1]) {
-        const banner=new THREE.Mesh(geometry,mat);
-        banner.position.set(side*10.9,5.8,-16);
+      const mat = new THREE.MeshBasicMaterial({ map: ribbon });
+      const geometry = new THREE.PlaneGeometry(5.6, 0.87);
+      for (const side of [-1, 1]) {
+        const banner = new THREE.Mesh(geometry, mat);
+        banner.position.set(side * 10.9, 5.8, -16);
         scenery.add(banner);
       }
     }
     stands('#2c2440');
     b.box('#191228', 60, 20, 0.5, 0, 10, -23);
-    for (let x = -14; x <= 14; x += 3.5) b.box(x % 7 === 0 ? '#ffcf3f' : '#ff4d6d', 2.4, 0.5, 0.1, x, 7.6, -22.6, 'basic');
+    for (let x = -14; x <= 14; x += 3.5)
+      b.box(x % 7 === 0 ? '#ffcf3f' : '#ff4d6d', 2.4, 0.5, 0.1, x, 7.6, -22.6, 'basic');
     const beams: THREE.Mesh[] = [];
     for (let i = 0; i < 4; i++) {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.8, 14, 16, 1, true), glow(i % 2 ? '#7fb2ff' : '#ffb27f', 0.07));
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(1.8, 14, 16, 1, true),
+        glow(i % 2 ? '#7fb2ff' : '#ffb27f', 0.07),
+      );
       cone.position.set(-12 + i * 8, 9, -13);
       scenery.add(cone);
       beams.push(cone);
@@ -183,7 +220,11 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
     for (let i = 0; i < 90; i++) {
       const x = rng.range(-55, 55);
       const z = rng.range(-60, 15);
-      m.makeScale(rng.range(2, 6), rng.range(0.8, 2), rng.range(2, 5)).setPosition(Math.abs(x) < 15 ? x + 30 * Math.sign(x || 1) : x, rng.range(-8, -3), z);
+      m.makeScale(rng.range(2, 6), rng.range(0.8, 2), rng.range(2, 5)).setPosition(
+        Math.abs(x) < 15 ? x + 30 * Math.sign(x || 1) : x,
+        rng.range(-8, -3),
+        z,
+      );
       puffs.setMatrixAt(i, m);
     }
     scenery.add(puffs);
@@ -193,28 +234,36 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
       scenery.add(s);
       return s;
     });
-    animated.push((t) => stones.forEach((s, i) => {
-      s.position.y += Math.sin(t * 0.8 + i) * 0.004;
-      s.rotation.y = t * 0.1 + i;
-    }));
+    animated.push((t) =>
+      stones.forEach((s, i) => {
+        s.position.y += Math.sin(t * 0.8 + i) * 0.004;
+        s.rotation.y = t * 0.1 + i;
+      }),
+    );
   }
   b.build(scenery);
-  const dimmed: [THREE.Color,THREE.Color][]=[];
-  scenery.traverse(o=>{
-    if(o instanceof THREE.Mesh && o.material.color){
-      const c=o.material.color.multiplyScalar(id === 'beach' ? 1 : .34);
-      dimmed.push([c,c.clone()]);
+  const dimmed: [THREE.Color, THREE.Color][] = [];
+  scenery.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.material.color) {
+      const c = o.material.color.multiplyScalar(id === 'beach' ? 1 : 0.34);
+      dimmed.push([c, c.clone()]);
     }
   });
-  if(background instanceof THREE.Color) dimmed.push([background,background.clone()]);
-  let exposure=1;
-  const spot=new THREE.SpotLight(0xfff4db,95,22,.85,.84);
-  spot.position.set(-2,11,1);
-  const dust=new THREE.BufferGeometry();
-  const motes=Array.from({length:180},(_,i)=>new THREE.Vector3(Math.sin(i*37)*4,i%31*.21,Math.cos(i*17)*7));
+  if (background instanceof THREE.Color) dimmed.push([background, background.clone()]);
+  let exposure = 1;
+  const spot = new THREE.SpotLight(0xfff4db, 95, 22, 0.85, 0.84);
+  spot.position.set(-2, 11, 1);
+  const dust = new THREE.BufferGeometry();
+  const motes = Array.from(
+    { length: 180 },
+    (_, i) => new THREE.Vector3(Math.sin(i * 37) * 4, (i % 31) * 0.21, Math.cos(i * 17) * 7),
+  );
   dust.setFromPoints(motes);
-  const haze=new THREE.Points(dust,new THREE.PointsMaterial({size:.028,transparent:true,opacity:.36,depthWrite:false}));
-  group.add(spot,haze);
+  const haze = new THREE.Points(
+    dust,
+    new THREE.PointsMaterial({ size: 0.028, transparent: true, opacity: 0.36, depthWrite: false }),
+  );
+  group.add(spot, haze);
 
   const crowd = def.crowd ? new Crowd(def.crowd, density, colors) : null;
   if (crowd) scenery.add(crowd.group);
@@ -226,13 +275,13 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
     background,
     excite: (n) => crowd?.excite(n),
     update: (dt, time, awake) => {
-      const next=Math.max(.78,Math.min(1,exposure+dt*(awake?-4:2)));
-      if(next!==exposure){
-        exposure=next;
-        for(const [c,original] of dimmed) c.copy(original).multiplyScalar(exposure);
-        spot.intensity=95+(1-exposure)*84;
+      const next = Math.max(0.78, Math.min(1, exposure + dt * (awake ? -4 : 2)));
+      if (next !== exposure) {
+        exposure = next;
+        for (const [c, original] of dimmed) c.copy(original).multiplyScalar(exposure);
+        spot.intensity = 95 + (1 - exposure) * 84;
       }
-      haze.position.y=.36*Math.sin(time*.64);
+      haze.position.y = 0.36 * Math.sin(time * 0.64);
       crowd?.update(dt, time);
       for (const a of animated) a(time);
     },

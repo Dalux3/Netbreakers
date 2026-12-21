@@ -8,7 +8,12 @@ export interface Achievement {
   done(s: SaveData): boolean;
 }
 
-const a = (id: string, name: string, desc: string, done: Achievement['done']): Achievement => ({ id, name, desc, done });
+const a = (id: string, name: string, desc: string, done: Achievement['done']): Achievement => ({
+  id,
+  name,
+  desc,
+  done,
+});
 const total = (key: keyof SaveData['totals'], n: number) => (s: SaveData) => s.totals[key] >= n;
 const maxStat = (n: number) => (s: SaveData) => Object.values(s.training).some((v) => v >= n);
 

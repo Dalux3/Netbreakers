@@ -75,3 +75,6 @@ Arbeitsweise siehe `CLAUDE.md`: jeder Meilenstein → typecheck/test/build/smoke
 Online-Multiplayer (Bots füllen auf), Hard-Mode-Karriere, Deutsch.
 
 Die Daily Challenge ist seit dem 16.12.2026 über Quick Match spielbar. Weitere Änderungen siehe [Changelog](CHANGELOG.md).
+
+## M12 · Stabilisierung und Spieltest
+Stand vom 21.12.2026. Seit M11 kamen Tour, Kaderentwicklung, Belastung, Ersatzbank und Übungen hinzu. Neue Features pausieren. Speicher und Release wurden abgesichert. Der Shop bietet Direktkauf. Sicht und Ladeverhalten sind in Chromium geprüft. Vor weiteren Designentscheidungen drei unabhängige Spieltests nach [Protokoll](PLAYTEST.md) auswerten. Stufenwechsel und Abwehr separat mit Menschen prüfen.

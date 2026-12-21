@@ -6,7 +6,7 @@ export class Pool<T> {
     this.items = Array.from({ length: size }, (_, n) => make(n));
   }
   next(): T {
-    const item = this.items[this.i]!;
+    const item = this.items[this.i];
     this.i = (this.i + 1) % this.items.length;
     return item;
   }

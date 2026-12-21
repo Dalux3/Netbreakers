@@ -10,7 +10,8 @@ import { Match } from '../src/sim/Match';
 import { jump, stepPlayer } from '../src/sim/Player';
 import { runSuite } from '../scripts/suite';
 
-const match = (seed = 1, human = false) => new Match({ sides: [sideOf(TEAMS[0]!), sideOf(TEAMS[1]!)], seed, human });
+const match = (seed = 1, human = false) =>
+  new Match({ sides: [sideOf(TEAMS[0]), sideOf(TEAMS[1])], seed, human });
 
 describe('Spieler und Formationen (§3.1)', () => {
   it('Formationen sind je Team gespiegelt', () => {
@@ -38,9 +39,11 @@ describe('Timing (§5.2)', () => {
   });
   it('Zeitfehler folgt den Schwierigkeits-Anteilen', () => {
     const rng = new Rng(3);
-    const d = TEAMS[24]!.difficulty;
+    const d = TEAMS[24].difficulty;
     const n = 4000;
-    const perfect = Array.from({ length: n }, () => sampleTiming(rng, d)).filter((e) => e !== null && Math.abs(e) <= 50).length;
+    const perfect = Array.from({ length: n }, () => sampleTiming(rng, d)).filter(
+      (e) => e !== null && Math.abs(e) <= 50,
+    ).length;
     expect(perfect / n).toBeCloseTo(d.perfect, 1);
   });
   it('rechtzeitiger Druck eines Menschen führt zum Kontakt', () => {
@@ -53,7 +56,14 @@ describe('Timing (§5.2)', () => {
       const p = m.player(m.control.playerId);
       const w = p.window;
       const serving = m.phase === 'serve' && m.serverId === p.id;
-      if (serving) m.step(m.serveCharge < 0 ? [{ type: 'action', playerId: p.id, phase: 'press' }] : m.serveCharge >= 49 ? [{ type: 'action', playerId: p.id, phase: 'release' }] : []);
+      if (serving)
+        m.step(
+          m.serveCharge < 0
+            ? [{ type: 'action', playerId: p.id, phase: 'press' }]
+            : m.serveCharge >= 49
+              ? [{ type: 'action', playerId: p.id, phase: 'release' }]
+              : [],
+        );
       else m.step(w && w.tick === m.tick ? [{ type: 'action', playerId: p.id, phase: 'press' }] : []);
     }
     expect(human).toBeGreaterThan(0);
@@ -70,10 +80,10 @@ describe('KI (§6)', () => {
     }
   });
   it('Simulation ist deterministisch', () => {
-    expect(simulate(TEAMS[5]!.id, TEAMS[6]!.id, 9)).toEqual(simulate(TEAMS[5]!.id, TEAMS[6]!.id, 9));
+    expect(simulate(TEAMS[5].id, TEAMS[6].id, 9)).toEqual(simulate(TEAMS[5].id, TEAMS[6].id, 9));
   });
   it('Best-of-3 läuft vollständig durch', () => {
-    const r = simulate(TEAMS[10]!.id, TEAMS[11]!.id, 3, { bestOf: 3 });
+    const r = simulate(TEAMS[10].id, TEAMS[11].id, 3, { bestOf: 3 });
     expect(r.hung).toBe(false);
     expect(r.points[r.winner]).toBeGreaterThanOrEqual(30);
   });
@@ -81,9 +91,11 @@ describe('KI (§6)', () => {
 
 describe('Headless-Simulation (§9.6)', () => {
   it('Kennzahlen im Zielbereich (kleine Stichprobe)', { timeout: 240_000 }, () => {
-    const start=performance.now();
+    const start = performance.now();
     const report = runSuite(4);
-    console.info(`Kennzahlen · ${report.matches} Matches in ${((performance.now()-start)/1000).toFixed(1)} s`);
+    console.info(
+      `Kennzahlen · ${report.matches} Matches in ${((performance.now() - start) / 1000).toFixed(1)} s`,
+    );
     const failed = report.checks.filter((c) => !c.ok && !c.name.startsWith('Boss'));
     expect(failed).toEqual([]);
   });

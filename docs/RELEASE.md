@@ -2,6 +2,9 @@
 
 ## Build und Dateien
 
+- [ ] `npm ci --prefix tools/lint` und `npm run lint` ausführen. Die Testversion in `.smoke-dist/` bleibt lokal. Mit `node scripts/check-club.mjs` nach dem Smoke-Lauf den Karriereweg, Kader und die Herausforderungen prüfen.
+- [ ] [Spieltests](PLAYTEST.md) dokumentieren und Rechte an Quelltext, Schriftarten, Ton und Grafiken vor einer Veröffentlichung prüfen.
+
 - [ ] Abhängigkeiten mit `npm ci` einrichten. Bei Bedarf Chromium mit `npx playwright install chromium` installieren.
 - [ ] `npm run typecheck`, `npm run test`, `npm run sim`, `npm run smoke` ausführen. Für alle Kameraeinstellungen unter PowerShell vorher `$env:SMOKE_CINE='all'` setzen.
 - [ ] `npm run package` erstellt `release/spike-awakening.zip`. Nur diese ZIP ist für den Webplayer gedacht. Die Projekt-ZIP enthält den Quelltext.

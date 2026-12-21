@@ -1,3 +1,4 @@
+import { required } from '../core/required';
 import * as THREE from 'three';
 
 interface Item {
@@ -10,7 +11,7 @@ interface Item {
 export class Popups {
   private items: Item[] = [];
   private v = new THREE.Vector3();
-  private root = document.getElementById('fx')!;
+  private root = required(document.getElementById('fx'), "document.getElementById('fx')");
 
   add(text: string, cls: string, x: number, y: number, z: number, seconds = 0.9): void {
     const el = document.createElement('div');

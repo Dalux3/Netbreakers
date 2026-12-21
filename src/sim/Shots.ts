@@ -34,7 +34,20 @@ export interface Shot {
 }
 
 const shot = (kind: ContactKind, quality: Quality, tx: number, ty: number, tz: number): Shot => ({
-  kind, quality, tx, ty, tz, apex: 0, speed: 0, clearNet: true, lob: false, spinY: 0, spinX: 0, flutter: 0, hover: 0, kicks: [],
+  kind,
+  quality,
+  tx,
+  ty,
+  tz,
+  apex: 0,
+  speed: 0,
+  clearNet: true,
+  lob: false,
+  spinY: 0,
+  spinX: 0,
+  flutter: 0,
+  hover: 0,
+  kicks: [],
 });
 
 const scratch = createBall();
@@ -63,7 +76,18 @@ export function fire(m: Match, s: Shot): void {
     // Spin verschiebt die Landung: Ziel in zwei Durchgängen nachkorrigieren
     for (let pass = 0; pass < 2; pass++) {
       copyBall(b, scratch);
-      Object.assign(scratch, { vx: v[0], vy: v[1], vz: v[2], sx: s.spinX, sy: s.spinY, sz: 0, age: 0, kicks: [], flutter: 0, hover: 0 });
+      Object.assign(scratch, {
+        vx: v[0],
+        vy: v[1],
+        vz: v[2],
+        sx: s.spinX,
+        sy: s.spinY,
+        sz: 0,
+        age: 0,
+        kicks: [],
+        flutter: 0,
+        hover: 0,
+      });
       for (let i = 0; i < 300 && stepBall(scratch) !== 'floor'; i++);
       tx += (s.tx - scratch.x) * 0.9;
       tz += (s.tz - scratch.z) * 0.9;
@@ -94,13 +118,20 @@ function scatter(m: Match, s: Shot, radius: number): void {
 const statFactor = (v: number): number => 1.55 - v / 22;
 
 /** Ablauf eines Ballkontakts: Zählung, Fähigkeiten, Abschlag, Ereignisse */
-export function performContact(m: Match, p: Player, pc: PendingContact, quality: Quality, lob: boolean): void {
+export function performContact(
+  m: Match,
+  p: Player,
+  pc: PendingContact,
+  quality: Quality,
+  lob: boolean,
+): void {
   const before = teamTouches(m, p);
   // Auch direkte Kontakte ausserhalb der Eingabefenster müssen gültig sein.
-  if(m.lastShot?.kind==='serve' && m.lastShot.team===p.team)
-    return scorePoint(m,other(p.team),'error','SERVICE FAULT');
-  const fault=m.touches.register(p.team,p.id);
-  if(fault) return scorePoint(m,other(p.team),'error',fault==='double'?'DOUBLE CONTACT':'FOUR HITS');
+  if (m.lastShot?.kind === 'serve' && m.lastShot.team === p.team)
+    return scorePoint(m, other(p.team), 'error', 'SERVICE FAULT');
+  const fault = m.touches.register(p.team, p.id);
+  if (fault)
+    return scorePoint(m, other(p.team), 'error', fault === 'double' ? 'DOUBLE CONTACT' : 'FOUR HITS');
   const incoming = m.lastShot && m.lastShot.team !== p.team ? m.lastShot.kind : null;
   if (m.abilities.isAwakened(p.team)) quality = 'perfect';
   if (pc.kind === 'spike' && m.nextPerfect[p.team]) quality = 'perfect';
@@ -113,7 +144,10 @@ export function performContact(m: Match, p: Player, pc: PendingContact, quality:
   else ({ s, shanked } = bumpShot(m, p, pc.aim, quality, before, incoming));
 
   // Am äusseren Zielrand bewusst über die Hände ins Aus spielen.
-  m.toolSide = m.isHuman(p) && pc.kind === 'spike' && !lob && pc.aim && Math.abs(pc.aim.x) >= BALANCE.tactics.edge ? Math.sign(pc.aim.x) : 0;
+  m.toolSide =
+    m.isHuman(p) && pc.kind === 'spike' && !lob && pc.aim && Math.abs(pc.aim.x) >= BALANCE.tactics.edge
+      ? Math.sign(pc.aim.x)
+      : 0;
   m.lastShot = { team: p.team, kind: s.kind, playerId: p.id, incoming, quality };
   m.attack = null;
   m.decoy = m.pull = null;
@@ -123,7 +157,11 @@ export function performContact(m: Match, p: Player, pc: PendingContact, quality:
     p.swing = lob ? 0.28 : quality === 'ok' ? 0.64 : quality === 'perfect' ? 1.12 : 0.9;
   }
   finishContact(m, p, s, shanked);
-  setAnim(p, p.anim === 'dive' ? 'dive' : s.kind === 'spike' ? 'spike' : s.kind === 'set' ? 'set' : 'bump', 22);
+  setAnim(
+    p,
+    p.anim === 'dive' ? 'dive' : s.kind === 'spike' ? 'spike' : s.kind === 'set' ? 'set' : 'bump',
+    22,
+  );
 }
 
 /** Gemeinsamer Teil für alle Abschläge (auch Aufschlag) */
@@ -138,13 +176,27 @@ function finishContact(m: Match, p: Player, s: Shot, shanked: boolean): void {
   }
   m.refresh();
   m.events.emit('contact', {
-    playerId: p.id, team: p.team, kind: s.kind, quality: s.quality, x: m.ball.x, y: m.ball.y, z: m.ball.z,
-    speed: Math.hypot(m.ball.vx, m.ball.vy, m.ball.vz), lob: s.lob,
+    playerId: p.id,
+    team: p.team,
+    kind: s.kind,
+    quality: s.quality,
+    x: m.ball.x,
+    y: m.ball.y,
+    z: m.ball.z,
+    speed: Math.hypot(m.ball.vx, m.ball.vy, m.ball.vz),
+    lob: s.lob,
   });
   if (s.kind === 'serve' || s.kind === 'spike') m.abilities.afterAttack(other(p.team));
 }
 
-function bumpShot(m: Match, p: Player, aim: Point2 | null, q: Quality, before: number, incoming: ContactKind | null): { s: Shot; shanked: boolean } {
+function bumpShot(
+  m: Match,
+  p: Player,
+  aim: Point2 | null,
+  q: Quality,
+  before: number,
+  incoming: ContactKind | null,
+): { s: Shot; shanked: boolean } {
   const stats = p.stats;
   const b = m.ball;
   const speed = Math.hypot(b.vx, b.vy, b.vz);
@@ -215,8 +267,9 @@ function spikeShot(m: Match, p: Player, aim: Point2 | null, q: Quality, lob: boo
   if (lob) t = toWorld(opp, (aim ? aim.x : m.rng.range(-3, 3)) * sign(opp), m.rng.range(2.2, 3.4));
   const s = shot('spike', q, t.x, B.radius, t.z);
   const high = m.ball.y > NET + 0.2;
-  s.speed = (BALANCE.spike.base + stats.power * BALANCE.spike.perPower) * BALANCE.spike.qual[q] * (high ? 1 : 0.75);
-  const setup = setupQuality(m,p);
+  s.speed =
+    (BALANCE.spike.base + stats.power * BALANCE.spike.perPower) * BALANCE.spike.qual[q] * (high ? 1 : 0.75);
+  const setup = setupQuality(m, p);
   if (!lob) {
     const depth = Math.abs(t.z);
     const limit = m.beach ? 8 : 9;
@@ -224,7 +277,7 @@ function spikeShot(m: Match, p: Player, aim: Point2 | null, q: Quality, lob: boo
     const angle = q === 'perfect' ? 0.42 : q === 'good' ? 0.12 : 0;
     // Ein hoher Treffpunkt nahe am Netz erlaubt den steilen Abschluss.
     // Bei tiefem Kontakt oder langem Anlauf aus dem Hinterfeld bleibt der Ball länger.
-    const steep = angle * height / Math.max(1, Math.abs(m.ball.z));
+    const steep = (angle * height) / Math.max(1, Math.abs(m.ball.z));
     const carry = q === 'ok' ? Math.max(0, limit - 0.7 - depth) * 0.52 : 0;
     s.tz = sign(opp) * (depth - Math.max(0, depth - 1.6) * steep + carry);
     s.speed *= setup === 'perfect' ? 1.12 : setup === 'ok' ? 0.89 : 1;
@@ -252,7 +305,7 @@ export function serveShot(m: Match, p: Player, power: number, jumped: boolean, a
   const side = sign(opp);
   const s = shot('serve', q, aim.x, B.radius, aim.z);
   s.speed = S.base + S.bonus[q] + (jumped ? S.jumpBonus : 0) + stats.serve * 0.15;
-  m.ball.y = 2.35 + (jumped ? p.y : 0) + (q==='perfect' ? .28 : 0);
+  m.ball.y = 2.35 + (jumped ? p.y : 0) + (q === 'perfect' ? 0.28 : 0);
   scatter(m, s, { perfect: 0.25, good: 0.65, ok: 1.25 }[q] * (jumped ? 1.5 : 1) * statFactor(stats.serve));
   if (m.serveChallenge && m.isHuman(p)) {
     if (power > 0.85) s.tz += side * (power - 0.85) * 22;

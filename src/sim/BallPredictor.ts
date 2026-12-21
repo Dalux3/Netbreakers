@@ -42,12 +42,12 @@ export class Prediction {
     this.n = i;
     if (offX || offZ) {
       for (let j = 0; j <= i; j++) {
-        this.xs[j]! += offX * (j / i);
-        this.zs[j]! += offZ * (j / i);
+        this.xs[j] += offX * (j / i);
+        this.zs[j] += offZ * (j / i);
       }
     }
-    this.landX = this.xs[i]!;
-    this.landZ = this.zs[i]!;
+    this.landX = this.xs[i];
+    this.landZ = this.zs[i];
     return this;
   }
 
@@ -59,7 +59,7 @@ export class Prediction {
 
   at(i: number): Sample {
     const j = Math.max(0, Math.min(this.n, i));
-    return { i: j, x: this.xs[j]!, y: this.ys[j]!, z: this.zs[j]! };
+    return { i: j, x: this.xs[j], y: this.ys[j], z: this.zs[j] };
   }
 
   get landsIn(): boolean {
@@ -69,7 +69,8 @@ export class Prediction {
   /** Erstes Sample ab "from", das fallend unter die Höhe h kommt und auf der Seite side liegt (0 = egal) */
   descendTo(h: number, side = 0, from = 0): Sample | null {
     for (let i = Math.max(1, from); i <= this.n; i++) {
-      if (this.ys[i]! <= h && this.ys[i]! < this.ys[i - 1]! && (!side || this.zs[i]! * side > 0)) return this.at(i);
+      if (this.ys[i] <= h && this.ys[i] < this.ys[i - 1] && (!side || this.zs[i] * side > 0))
+        return this.at(i);
     }
     return null;
   }

@@ -38,7 +38,14 @@ const AHEAD = new THREE.Vector3(0, 0, 1);
 /** Instanzierte, gepoolte Partikel */
 export class Particles {
   readonly mesh: THREE.InstancedMesh;
-  private pool = new Pool<P>(SIZE, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), life: 0, max: 1, size: 0.1, gravity: 0 }));
+  private pool = new Pool<P>(SIZE, () => ({
+    p: new THREE.Vector3(),
+    v: new THREE.Vector3(),
+    life: 0,
+    max: 1,
+    size: 0.1,
+    gravity: 0,
+  }));
   private m = new THREE.Matrix4();
   private c = new THREE.Color();
   private q = new THREE.Quaternion();
@@ -46,7 +53,11 @@ export class Particles {
   private dir = new THREE.Vector3();
 
   constructor() {
-    this.mesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.75), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92, depthWrite: false }), SIZE);
+    this.mesh = new THREE.InstancedMesh(
+      new THREE.OctahedronGeometry(0.75),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92, depthWrite: false }),
+      SIZE,
+    );
     this.mesh.frustumCulled = false;
     this.m.makeScale(0, 0, 0);
     for (let i = 0; i < SIZE; i++) {
@@ -60,7 +71,11 @@ export class Particles {
     const spread = b.spread ?? 0.1;
     for (let n = 0; n < b.count; n++) {
       const p = this.pool.next();
-      p.p.set(x + (Math.random() - 0.5) * spread, y + (Math.random() - 0.5) * spread, z + (Math.random() - 0.5) * spread);
+      p.p.set(
+        x + (Math.random() - 0.5) * spread,
+        y + (Math.random() - 0.5) * spread,
+        z + (Math.random() - 0.5) * spread,
+      );
       p.v.randomDirection().multiplyScalar(b.speed * (0.35 + Math.random() * 0.65));
       p.v.y += b.up ?? 0;
       p.life = p.max = b.life * (0.6 + Math.random() * 0.6);

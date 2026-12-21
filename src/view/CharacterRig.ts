@@ -1,8 +1,18 @@
+import { required } from '../core/required';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { HAIR_STYLES } from '../data/characters';
 import { loft } from './body/loft';
-import { bandGeometry, capGeometry, muscleGeometry, muscleTexture, SHAPES, tipGeometry, tuftGeometry, type Muscle } from './body/muscles';
+import {
+  bandGeometry,
+  capGeometry,
+  muscleGeometry,
+  muscleTexture,
+  SHAPES,
+  tipGeometry,
+  tuftGeometry,
+  type Muscle,
+} from './body/muscles';
 import { faceTexture, numberTexture, type Expression } from './Faces';
 import { rimToon } from './ToonMaterials';
 
@@ -20,7 +30,8 @@ export interface Look {
   identity?: string;
 }
 
-export type JointName = 'body' | 'spine' | 'neck' | 'armL' | 'armR' | 'foreL' | 'foreR' | 'legL' | 'legR' | 'shinL' | 'shinR';
+export type JointName =
+  'body' | 'spine' | 'neck' | 'armL' | 'armR' | 'foreL' | 'foreR' | 'legL' | 'legR' | 'shinL' | 'shinR';
 
 type Kind = Muscle | 'cap' | 'band' | 'tuft' | 'tip';
 
@@ -41,24 +52,41 @@ const EYE = { y: 0.173, z: 0.13 };
 
 /** Gelenk-Hierarchie eines Spielers. Gezeichnet wird gesammelt über CharacterBatch. */
 export class Rig {
-  energy=0;
-  private strands:THREE.Object3D[]=[];
-  bounce(vy:number,time:number):void {
-    this.strands.forEach((n,i)=>n.rotation.x=.18+Math.sin(time*13+i*.6)*.065+Math.max(-.5,Math.min(.5,vy*.062)));
+  energy = 0;
+  private strands: THREE.Object3D[] = [];
+  bounce(vy: number, time: number): void {
+    this.strands.forEach(
+      (n, i) =>
+        (n.rotation.x =
+          0.18 + Math.sin(time * 13 + i * 0.6) * 0.065 + Math.max(-0.5, Math.min(0.5, vy * 0.062))),
+    );
   }
   readonly root = new THREE.Group();
   readonly joints = {} as Record<JointName, THREE.Object3D>;
   readonly parts: Part[] = [];
   /** Gesicht; Ursprung liegt zwischen den Augen */
   readonly face: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
-  private faceType=0;
+  private faceType = 0;
   private expression: Expression = 'neutral';
 
   constructor(look: Look) {
-    const bulk = Math.min(1.08,look.bulk ?? 1);
-    const seed=Array.from(look.identity??look.hair+look.skin).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);
-    this.faceType=seed%6;
-    const hair=({'#6b2f7d':'#542c25','#2f4a8f':'#211d1c','#2f7d5a':'#35291c','#b8402e':'#843f29','#dfe3e8':'#84654b','#f2d36b':'#b38a52'} as Record<string,string>)[look.hairColor]??look.hairColor;
+    const bulk = Math.min(1.08, look.bulk ?? 1);
+    const seed = Array.from(look.identity ?? look.hair + look.skin).reduce(
+      (n, c) => (n * 31 + c.charCodeAt(0)) >>> 0,
+      0,
+    );
+    this.faceType = seed % 6;
+    const hair =
+      (
+        {
+          '#6b2f7d': '#542c25',
+          '#2f4a8f': '#211d1c',
+          '#2f7d5a': '#35291c',
+          '#b8402e': '#843f29',
+          '#dfe3e8': '#84654b',
+          '#f2d36b': '#b38a52',
+        } as Record<string, string>
+      )[look.hairColor] ?? look.hairColor;
     const joint = (name: JointName, parent: THREE.Object3D, x: number, y: number, z = 0): THREE.Object3D => {
       const j = new THREE.Object3D();
       j.position.set(x, y, z);
@@ -70,65 +98,69 @@ export class Rig {
       const n = new THREE.Object3D();
       n.scale.set(thick, 1, thick);
       parent.add(n);
-      this.parts.push({ owner:this,node: n, color: new THREE.Color(color), kind });
+      this.parts.push({ owner: this, node: n, color: new THREE.Color(color), kind });
       return n;
     };
     const body = joint('body', this.root, 0, HIP);
     part(body, 'pelvis', look.shorts);
     const spine = joint('spine', body, 0, 0.06);
-    const build=seed%4;
-    spine.scale.set([.86,.9,.96,1][build]!,[.98,.96,1.035,1][build]!,1);
+    const build = seed % 4;
+    spine.scale.set([0.86, 0.9, 0.96, 1][build], [0.98, 0.96, 1.035, 1][build], 1);
     part(spine, 'torso', look.jersey, bulk);
     part(spine, 'collar', look.trim, bulk);
     const neck = joint('neck', spine, 0, 0.6);
     part(neck, 'neck', look.skin, bulk);
-    neck.scale.set(.87+.026*(seed%4),.92+.018*(seed%3),.93);
+    neck.scale.set(0.87 + 0.026 * (seed % 4), 0.92 + 0.018 * (seed % 3), 0.93);
     part(neck, 'head', look.skin);
-    for (const sign of [-1,1]) {
-      const ear=part(neck,'head',look.skin);
-      ear.scale.set(.17,.27,.18);
-      ear.position.set(sign*.133,.125,-.008);
-      ear.rotation.z=-sign*.14;
+    for (const sign of [-1, 1]) {
+      const ear = part(neck, 'head', look.skin);
+      ear.scale.set(0.17, 0.27, 0.18);
+      ear.position.set(sign * 0.133, 0.125, -0.008);
+      ear.rotation.z = -sign * 0.14;
     }
-    const nose=part(neck,'head',look.skin);
-    nose.scale.set(.105,.145,.095);
-    nose.position.set(0,.121,.142);
+    const nose = part(neck, 'head', look.skin);
+    nose.scale.set(0.105, 0.145, 0.095);
+    nose.position.set(0, 0.121, 0.142);
     if (look.hair !== 'mohawk') part(neck, 'cap', hair);
     if (look.hair === 'headband') part(neck, 'band', look.trim);
-    for (const h of HAIR_STYLES[look.hair]!.boxes) {
+    for (const h of HAIR_STYLES[look.hair].boxes) {
       // flache Deckel ersetzt die Haarschale
       if (h[3] >= 0.4 && h[4] <= 0.12) continue;
       const tip = h[7] !== undefined;
       const n = part(neck, tip ? 'tip' : 'tuft', hair);
       const size = [h[3] * HAIR_FIT[0], h[4] * HAIR_FIT[1], h[5] * HAIR_FIT[2]] as const;
-      n.position.set(h[0] * HAIR_FIT[0], HEAD_Y + h[1] * HAIR_FIT[1]*.84, h[2] * HAIR_FIT[2]);
-      n.scale.set(size[0]*.78,size[1]*.73,size[2]*.86);
+      n.position.set(h[0] * HAIR_FIT[0], HEAD_Y + h[1] * HAIR_FIT[1] * 0.84, h[2] * HAIR_FIT[2]);
+      n.scale.set(size[0] * 0.78, size[1] * 0.73, size[2] * 0.86);
       n.rotation.set(h[7] ?? 0, h[0] * 0.65, (h[6] ?? 0) - h[0] * 0.19);
     }
-    if(look.hair!=='crop') for(let i=-5;i<=5;i++){
-      const strand=part(neck,'tip',hair);
-      strand.position.set(i*.032,.38-.003*i*i,.065+(i%2)*.036);
-      strand.rotation.z=-i*.18-.2;
-      strand.scale.set(.068,.105+.018*Math.cos(i*4),.08);
-      this.strands.push(strand);
-    }
-    for (const [side, s] of [['L', 1], ['R', -1]] as const) {
+    if (look.hair !== 'crop')
+      for (let i = -5; i <= 5; i++) {
+        const strand = part(neck, 'tip', hair);
+        strand.position.set(i * 0.032, 0.38 - 0.003 * i * i, 0.065 + (i % 2) * 0.036);
+        strand.rotation.z = -i * 0.18 - 0.2;
+        strand.scale.set(0.068, 0.105 + 0.018 * Math.cos(i * 4), 0.08);
+        this.strands.push(strand);
+      }
+    for (const [side, s] of [
+      ['L', 1],
+      ['R', -1],
+    ] as const) {
       const arm = joint(`arm${side}`, spine, s * 0.334, 0.52);
-      part(arm, 'upperArm', look.skin, bulk*.84);
+      part(arm, 'upperArm', look.skin, bulk * 0.84);
       const fore = joint(`fore${side}`, arm, 0, -0.34);
-      part(fore, 'forearm', look.skin, bulk*.88);
-      part(fore, 'fist', look.skin,.85);
-      const thumb=part(fore,'fist',look.skin);
-      thumb.scale.set(.4,.55,.45);
-      thumb.position.set(-s*.048,-.16,.044);
-      const fingers=part(fore,'fist',look.skin);
-      fingers.scale.set(.58,.54,.69);
-      fingers.position.set(0,-.218,0);
-      for(let digit=0;digit<4;digit++){
-        const finger=part(fore,'fist',look.skin);
-        finger.scale.set(.155,.49-.03*Math.abs(digit-1),.17);
-        finger.position.set((digit-1.5)*.017,-.302,0);
-        finger.rotation.z=(digit-1.5)*.068;
+      part(fore, 'forearm', look.skin, bulk * 0.88);
+      part(fore, 'fist', look.skin, 0.85);
+      const thumb = part(fore, 'fist', look.skin);
+      thumb.scale.set(0.4, 0.55, 0.45);
+      thumb.position.set(-s * 0.048, -0.16, 0.044);
+      const fingers = part(fore, 'fist', look.skin);
+      fingers.scale.set(0.58, 0.54, 0.69);
+      fingers.position.set(0, -0.218, 0);
+      for (let digit = 0; digit < 4; digit++) {
+        const finger = part(fore, 'fist', look.skin);
+        finger.scale.set(0.155, 0.49 - 0.03 * Math.abs(digit - 1), 0.17);
+        finger.position.set((digit - 1.5) * 0.017, -0.302, 0);
+        finger.rotation.z = (digit - 1.5) * 0.068;
       }
       const leg = joint(`leg${side}`, body, s * 0.125, -0.05);
       part(leg, 'thigh', look.skin, bulk);
@@ -138,13 +170,27 @@ export class Rig {
       part(shin, 'kneepad', look.trim, bulk * 1.08);
       part(shin, 'shoe', '#f2f2f2');
     }
-    const facePatch = loft(SHAPES.head, 16, 12, { arc: [-1.05, 1.05], height: [0.062, 0.272], lift: 0.004 }).translate(0, -EYE.y, -EYE.z);
-    this.face = new THREE.Mesh(facePatch, new THREE.MeshBasicMaterial({ map: faceTexture('neutral',this.faceType), transparent: true }));
+    const facePatch = loft(SHAPES.head, 16, 12, {
+      arc: [-1.05, 1.05],
+      height: [0.062, 0.272],
+      lift: 0.004,
+    }).translate(0, -EYE.y, -EYE.z);
+    this.face = new THREE.Mesh(
+      facePatch,
+      new THREE.MeshBasicMaterial({ map: faceTexture('neutral', this.faceType), transparent: true }),
+    );
     this.face.position.set(0, EYE.y, EYE.z);
     neck.add(this.face);
-    const back = loft(SHAPES.torso, 12, 10, { arc: [Math.PI - 0.8, Math.PI + 0.8], height: [0.2, 0.52], lift: 0.007 });
+    const back = loft(SHAPES.torso, 12, 10, {
+      arc: [Math.PI - 0.8, Math.PI + 0.8],
+      height: [0.2, 0.52],
+      lift: 0.007,
+    });
     const front = loft(SHAPES.torso, 8, 8, { arc: [-0.55, 0.55], height: [0.24, 0.43], lift: 0.012 });
-    const numbers = new THREE.Mesh(mergeGeometries([back, front])!, new THREE.MeshBasicMaterial({ map: numberTexture(look.number, look.trim), transparent: true }));
+    const numbers = new THREE.Mesh(
+      required(mergeGeometries([back, front]), 'merged geometry'),
+      new THREE.MeshBasicMaterial({ map: numberTexture(look.number, look.trim), transparent: true }),
+    );
     numbers.scale.set(bulk, 1, bulk);
     spine.add(numbers);
     this.root.scale.setScalar(look.scale * 0.96);
@@ -153,12 +199,13 @@ export class Rig {
   setExpression(e: Expression): void {
     if (e === this.expression) return;
     this.expression = e;
-    this.face.material.map = faceTexture(e,this.faceType);
+    this.face.material.map = faceTexture(e, this.faceType);
     this.face.material.needsUpdate = true;
   }
 }
 
-const gold=new THREE.Color(1,.62,.06),ember=new THREE.Color(2,.2,.01);
+const gold = new THREE.Color(1, 0.62, 0.06),
+  ember = new THREE.Color(2, 0.2, 0.01);
 const HAIR = { cap: capGeometry, band: bandGeometry, tuft: tuftGeometry, tip: tipGeometry };
 const isHair = (k: Kind): k is keyof typeof HAIR => k in HAIR;
 const geometryFor = (k: Kind): THREE.BufferGeometry => (isHair(k) ? HAIR[k] : muscleGeometry(k));
@@ -170,7 +217,10 @@ function inkMaterial(extrude: number): THREE.MeshBasicMaterial {
   const mat = new THREE.MeshBasicMaterial({ color: 0x0b0610, side: THREE.BackSide });
   if (extrude) {
     mat.onBeforeCompile = (shader) => {
-      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${extrude.toFixed(4)};`);
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>\n transformed += normalize(normal) * ${extrude.toFixed(4)};`,
+      );
     };
     mat.customProgramCacheKey = () => `ink${extrude}`;
   }
@@ -198,7 +248,10 @@ export class CharacterBatch {
         return mesh;
       };
       const mat = rimToon(0xffffff);
-      mat.map = isHair(kind)||kind==='torso'||kind==='upperArm'||kind==='forearm' ? null : muscleTexture(kind);
+      mat.map =
+        isHair(kind) || kind === 'torso' || kind === 'upperArm' || kind === 'forearm'
+          ? null
+          : muscleTexture(kind);
       const body = make(mat);
       const hull = make(scaled(kind) ? hairInk : bodyInk);
       parts.forEach((p, i) => body.setColorAt(i, p.color));
@@ -208,17 +261,18 @@ export class CharacterBatch {
     });
     for (const r of rigs) this.group.add(r.root);
     this.group.add(this.outline);
-    if(rigs.length>=4){
+    if (rigs.length >= 4) {
       // Nur ein weicher Lichtfleck am Boden. Keine gespiegelten Körperteile.
-      const material=new THREE.ShaderMaterial({
-        transparent:true,depthWrite:false,
-        vertexShader:`
+      const material = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        vertexShader: `
           varying vec2 offset;
           void main(){
             offset=uv*2.-1.;
             gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);
           }`,
-        fragmentShader:`
+        fragmentShader: `
           varying vec2 offset;
           void main(){
             float falloff=max(0.,1.-dot(offset,offset));
@@ -226,31 +280,38 @@ export class CharacterBatch {
             #include <colorspace_fragment>
           }`,
       });
-      this.contactShadows=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),material,rigs.length>=12 ? 12 : 4);
-      this.contactShadows.frustumCulled=false;
+      this.contactShadows = new THREE.InstancedMesh(
+        new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+        material,
+        rigs.length >= 12 ? 12 : 4,
+      );
+      this.contactShadows.frustumCulled = false;
       this.group.add(this.contactShadows);
     }
   }
 
   update(): void {
     for (const r of this.rigs) r.root.updateMatrixWorld(true);
-    const r=this.contactShadows;
-    if(r){
-      for(let a=0;a<r.count;a++){
-        const {position,scale}=this.rigs[a]!.root;
-        const width=scale.x/(1+Math.max(0,position.y)*.32);
-        r.setMatrixAt(a,this.s.makeScale(width*1.7,1,width*1.05).setPosition(position.x,.007,position.z));
+    const r = this.contactShadows;
+    if (r) {
+      for (let a = 0; a < r.count; a++) {
+        const { position, scale } = this.rigs[a].root;
+        const width = scale.x / (1 + Math.max(0, position.y) * 0.32);
+        r.setMatrixAt(
+          a,
+          this.s.makeScale(width * 1.7, 1, width * 1.05).setPosition(position.x, 0.007, position.z),
+        );
       }
-      r.instanceMatrix.needsUpdate=true;
+      r.instanceMatrix.needsUpdate = true;
     }
     for (const { parts, body, hull, scaled } of this.layers) {
       parts.forEach((p, i) => {
-        if(p.kind==='collar'||p.kind==='kneepad'){
-          const tint=p.owner.energy;
-          if((p.tint??0)!==tint){
-            p.tint=tint;
-            body.setColorAt(i,tint===2?gold:tint===1?ember:p.color);
-            body.instanceColor!.needsUpdate=true;
+        if (p.kind === 'collar' || p.kind === 'kneepad') {
+          const tint = p.owner.energy;
+          if ((p.tint ?? 0) !== tint) {
+            p.tint = tint;
+            body.setColorAt(i, tint === 2 ? gold : tint === 1 ? ember : p.color);
+            if (body.instanceColor) body.instanceColor.needsUpdate = true;
           }
         }
         body.setMatrixAt(i, p.node.matrixWorld);
@@ -267,8 +328,14 @@ export class CharacterBatch {
 
   /** Schnappschuss einer Figur als leuchtende Geisterkopie (Nachbild, Geistergestalt) */
   ghost(index: number, color: string, opacity: number): { obj: THREE.Group; mat: THREE.MeshBasicMaterial } {
-    const r = this.rigs[index]!;
-    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+    const r = this.rigs[index];
+    const mat = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
     const obj = new THREE.Group();
     r.root.updateMatrixWorld(true);
     for (const kind of new Set(r.parts.map((p) => p.kind))) {

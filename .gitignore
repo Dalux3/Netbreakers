@@ -6,3 +6,5 @@ smoke/result.json
 smoke/run-*.json
 *.zip
 smoke/*.log
+
+.smoke-dist/

@@ -5,7 +5,9 @@ const { gravity: G, drag: K, magnus: MAGNUS, radius: R } = BALANCE.ball;
 const { halfW, halfL, netH, netDrop } = BALANCE.court;
 
 /** Geplante Flugbahn-Änderung (Fähigkeiten): at = Ticks seit dem Abschlag */
-export type Kick = { at: number; kind: 'zig'; dvx: number } | { at: number; kind: 'dive'; tx: number; tz: number; speed: number };
+export type Kick =
+  | { at: number; kind: 'zig'; dvx: number }
+  | { at: number; kind: 'dive'; tx: number; tz: number; speed: number };
 
 export interface BallState {
   beach?: boolean;
@@ -31,7 +33,22 @@ export interface BallState {
 export type BallHit = 'none' | 'floor' | 'net' | 'netcord' | 'antenna';
 
 export function createBall(): BallState {
-  return { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, sx: 0, sy: 0, sz: 0, age: 0, kicks: [], hover: 0, flutter: 0, pace: 1 };
+  return {
+    x: 0,
+    y: 1,
+    z: 0,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    sx: 0,
+    sy: 0,
+    sz: 0,
+    age: 0,
+    kicks: [],
+    hover: 0,
+    flutter: 0,
+    pace: 1,
+  };
 }
 
 /** Neuer Abschlag: Position bleibt, Geschwindigkeit neu, alle Effekte zurückgesetzt */
@@ -45,7 +62,15 @@ export function copyBall(from: BallState, to: BallState): void {
 }
 
 /** Geschwindigkeit, mit der man bei linearem Luftwiderstand in T Sekunden von a nach b kommt. */
-export function solveVelocity(ax: number, ay: number, az: number, bx: number, by: number, bz: number, T: number): [number, number, number] {
+export function solveVelocity(
+  ax: number,
+  ay: number,
+  az: number,
+  bx: number,
+  by: number,
+  bz: number,
+  T: number,
+): [number, number, number] {
   const e = 1 - Math.exp(-K * T);
   return [((bx - ax) * K) / e, ((by - ay + (G * T) / K) * K) / e - G / K, ((bz - az) * K) / e];
 }

@@ -1,0 +1,260 @@
+/* Studio und Siegerehrung */
+.Common {
+  --tone: #bcc4cf;
+}
+.Rare {
+  --tone: #51aeff;
+}
+.Epic {
+  --tone: #c084ff;
+}
+.Legendary,
+.opened {
+  --tone: #ffce59;
+}
+.portrait {
+  width: 138px;
+  max-width: 100%;
+  display: block;
+  margin: auto;
+  background: radial-gradient(ellipse at bottom, var(--tone, #3883aa), transparent 72%);
+  border-bottom: 3px solid var(--tone, #70eaff);
+}
+.team-card .portrait {
+  width: 92px;
+}
+.team-card:disabled .portrait {
+  filter: brightness(0.12);
+}
+.player .rarity,
+.reveal h2,
+.opened {
+  color: var(--tone);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.player[class] {
+  border-color: var(--tone);
+}
+.reveal {
+  margin: auto;
+  background: #101431;
+  color: white;
+  border: 2px solid var(--tone);
+  text-align: center;
+  padding: 28px;
+  border-radius: 18px;
+}
+.reveal::backdrop {
+  background: #070818de;
+}
+.reveal .portrait {
+  width: min(290px, 60vw);
+}
+.medalist,
+.reveal[open],
+.opened,
+.medal {
+  animation: stamp 0.42s cubic-bezier(0.22, 1.6, 0.45, 1) backwards;
+}
+.medal {
+  display: inline-block;
+  color: #ffcb38;
+  font-size: 36px;
+  animation-delay: 0.22s;
+}
+.medal:nth-child(2) {
+  animation-delay: 0.43s;
+}
+.medal:last-child {
+  animation-delay: 0.64s;
+}
+.level {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  accent-color: #25efce;
+  font-weight: bold;
+}
+.level progress {
+  width: min(45vw, 260px);
+}
+.results {
+  gap: 6px;
+}
+.medalist {
+  color: #ffd873;
+}
+.medalist .portrait {
+  width: clamp(80px, 17vh, 180px);
+  --tone: #ffa720;
+}
+.chest {
+  border-color: #ffce59;
+  animation: stamp 0.4s 1.3s backwards;
+}
+.chest.opened {
+  opacity: 1;
+  animation-delay: 0s;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.4) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 1040px) {
+  .grid.path {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.team-card.boss:disabled {
+  opacity: 0.76;
+}
+.ability-bar:empty {
+  display: none;
+}
+
+.chest:before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 31px;
+  height: 22px;
+  margin-right: 10px;
+  background:
+    linear-gradient(90deg, transparent 37%, #ffdb66 37% 63%, transparent 63%) center/100% 9px no-repeat,
+    linear-gradient(#e28b32 35%, #402040 36% 48%, #ad4d28 49%);
+  border: 2px solid #ffd86b;
+  border-radius: 6px 6px 2px 2px;
+}
+.chest.opened:before {
+  content: '★';
+  background: none;
+  border: none;
+}
+body.calm :is(.chest, .medal, .medalist, .reveal) {
+  animation: none;
+}
+
+.hud .banner.block.on {
+  background: #0d1025;
+  color: white;
+  border-right: 6px solid var(--block);
+  box-shadow: 0 2px 0 var(--block);
+  letter-spacing: 0.4px;
+  text-shadow: none;
+}
+.banner.block.won {
+  --block: #52ffba;
+}
+.banner.block.lost {
+  --block: #ff7854;
+}
+
+/* Auf dem Feld bleiben Ball und Arme frei. */
+.hud:has(.hint.on) .role {
+  visibility: hidden;
+}
+.hud .hint.on {
+  top: calc(60px + env(safe-area-inset-top));
+  padding: 4px 10px;
+  font: 600 clamp(12px, 1.2vw, 16px)/1.2 var(--body);
+  letter-spacing: 0;
+  border: 0;
+  border-left: 3px solid var(--accent);
+  animation: none;
+  border-radius: 3px;
+  background: #100f20ed;
+}
+.hud.awakened,
+.hud.fire,
+.hud.charged {
+  box-shadow: none;
+}
+.hud.awakened .spirit {
+  background: #513f17;
+  border-color: #ffd369;
+}
+.hud.awakened .spirit i {
+  background: #bd8017;
+}
+.popup.timing {
+  font-size: clamp(14px, 1.5vw, 21px);
+}
+@media (orientation: landscape) {
+  body:not(.touch) .abilities {
+    left: 14px;
+    bottom: 12px;
+    gap: 4px;
+    transform: none;
+  }
+  body:not(.touch) .ability {
+    height: 48px;
+    width: clamp(62px, 7vw, 86px);
+    font-size: 11px;
+    border-width: 1px;
+    padding: 10px 3px 3px;
+  }
+  body:not(.touch) .ability:disabled {
+    display: none;
+  }
+  body:not(.touch) .hud:has(.power.on) .power {
+    bottom: 12px;
+    left: auto;
+    right: 16px;
+    transform: none;
+  }
+  body:not(.touch) .spirit {
+    left: 15px;
+    bottom: 64px;
+    transform: none;
+    width: clamp(128px, 20vw, 238px);
+  }
+  .hud .power.on {
+    top: auto;
+    bottom: 12px;
+    width: clamp(164px, 25vw, 300px);
+    height: 15px;
+  }
+  .hud .power i {
+    top: 2px;
+    bottom: 2px;
+  }
+  .hud .power b {
+    background: #ffca21;
+  }
+  body.touch .hud .power.on {
+    bottom: 78px;
+    width: 26vw;
+  }
+  body.touch .hud:has(.hint.on) .spirit {
+    visibility: hidden;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .hud .hint.on {
+    top: calc(49px + env(safe-area-inset-top));
+    font-size: 12px;
+    padding: 2px 6px;
+  }
+}
+
+@media (max-height: 800px) {
+  .results .medalist .portrait {
+    width: 12vh;
+  }
+  .results .report {
+    margin: 4px auto;
+  }
+  .results .heat b {
+    line-height: 34px;
+  }
+}

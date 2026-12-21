@@ -21,7 +21,11 @@ export function serveSpot(m: Match, p: Player): Point2 {
     return p.id === serverOf(m, p.team) ? toWorld(p.team, 1.6, 8.65) : toWorld(p.team, -1.6, 3);
   }
   if (p.id === serverOf(m, m.rules.serving)) return toWorld(p.team, 2.2, 9.7);
-  return formationSpot(p.team === m.rules.serving ? 'serving' : 'receive', p.team, rotationSpot(p.id % 6, m.rules.serverIndex[p.team]));
+  return formationSpot(
+    p.team === m.rules.serving ? 'serving' : 'receive',
+    p.team,
+    rotationSpot(p.id % 6, m.rules.serverIndex[p.team]),
+  );
 }
 
 export function startServe(m: Match): void {
@@ -62,11 +66,10 @@ export function holdBall(m: Match): void {
   b.vx = b.vy = b.vz = 0;
 }
 
-export const serveWindow = (m: Match): number => m.serveChallenge
-  ? Math.min(0.06, 0.032 + m.player(m.serverId).stats.serve * 0.0014)
-  : 0.05 * m.assist;
+export const serveWindow = (m: Match): number =>
+  m.serveChallenge ? Math.min(0.06, 0.032 + m.player(m.serverId).stats.serve * 0.0014) : 0.05 * m.assist;
 
-const chargeTicks = (m: Match) => m.serveChallenge && m.isHuman(m.player(m.serverId)) ? 52 : S.chargeTicks;
+const chargeTicks = (m: Match) => (m.serveChallenge && m.isHuman(m.player(m.serverId)) ? 52 : S.chargeTicks);
 export const servePower = (m: Match): number => Math.max(0, Math.min(1, m.serveCharge / chargeTicks(m)));
 
 export function stepServe(m: Match): void {

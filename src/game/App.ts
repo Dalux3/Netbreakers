@@ -1,3 +1,4 @@
+import { required } from '../core/required';
 import { audio } from '../audio/AudioManager';
 import { Input } from '../core/Input';
 import { Loop, SIM_DT } from '../core/Loop';
@@ -36,7 +37,7 @@ export class App {
   readonly renderer: Renderer;
   readonly loop: Loop;
   session: Session | null = null;
-  private ui = document.getElementById('ui')!;
+  private ui = required(document.getElementById('ui'), "document.getElementById('ui')");
   private inMatch = false;
   private governor: QualityGovernor;
   errors = 0;
@@ -46,13 +47,17 @@ export class App {
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new Renderer(canvas);
-    this.input.attach(canvas);
+    this.input.attach(canvas, () => this.inMatch && !this.session?.paused && !this.loading);
     this.input.touch = isTouchDevice();
     document.body.classList.toggle('touch', isTouchDevice());
-    window.addEventListener('pointerdown', (e) => e.pointerType === 'touch' && document.body.classList.add('touch'));
+    window.addEventListener(
+      'pointerdown',
+      (e) => e.pointerType === 'touch' && document.body.classList.add('touch'),
+    );
     this.governor = new QualityGovernor(this);
     this.loop = new Loop(
       () => {
+        if (this.loading) return;
         this.accTime = 0;
         for (let i = 0; i < this.turbo; i++) this.session?.step();
       },
@@ -60,10 +65,52 @@ export class App {
       this.timeScale,
       (e) => this.recover(e),
     );
-    document.addEventListener('visibilitychange', () => document.hidden && this.inMatch && this.session?.pause());
+    document.addEventListener(
+      'visibilitychange',
+      () => document.hidden && this.inMatch && this.session?.pause(),
+    );
+  }
+
+  private loading: HTMLElement | null = null;
+  private warm(session: Session) {
+    const panel = document.createElement('div');
+    panel.className = 'warmup';
+    panel.setAttribute('role', 'status');
+    panel.textContent = this.save.data.settings.calm
+      ? 'Preparing court…'
+      : 'Preparing court · Flashing effects on · Pause → Settings to reduce motion';
+    document.body.append(panel);
+    this.loading = panel;
+    const { gl, scene, camera } = this.renderer;
+    requestAnimationFrame(() => {
+      if (this.session !== session) return;
+      void gl
+        .compileAsync(scene, camera)
+        .catch((e) => console.warn('Warm-up skipped', e))
+        .then(() => {
+          if (this.session !== session) return;
+          try {
+            session.view.render(0, 1);
+          } finally {
+            requestAnimationFrame(() => {
+              panel.remove();
+              if (this.loading === panel) this.loading = null;
+            });
+          }
+        });
+    });
   }
 
   start(): void {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.save.data.settings.calm = true;
+    this.save.onReadOnly = () => {
+      const alert = document.createElement('div');
+      alert.className = 'save-warning';
+      alert.setAttribute('role', 'alert');
+      alert.textContent = 'Save protected · Progress will not be stored';
+      document.body.append(alert);
+    };
+    if (this.save.readOnly) this.save.onReadOnly();
     this.applySettings();
     if (!this.save.data.tutorialDone) this.startTutorial();
     else this.go('menu');
@@ -72,6 +119,7 @@ export class App {
   }
 
   private frame(dt: number): void {
+    if (this.loading) return;
     // Anteil seit dem letzten Sim-Schritt für flüssige Interpolation
     this.accTime += dt * this.timeScale.value;
     this.session?.render(dt, Math.min(1, this.accTime / SIM_DT));
@@ -109,7 +157,7 @@ export class App {
       menu: () => mainMenu(this),
       career: () => careerScreen(this),
       quick: () => quickScreen(this),
-      team: () => teamScreen(this,'roster'),
+      team: () => teamScreen(this, 'roster'),
       shop: () => teamScreen(this, 'market'),
       help: () => howToScreen(this),
       settings: () => settingsScreen(this),
@@ -119,18 +167,32 @@ export class App {
 
   private deps() {
     const q = this.quality();
-    return { renderer: this.renderer, input: this.input, timeScale: this.timeScale, save: this.save.data, outline: q !== 'low', crowd: q === 'high' ? 1 : q === 'medium' ? 0.7 : 0.45 };
+    return {
+      renderer: this.renderer,
+      input: this.input,
+      timeScale: this.timeScale,
+      save: this.save.data,
+      outline: q !== 'low',
+      crowd: q === 'high' ? 1 : q === 'medium' ? 0.7 : 0.45,
+    };
   }
 
   /** Eigenes Team spielt sich im Hintergrund des Menüs warm */
   private backdrop(restart = false): void {
     if (restart) this.endSession();
-    const t = TEAMS[Math.max(0, nextOpponent(this.save.data) - 1)]!;
-    this.session = new Session(this.deps(), { ...careerConfig(t), kind: 'quick', cap: 99, target: 25, bestOf: 1 }, null, { human: false });
+    const t = TEAMS[Math.max(0, nextOpponent(this.save.data) - 1)];
+    this.session = new Session(
+      this.deps(),
+      { ...careerConfig(t), kind: 'quick', cap: 99, target: 25, bestOf: 1 },
+      null,
+      { human: false },
+    );
     this.session.view.cinematics.mode = 'off';
   }
 
   private endSession(): void {
+    this.loading?.remove();
+    this.loading = null;
     this.turbo = 1;
     this.session?.dispose();
     this.session = null;
@@ -152,35 +214,72 @@ export class App {
         onFinish: (outcome, bestRally, history) => {
           // automatische Testmatches verändern keinen Spielstand
           if (auto) return;
-          if(config.challenge) {
-            const s=this.save.data, key=config.challenge;
-            const achieved=(config.stage??0)+Number(outcome.won);
-            const old=s.club.records[key]??0;
-            const prize=achieved>old && !['Local Duel','Coach'].includes(key)?60:0;
-            s.club.records[key]=Math.max(old,achieved);
-            s.coins+=prize;
+          if (config.challenge) {
+            const s = this.save.data,
+              key = config.challenge;
+            const achieved = (config.stage ?? 0) + Number(outcome.won);
+            const old = s.club.records[key] ?? 0;
+            const prize = achieved > old && !['Local Duel', 'Coach'].includes(key) ? 60 : 0;
+            s.club.records[key] = Math.max(old, achieved);
+            s.coins += prize;
             this.save.save();
             audio.setMusic('menu');
-            this.show(resultsScreen(this,original,outcome,{coins:prize,stars:0,training:[],achievements:[],unlocks:prize?['New best · '+key]:[]},history));
+            this.show(
+              resultsScreen(
+                this,
+                original,
+                outcome,
+                {
+                  coins: prize,
+                  stars: 0,
+                  training: [],
+                  achievements: [],
+                  unlocks: prize ? ['New best · ' + key] : [],
+                },
+                history,
+              ),
+            );
             return;
           }
-          const reward = config.daily ? finishDaily(this.save.data, config.daily.day, outcome)
-            : config.kind === 'tutorial' ? finishTutorial(this.save.data, outcome, bestRally)
-            : applyResult(this.save.data, config.kind === 'career' ? config.opponent.id : null, outcome, bestRally, session.bench.played);
-          if (['career','quick','beach'].includes(config.kind)) {
+          const reward = config.daily
+            ? finishDaily(this.save.data, config.daily.day, outcome)
+            : config.kind === 'tutorial'
+              ? finishTutorial(this.save.data, outcome, bestRally)
+              : applyResult(
+                  this.save.data,
+                  config.kind === 'career' ? config.opponent.id : null,
+                  outcome,
+                  bestRally,
+                  session.bench.played,
+                );
+          if (['career', 'quick', 'beach'].includes(config.kind)) {
             const s = this.save.data;
-            reward.training.unshift(...matchGrowth(s,session.bench.played,outcome.won,id=>session.bench.lowest(id)));
-            const rival = s.club.rivals[config.opponent.id] ??= [0,0];
-            rival[outcome.won ? 0 : 1]!++;
-            s.club.history.unshift((outcome.won?'W':'L')+' · '+config.opponent.name+' · '+history.map(line=>line.join('–')).join(' / '));
-            s.club.history.length=Math.min(20,s.club.history.length);
-            const week=String(Math.floor((Date.now()+3*86400000)/604800000));
-            if (week!==s.club.weekly) { s.club.weekly=week; s.club.weekWins=0; s.club.claimed=false; }
-            if(outcome.won) s.club.weekWins++;
-            const bonus=(s.club.facilities.stadium??0)*10;
-            s.coins+=bonus; reward.coins+=bonus; s.totals.coinsEarned+=bonus;
+            reward.training.unshift(
+              ...matchGrowth(s, session.bench.played, outcome.won, (id) => session.bench.lowest(id)),
+            );
+            const rival = (s.club.rivals[config.opponent.id] ??= [0, 0]);
+            rival[outcome.won ? 0 : 1]++;
+            s.club.history.unshift(
+              (outcome.won ? 'W' : 'L') +
+                ' · ' +
+                config.opponent.name +
+                ' · ' +
+                history.map((line) => line.join('–')).join(' / '),
+            );
+            s.club.history.length = Math.min(20, s.club.history.length);
+            const week = String(Math.floor((Date.now() + 3 * 86400000) / 604800000));
+            if (week !== s.club.weekly) {
+              s.club.weekly = week;
+              s.club.weekWins = 0;
+              s.club.claimed = false;
+            }
+            if (outcome.won) s.club.weekWins++;
+            const bonus = (s.club.facilities.stadium ?? 0) * 10;
+            s.coins += bonus;
+            reward.coins += bonus;
+            s.totals.coinsEarned += bonus;
           }
-          if (outcome.won && config.tournament) advanceTournament(this.save.data,config,reward);
+          if (outcome.won && config.tournament) advanceTournament(this.save.data, config, reward);
           this.save.save();
           audio.setMusic('menu');
           if (outcome.won) PlatformSDK.happytime();
@@ -190,29 +289,48 @@ export class App {
       { human: !auto, seed },
     );
     this.session = session;
-    this.ui.replaceChildren(session.hud!.root);
+    this.warm(session);
+    if (session.hud) this.ui.replaceChildren(session.hud.root);
     PlatformSDK.gameplayStart();
     return session;
   }
 
   /** §15.1: erster Start ohne Menü direkt ins Match */
   startTutorial(): void {
-    this.startMatch({ kind: 'tutorial', opponent: TEAMS[0]!, bestOf: 1, target: BALANCE.rules.tutorialPoints, cap: BALANCE.rules.setCap, arena: LEAGUES[0]!.arena });
+    this.startMatch({
+      kind: 'tutorial',
+      opponent: TEAMS[0],
+      bestOf: 1,
+      target: BALANCE.rules.tutorialPoints,
+      cap: BALANCE.rules.setCap,
+      arena: LEAGUES[0].arena,
+    });
   }
 
   startTraining(skill?: string): void {
-    const session = this.startMatch({ kind: 'training', opponent: TEAMS[0]!, bestOf: 1, target: 99, cap: 99, arena: 'gym' });
+    const session = this.startMatch({
+      kind: 'training',
+      opponent: TEAMS[0],
+      bestOf: 1,
+      target: 99,
+      cap: 99,
+      arena: 'gym',
+    });
     const slots = ['powerSpike', 'quickSet', 'rollingDig', 'deadSerious'];
     slots.forEach((id, i) => session.setAbility(i, session.match.teams[0].loadout.slots[i] ?? id));
-    this.ui.replaceChildren(session.hud!.root);
+    if (session.hud) this.ui.replaceChildren(session.hud.root);
     if (skill) {
       const d = skill === 'jumpServe' ? null : ability(skill);
       if (d) session.setAbility(d.slot, skill);
       const serve = !d || d.trigger === 'serve';
       session.drill(serve ? 0 : 1);
-      if(d) session.lesson='Tap '+d.name+' before '+d.trigger+' · '+d.desc;
-      session.hud!.banner(d ? 'Arm ' + d.name + ' · ' + d.trigger : 'Charge · jump halfway · release in gold', 'tip', 4);
-    } else session.hud!.banner('Pause for drills and abilities', 'tip', 3.5);
+      if (d) session.lesson = 'Tap ' + d.name + ' before ' + d.trigger + ' · ' + d.desc;
+      session.hud?.banner(
+        d ? 'Arm ' + d.name + ' · ' + d.trigger : 'Charge · jump halfway · release in gold',
+        'tip',
+        4,
+      );
+    } else session.hud?.banner('Pause for drills and abilities', 'tip', 3.5);
   }
 
   quitMatch(): void {

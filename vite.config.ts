@@ -7,6 +7,8 @@ export default defineConfig({
   define: { __SPIKE_DEBUG__: JSON.stringify(DEBUG) },
   build: {
     chunkSizeWarningLimit: 900,
-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three[\\/]/ }] } } },
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three[\\/]/ }] } },
+    },
   },
 });

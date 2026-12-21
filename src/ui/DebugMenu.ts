@@ -1,3 +1,4 @@
+import { required } from '../core/required';
 import * as THREE from 'three';
 import { ABILITIES, ability } from '../data/abilities';
 import { TEAMS } from '../data/teams';
@@ -9,8 +10,14 @@ import { h } from './dom';
 export function installDebugMenu(app: App): void {
   const info = h('pre');
   const panel = h('div', 'debug', info);
-  const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#00ffcc', depthTest: false }));
-  const path = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#ff00aa', depthTest: false }));
+  const lines = new THREE.LineSegments(
+    new THREE.BufferGeometry(),
+    new THREE.LineBasicMaterial({ color: '#00ffcc', depthTest: false }),
+  );
+  const path = new THREE.Line(
+    new THREE.BufferGeometry(),
+    new THREE.LineBasicMaterial({ color: '#ff00aa', depthTest: false }),
+  );
   const boxes = new THREE.Group();
   const flags = { ai: false, path: false, hitbox: false, slow: false };
   const btn = (label: string, fn: () => void): void => {
@@ -31,9 +38,27 @@ export function installDebugMenu(app: App): void {
     for (const t of TEAMS) app.save.data.stars[t.id] ??= 1;
     app.save.save();
   });
-  const opponent = h('select', '', ...TEAMS.map((t) => Object.assign(h('option', '', t.name), { value: t.id })));
-  opponent.addEventListener('change', () => app.startMatch(careerConfig(TEAMS.find((t) => t.id === opponent.value)!)));
-  const trigger = h('select', '', h('option', '', 'Trigger ability…'), ...ABILITIES.map((a) => Object.assign(h('option', '', a.name), { value: a.id })));
+  const opponent = h(
+    'select',
+    '',
+    ...TEAMS.map((t) => Object.assign(h('option', '', t.name), { value: t.id })),
+  );
+  opponent.addEventListener('change', () =>
+    app.startMatch(
+      careerConfig(
+        required(
+          TEAMS.find((t) => t.id === opponent.value),
+          'entry in TEAMS',
+        ),
+      ),
+    ),
+  );
+  const trigger = h(
+    'select',
+    '',
+    h('option', '', 'Trigger ability…'),
+    ...ABILITIES.map((a) => Object.assign(h('option', '', a.name), { value: a.id })),
+  );
   trigger.addEventListener('change', () => {
     const s = app.session;
     if (!s) return;
@@ -43,7 +68,7 @@ export function installDebugMenu(app: App): void {
     const slot = def.slot;
     const state = m.abilities.state[0];
     const team = m.teams[0];
-    team.loadout = {slots:[...team.loadout.slots], levels:[...team.loadout.levels]};
+    team.loadout = { slots: [...team.loadout.slots], levels: [...team.loadout.levels] };
     team.loadout.slots[slot] = def.id;
     team.loadout.levels[slot] = 5;
     state.armed[slot] = false;
@@ -89,9 +114,14 @@ export function installDebugMenu(app: App): void {
     }
     lines.geometry.setFromPoints(pts.length ? pts : [new THREE.Vector3(), new THREE.Vector3()]);
     path.geometry.dispose();
-    path.geometry = new THREE.BufferGeometry().setFromPoints(Array.from({ length: m.pred.n + 1 }, (_, i) => new THREE.Vector3(m.pred.xs[i], m.pred.ys[i], m.pred.zs[i])));
+    path.geometry = new THREE.BufferGeometry().setFromPoints(
+      Array.from(
+        { length: m.pred.n + 1 },
+        (_, i) => new THREE.Vector3(m.pred.xs[i], m.pred.ys[i], m.pred.zs[i]),
+      ),
+    );
     boxes.children.forEach((c, i) => {
-      const p = m.players[i]!;
+      const p = m.players[i];
       c.position.set(p.x, p.y + 1.15, p.z);
       c.scale.set(m.abilities.reachMul(p.team) * 2.3, 2.3, m.abilities.reachMul(p.team) * 2.3);
     });

@@ -29,8 +29,13 @@ export const isComeback = (o: Outcome): boolean => o.won && o.stats.maxDeficit >
 
 export function matchCoins(o: Outcome): number {
   const base = ECONOMY.winPerLeague * o.league;
-  let coins = o.won ? base * (1 + ECONOMY.cleanSetBonus * (o.sets[1] === 0 ? o.sets[0] : 0)) : base * ECONOMY.lossShare;
-  coins += o.stats.perfects * ECONOMY.perfect + o.stats.aces * ECONOMY.ace + o.stats.abilityPoints * ECONOMY.abilityPoint;
+  let coins = o.won
+    ? base * (1 + ECONOMY.cleanSetBonus * (o.sets[1] === 0 ? o.sets[0] : 0))
+    : base * ECONOMY.lossShare;
+  coins +=
+    o.stats.perfects * ECONOMY.perfect +
+    o.stats.aces * ECONOMY.ace +
+    o.stats.abilityPoints * ECONOMY.abilityPoint;
   if (isComeback(o)) coins *= 1 + ECONOMY.comeback;
   return Math.round(coins);
 }
@@ -43,7 +48,8 @@ export function matchStars(o: Outcome): number {
   return stars;
 }
 
-export const trainingCost = (level: number): number => Math.round(ECONOMY.trainingBase * ECONOMY.trainingGrowth ** (level - 1));
+export const trainingCost = (level: number): number =>
+  Math.round(ECONOMY.trainingBase * ECONOMY.trainingGrowth ** (level - 1));
 /** Kosten, um eine Fähigkeit auf "level" (2–5) zu bringen */
 export const upgradeCost = (tier: number, level: number): number => 150 * tier * level;
-export const abilityPrice = (tier: number): number => ECONOMY.abilityPrice[tier]!;
+export const abilityPrice = (tier: number): number => ECONOMY.abilityPrice[tier];

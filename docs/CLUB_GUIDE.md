@@ -10,7 +10,7 @@
 
 ## Dein Kader
 
-- **Shop** verkauft für 320 Münzen eine Scoutkarte. **Buy card** speichert sie, **Draw player** löst sie ein. **Open pack** kauft und zieht sofort. Die Prozentangaben gelten für den nächsten Zug. Jeder Spieler kann nur einmal im Verein sein. Der Rollenfilter ändert die Ziehung nicht.
+- Im **Shop** nach Rolle filtern und ?ber **Buy** genau den angezeigten Spieler f?r den genannten Preis verpflichten. Er sitzt zun?chst auf der Bank. Alte Scoutkarten werden beim Laden mit je 320 M?nzen erstattet.
 - **Team → Roster** zeigt die Aufstellung. Tippe eine Position und dann **Play for** bei einer Reserve an. Alternativ ziehst du die Reserve aufs Feld. S spielt zu, OP ist der Diagonalangriff, MB der Mittelblock, OH der Aussenangriff. Ein Haken zeigt die passende Rolle.
 - Während des Spiels vor dem Aufschlag über **Pause** wechseln. Pro Satz sind sechs reguläre Wechsel möglich. Der Starter kann einmal für seine eigene Reserve zurückkehren. Ace lässt sich bei 25 Prozent Energie oder weniger auswechseln.
 - **Sell** erscheint bei verpflichteten Reserven. Vor dem Verkauf zeigt das Spiel das Angebot. Spieler auf dem Feld, Verletzte und der ursprüngliche Kader sind geschützt. Beim Verkauf gehen die individuellen Fortschritte verloren.

@@ -24,9 +24,9 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 /** Ringwerte auf Höhe y, weich interpoliert (rings von unten nach oben) */
 function at(rings: Ring[], y: number): [number, number, number] {
   let i = 1;
-  while (i < rings.length - 1 && rings[i]![0] < y) i++;
-  const a = rings[i - 1]!;
-  const b = rings[i]!;
+  while (i < rings.length - 1 && rings[i][0] < y) i++;
+  const a = rings[i - 1];
+  const b = rings[i];
   const k = Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0] || 1)));
   const s = k * 0.5 + k * k * (3 - 2 * k) * 0.5;
   return [a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s, (a[3] ?? 0) + ((b[3] ?? 0) - (a[3] ?? 0)) * s];
@@ -35,7 +35,7 @@ function at(rings: Ring[], y: number): [number, number, number] {
 /** Dreht aus Querschnitten und Muskelwölbungen eine glatte Fläche. uv = (Winkel, Höhe) */
 export function loft(shape: Shape, segments = 20, rows = 18, patch: Patch = {}): THREE.BufferGeometry {
   const [a0, a1] = patch.arc ?? [-Math.PI, Math.PI];
-  const [y0, y1] = patch.height ?? [shape.rings[0]![0], shape.rings[shape.rings.length - 1]![0]];
+  const [y0, y1] = patch.height ?? [shape.rings[0][0], shape.rings[shape.rings.length - 1][0]];
   const pos: number[] = [];
   const uv: number[] = [];
   const index: number[] = [];
@@ -48,7 +48,8 @@ export function loft(shape: Shape, segments = 20, rows = 18, patch: Patch = {}):
       // an den spitz zulaufenden Enden keine Wölbungen
       const solid = Math.min(1, (rx + rz) / 0.09);
       let h = patch.lift ?? 0;
-      for (const [ba, by, wa, wy, bh] of shape.bumps ?? []) h += bh * solid * Math.exp(-((wrap(a - ba) / wa) ** 2) - ((y - by) / wy) ** 2);
+      for (const [ba, by, wa, wy, bh] of shape.bumps ?? [])
+        h += bh * solid * Math.exp(-((wrap(a - ba) / wa) ** 2) - ((y - by) / wy) ** 2);
       pos.push(Math.sin(a) * (rx + h), y, z + Math.cos(a) * (rz + h));
       uv.push(s / segments, r / rows);
     }
@@ -90,11 +91,14 @@ export interface Line {
 
 /** Muskeldefinition als Textur: weiss mit Tusche, wird mit der Instanzfarbe multipliziert */
 export function paint(g: CanvasRenderingContext2D, shape: Shape, lines: Line[], mirror: boolean): void {
-  const y0 = shape.rings[0]![0];
-  const y1 = shape.rings[shape.rings.length - 1]![0];
+  const y0 = shape.rings[0][0];
+  const y1 = shape.rings[shape.rings.length - 1][0];
   g.fillStyle = '#fff';
   g.fillRect(0, 0, 256, 256);
-  const xy = (a: number, y: number): [number, number] => [((a + Math.PI) / (2 * Math.PI)) * 256, (1 - (y - y0) / (y1 - y0)) * 256];
+  const xy = (a: number, y: number): [number, number] => [
+    ((a + Math.PI) / (2 * Math.PI)) * 256,
+    (1 - (y - y0) / (y1 - y0)) * 256,
+  ];
   for (const line of lines) {
     for (const side of mirror ? [1, -1] : [1]) {
       const pts = line.p.map(([a, y]) => xy(a * side, y));
@@ -103,8 +107,8 @@ export function paint(g: CanvasRenderingContext2D, shape: Shape, lines: Line[], 
         const left: [number, number][] = [];
         const right: [number, number][] = [];
         pts.forEach(([x, y], i) => {
-          const [px, py] = pts[Math.max(0, i - 1)]!;
-          const [nx, ny] = pts[Math.min(pts.length - 1, i + 1)]!;
+          const [px, py] = pts[Math.max(0, i - 1)];
+          const [nx, ny] = pts[Math.min(pts.length - 1, i + 1)];
           const len = Math.hypot(nx - px, ny - py) || 1;
           const half = (line.w / 2) * (i === 0 || i === pts.length - 1 ? 0.15 : 1);
           const ox = (-(ny - py) / len) * half;

@@ -1,7 +1,12 @@
+import { required } from '../src/core/required';
 import { describe, expect, it } from 'vitest';
 import { Rules, TouchCounter } from '../src/sim/Rules';
 
-const give = (r: Rules, t: 0 | 1, n: number) => Array.from({ length: n }, () => r.awardPoint(t)).pop()!;
+const give = (r: Rules, t: 0 | 1, n: number) =>
+  required(
+    Array.from({ length: n }, () => r.awardPoint(t)).pop(),
+    'Array.from({ length: n }, () => r.awardPoint(t)).pop()',
+  );
 
 describe('Regeln (§3)', () => {
   it('Satz bis 15 mit 2 Punkten Vorsprung', () => {

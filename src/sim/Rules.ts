@@ -38,7 +38,7 @@ export class Rules {
 
   // Spielfeldkoordinaten bleiben relativ zum eigenen Team.
   get courtSide(): number {
-    const ended = this.points.some((v,i) => this.wins(v, this.points[1-i]!));
+    const ended = this.points.some((v, i) => this.wins(v, this.points[1 - i]));
     const finished = this.history.length - Number(ended && this.history.length > 0);
     const deciding = this.bestOf > 1 && finished === this.bestOf - 1;
     return (finished + Number(deciding && Math.max(...this.points) >= 8)) % 2;
@@ -77,7 +77,7 @@ export class Rules {
   nextSet(toss?: TeamId): void {
     this.points = [0, 0];
     this.first = this.deciding && toss !== undefined ? toss : other(this.first);
-    this.serverIndex = [0,0];
+    this.serverIndex = [0, 0];
     this.serving = this.first;
   }
 

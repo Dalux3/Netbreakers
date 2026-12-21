@@ -20,7 +20,7 @@ export function thinkAbilities(m: Match, team: TeamId, memo: { version: number }
     return true;
   };
   const trigger = (slot: Slot): string => sys.def(team, slot)?.trigger ?? '';
-  const eager = [0.3, 0.6, 0.85][iq]!;
+  const eager = [0.3, 0.6, 0.85][iq];
   const bigMoment = m.rules.isSetPoint(0) || m.rules.isSetPoint(1);
   const ultimate = iq === 2 ? (bigMoment ? 1 : 0.45) : iq === 1 ? 0.6 : 0.3;
 
@@ -28,7 +28,8 @@ export function thinkAbilities(m: Match, team: TeamId, memo: { version: number }
     if (m.rules.serving !== team) return;
     for (const slot of [3, 0] as Slot[]) {
       const t = trigger(slot);
-      if ((t === 'serve' || t === 'attack' || t === 'any') && arm(slot, slot === 3 ? ultimate : eager * 0.8)) return;
+      if ((t === 'serve' || t === 'attack' || t === 'any') && arm(slot, slot === 3 ? ultimate : eager * 0.8))
+        return;
     }
     return;
   }
@@ -47,12 +48,26 @@ export function thinkAbilities(m: Match, team: TeamId, memo: { version: number }
     const danger = sys.incomingTier(team);
     if (kind === 'serve' || kind === 'spike') {
       // Auch normale harte Spikes bedrohen ein volles Spirit-Konto.
-      if (sys.def(team, 3)?.id === 'thousandPalms' && (danger >= 2 || kind === 'spike' || bigMoment)
-          && arm(3, bigMoment || danger >= 3 ? 1 : eager)) return;
+      if (
+        sys.def(team, 3)?.id === 'thousandPalms' &&
+        (danger >= 2 || kind === 'spike' || bigMoment) &&
+        arm(3, bigMoment || danger >= 3 ? 1 : eager)
+      )
+        return;
       const defense = sys.def(team, 2);
       // Optimale KI spart die Abwehr für Angriffe, die sie wirklich kontern kann
-      const worth = iq === 0 ? 0.25 : iq === 1 ? (danger ? 0.8 : 0.3) : danger && defense && defense.tier >= danger - 1 ? 1 : 0.12;
-      if (defense && (defense.trigger === 'receive' || (kind === 'spike' && defense.trigger === 'block'))) arm(2, worth);
+      const worth =
+        iq === 0
+          ? 0.25
+          : iq === 1
+            ? danger
+              ? 0.8
+              : 0.3
+            : danger && defense && defense.tier >= danger - 1
+              ? 1
+              : 0.12;
+      if (defense && (defense.trigger === 'receive' || (kind === 'spike' && defense.trigger === 'block')))
+        arm(2, worth);
     } else if (kind === 'set' && trigger(2) === 'block') arm(2, eager * 0.7);
   }
 }

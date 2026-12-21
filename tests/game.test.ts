@@ -4,18 +4,38 @@ import { ACHIEVEMENTS } from '../src/data/achievements';
 import { COSMETICS } from '../src/data/cosmetics';
 import { TEAMS } from '../src/data/teams';
 import { applyResult } from '../src/game/Career';
-import { abilityPrice, ECONOMY, matchCoins, matchStars, trainingCost, upgradeCost, type Outcome } from '../src/game/Economy';
+import {
+  abilityPrice,
+  ECONOMY,
+  matchCoins,
+  matchStars,
+  trainingCost,
+  upgradeCost,
+  type Outcome,
+} from '../src/game/Economy';
 import { activeLoadout, buyAbility, equip, train, upgradeAbility, useCosmetic } from '../src/game/Shop';
 import { maxTier, nextOpponent, slotUnlocked, teamUnlocked } from '../src/game/Unlocks';
 import { defaultSave, SaveManager } from '../src/save/SaveManager';
 import { emptyStats } from '../src/sim/types';
 
-const outcome = (over: Partial<Outcome> = {}): Outcome => ({ won: true, sets: [1, 0], points: [15, 8], stats: emptyStats(), league: 1, ...over });
-const beat = (s: ReturnType<typeof defaultSave>, n: number) => TEAMS.slice(0, n).forEach((t) => applyResult(s, t.id, outcome(), 5));
+const outcome = (over: Partial<Outcome> = {}): Outcome => ({
+  won: true,
+  sets: [1, 0],
+  points: [15, 8],
+  stats: emptyStats(),
+  league: 1,
+  ...over,
+});
+const beat = (s: ReturnType<typeof defaultSave>, n: number) =>
+  TEAMS.slice(0, n).forEach((t) => applyResult(s, t.id, outcome(), 5));
 
 function memory() {
   const map = new Map<string, string>();
-  return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) };
+  return {
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => void map.set(k, v),
+    removeItem: (k: string) => void map.delete(k),
+  };
 }
 
 describe('Daten (§8, §19)', () => {
@@ -60,7 +80,12 @@ describe('Ökonomie (§10)', () => {
 describe('Freischaltungen (§10.1)', () => {
   it('folgen den Siegen', () => {
     const s = defaultSave();
-    expect([slotUnlocked(s, 0), slotUnlocked(s, 1), slotUnlocked(s, 2), maxTier(s)]).toEqual([true, false, false, 1]);
+    expect([slotUnlocked(s, 0), slotUnlocked(s, 1), slotUnlocked(s, 2), maxTier(s)]).toEqual([
+      true,
+      false,
+      false,
+      1,
+    ]);
     expect(teamUnlocked(s, 1)).toBe(false);
     beat(s, 2);
     expect(slotUnlocked(s, 2)).toBe(true);
@@ -87,9 +112,19 @@ describe('Freischaltungen (§10.1)', () => {
       let bought = false;
       for (;;) {
         const offers = [
-          ...(Object.keys(s.training) as (keyof typeof s.training)[]).filter((k) => s.training[k] < ECONOMY.maxStat).map((k) => ({ cost: trainingCost(s.training[k]), buy: () => train(s, k) })),
-          ...ABILITIES.filter((d) => !s.abilities[d.id] && d.tier <= maxTier(s)).map((d) => ({ cost: abilityPrice(d.tier), buy: () => buyAbility(s, d.id) })),
-          ...Object.entries(s.abilities).filter(([, l]) => l < 5).map(([id, l]) => ({ cost: upgradeCost(ability(id).tier, l + 1), buy: () => upgradeAbility(s, id) })),
+          ...(Object.keys(s.training) as (keyof typeof s.training)[])
+            .filter((k) => s.training[k] < ECONOMY.maxStat)
+            .map((k) => ({ cost: trainingCost(s.training[k]), buy: () => train(s, k) })),
+          ...ABILITIES.filter((d) => !s.abilities[d.id] && d.tier <= maxTier(s)).map((d) => ({
+            cost: abilityPrice(d.tier),
+            buy: () => buyAbility(s, d.id),
+          })),
+          ...Object.entries(s.abilities)
+            .filter(([, l]) => l < 5)
+            .map(([id, l]) => ({
+              cost: upgradeCost(ability(id).tier, l + 1),
+              buy: () => upgradeAbility(s, id),
+            })),
         ].sort((x, y) => x.cost - y.cost);
         if (!offers[0]?.buy()) break;
         bought = true;
@@ -115,7 +150,10 @@ describe('Speichern (§17)', () => {
   });
   it('migriert alte Stände und übersteht kaputte Daten', () => {
     const store = memory();
-    store.setItem('spike-awakening-save', JSON.stringify({ version: 1, coins: 9, abilities: ['jumpFloat'], training: { power: 'x' } }));
+    store.setItem(
+      'spike-awakening-save',
+      JSON.stringify({ version: 1, coins: 9, abilities: ['jumpFloat'], training: { power: 'x' } }),
+    );
     const s = new SaveManager(store);
     expect(s.data.coins).toBe(9);
     expect(s.data.abilities.jumpFloat).toBe(1);
@@ -125,7 +163,12 @@ describe('Speichern (§17)', () => {
   });
   it('läuft ohne Speicher und bei vollem Speicher weiter', () => {
     expect(() => new SaveManager(null).save()).not.toThrow();
-    const full = { ...memory(), setItem: () => { throw new Error('quota'); } };
+    const full = {
+      ...memory(),
+      setItem: () => {
+        throw new Error('quota');
+      },
+    };
     expect(() => new SaveManager(full).save()).not.toThrow();
   });
 });

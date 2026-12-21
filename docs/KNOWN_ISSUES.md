@@ -1,6 +1,10 @@
-# Offene Prüfungen · 17.12.2026
+# Offene Prüfungen · 21.12.2026
 
 ## Geräte und Spielgefühl
+
+- [Drei Spieltests](PLAYTEST.md) stehen aus. Bis zur Auswertung gilt ein Feature-Stopp. Die bisherigen automatischen Messungen ersetzen diese Tests nicht.
+- Die Startphase umfasst jetzt Shader-Kompilierung und einen verdeckten Frame. Ladezeit und Wartezeit je Halle von den Messwerten während des Spiels trennen. Einzelne Hänger bleiben möglich.
+- Die lokale Sicherung schützt vor fehlerhaftem Laden, nicht vor dem Leeren des Browserprofils. Zwei gleichzeitig schreibende Tabs werden über einen Vergleich vor dem Speichern erkannt, ohne atomare Transaktionsgarantie.
 
 - Die Automatik wird in Chromium auf Intel-Grafik getestet. Feste hohe Qualität garantiert keine 60 FPS. Auf echter Mobilhardware stehen FPS, Daumenreichweite, Notch und thermische Drosselung aus.
 - Die Eingaben im Match unterstützen Standard-Gamepads. Für die Menüs ist Maus oder Touch vorgesehen. Das Tutorial zeigt eine abweichende Tastenbelegung an. Teile der statischen Hilfe beschreiben weiterhin die Standardbelegung.
@@ -8,6 +12,9 @@
 - Für Musik und Geräusche fehlt eine menschliche Hörprobe. Siehe [Release-Checkliste](RELEASE.md).
 - Drei automatische Durchläufe bilden die reale Dauer einer Karriere mit Niederlagen, Einkäufen und Wiederholungen nicht ab. Marktpreise und neue Schwierigkeit sind noch nicht mit Spielern getestet.
 - Plattformvorschau und Upload sind ausstehend. Der Browser-Test verwendet den lokalen Vite-Server.
+
+- Im Schwerpunktlauf mit vierfacher Endboss-Stichprobe liegt die Kontaktzahl bei 8,10 und damit über dem Zielbereich. Die Wirkung von Wall Up im ganzen Match bleibt offen. Einzeltests bestätigen die breitere Blockzone.
+- Die vereinheitlichte Formatierung vergrössert die Zeilenzahl umfangreicher Dateien. Session gibt Wettbewerbe, Matchanalyse und Anzeigen an eigene Module ab. Weitere Aufteilung und Verlagerung statischer UI-Texte bleiben möglich.
 
 ## Bewusste Grenzen
 

@@ -42,8 +42,10 @@ export function equip(s: SaveData, id: string): boolean {
 
 /** Nur freigeschaltete und besessene Fähigkeiten kommen ins Match */
 export function activeLoadout(s: SaveData): { slots: (string | null)[]; levels: number[] } {
-  const slots = s.equipped.map((id, slot) => (id && s.abilities[id] && slotUnlocked(s, slot as Slot) ? id : null));
-  return { slots, levels: slots.map((id) => (id ? s.abilities[id]! : 1)) };
+  const slots = s.equipped.map((id, slot) =>
+    id && s.abilities[id] && slotUnlocked(s, slot as Slot) ? id : null,
+  );
+  return { slots, levels: slots.map((id) => (id ? s.abilities[id] : 1)) };
 }
 
 export function cosmeticState(s: SaveData, id: string): 'equipped' | 'owned' | 'buyable' | 'locked' {

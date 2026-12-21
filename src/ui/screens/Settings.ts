@@ -18,66 +18,148 @@ export function settingsPanel(app: App, redraw: () => void): HTMLElement {
     });
     return h('label', 'setting', h('span', '', label), input);
   };
-  const choice = <K extends keyof Settings>(label: string, key: K, values: [Settings[K], string][]): HTMLElement =>
+  const choice = <K extends keyof Settings>(
+    label: string,
+    key: K,
+    values: [Settings[K], string][],
+  ): HTMLElement =>
     h(
       'div',
       'setting',
       h('span', '', label),
-      h('div', 'row', ...values.map(([v, text]) => button(text, () => {
-        s[key] = v;
-        apply();
-        redraw();
-      }, `small ${s[key] === v ? 'primary' : ''}`))),
+      h(
+        'div',
+        'row',
+        ...values.map(([v, text]) =>
+          button(
+            text,
+            () => {
+              s[key] = v;
+              apply();
+              redraw();
+            },
+            `small ${s[key] === v ? 'primary' : ''}`,
+          ),
+        ),
+      ),
     );
   return h(
     'div',
     'list',
     slider('Music', 'music'),
     slider('Effects', 'sfx'),
-    choice('Difficulty · next match', 'difficulty', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']]),
-    choice('Quality', 'quality', [['auto', 'Auto'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']]),
-    choice('Camera', 'camera', [['broadcast', 'Broadcast'], ['side', 'Side']]),
-    choice('Player switch', 'switchMode', [['auto', 'Auto'], ['manual', 'Manual'], ['both', 'Both']]),
-    choice('Cinematics', 'cinematics', [['full', 'Full'], ['short', 'Short'], ['off', 'Off']]),
-    choice('Reduce flashes & shake', 'calm', [[true, 'On'], [false, 'Off']]),
-    choice('High contrast teams · next match', 'contrast', [[true, 'On'], [false, 'Off']]),
-    choice('Aim assist', 'aimAssist', [[true, 'On'], [false, 'Off']]),
-    choice('Match format', 'format', [['short', 'Short (8 / 15)'], ['official', 'Official (25, best of 5)']]),
-    h('p', 'help', 'Gamepad · Left stick move · Right stick aim · A hit · B jump · X switch · LB / RB / LT / RT abilities · Start pause'),
+    choice('Difficulty · next match', 'difficulty', [
+      ['easy', 'Easy'],
+      ['normal', 'Normal'],
+      ['hard', 'Hard'],
+    ]),
+    choice('Quality', 'quality', [
+      ['auto', 'Auto'],
+      ['high', 'High'],
+      ['medium', 'Medium'],
+      ['low', 'Low'],
+    ]),
+    choice('Camera', 'camera', [
+      ['broadcast', 'Broadcast'],
+      ['side', 'Side'],
+    ]),
+    choice('Player switch', 'switchMode', [
+      ['auto', 'Auto'],
+      ['manual', 'Manual'],
+      ['both', 'Both'],
+    ]),
+    choice('Cinematics', 'cinematics', [
+      ['full', 'Full'],
+      ['short', 'Short'],
+      ['off', 'Off'],
+    ]),
+    h(
+      'p',
+      'help',
+      'Photosensitivity warning · Impact frames and flashes may affect sensitive players. Turn on reduced effects and disable cinematics before playing.',
+    ),
+    choice('Reduce flashes & shake', 'calm', [
+      [true, 'On'],
+      [false, 'Off'],
+    ]),
+    choice('High contrast teams · next match', 'contrast', [
+      [true, 'On'],
+      [false, 'Off'],
+    ]),
+    choice('Aim assist', 'aimAssist', [
+      [true, 'On'],
+      [false, 'Off'],
+    ]),
+    choice('Match format', 'format', [
+      ['short', 'Short (8 / 15)'],
+      ['official', 'Official (25, best of 5)'],
+    ]),
+    h(
+      'p',
+      'help',
+      'Gamepad · Left stick move · Right stick aim · A hit · B jump · X switch · LB / RB / LT / RT abilities · Start pause',
+    ),
     h('h2', '', 'Keyboard'),
-    h('div', 'row', ...Object.entries(keys).map(([code, label]) => {
-      const b = button(label + ' · ' + keyName(s.keys[code] ?? code), () => {
-        b.textContent = 'Press a key';
-        b.focus();
-        b.onkeydown = e => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (e.repeat || !e.code || e.metaKey || e.ctrlKey || e.altKey) return;
-          bind(s.keys, code, e.code);
+    h(
+      'div',
+      'row',
+      ...Object.entries(keys).map(([code, label]) => {
+        const b = button(
+          label + ' · ' + keyName(s.keys[code] ?? code),
+          () => {
+            b.textContent = 'Press a key';
+            b.focus();
+            b.onkeydown = (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (e.repeat || !e.code || e.metaKey || e.ctrlKey || e.altKey) return;
+              bind(s.keys, code, e.code);
+              apply();
+              redraw();
+            };
+            b.onblur = () => {
+              b.onkeydown = null;
+              b.textContent = label + ' · ' + keyName(s.keys[code] ?? code);
+            };
+          },
+          'small',
+        );
+        return b;
+      }),
+      button(
+        'Default keys',
+        () => {
+          s.keys = {};
           apply();
           redraw();
-        };
-        b.onblur = () => {
-          b.onkeydown = null;
-          b.textContent = label + ' · ' + keyName(s.keys[code] ?? code);
-        };
-      }, 'small');
-      return b;
-    }), button('Default keys', () => { s.keys = {}; apply(); redraw(); }, 'small')),
+        },
+        'small',
+      ),
+    ),
     choice('Language', 'language', [['en', 'English']]),
   );
 }
 
 export function settingsScreen(app: App): HTMLElement {
   let armed = false;
-  const reset = button('Reset progress', () => {
-    if (!armed) {
-      armed = true;
-      reset.textContent = 'Tap again to erase everything';
-      return;
-    }
-    app.save.reset();
-    app.go('menu');
-  }, 'danger');
-  return screen('Settings', () => app.go('menu'), null, settingsPanel(app, () => app.show(settingsScreen(app))), reset);
+  const reset = button(
+    'Reset progress',
+    () => {
+      if (!armed) {
+        armed = true;
+        reset.textContent = 'Tap again to erase everything';
+        return;
+      }
+      app.save.reset();
+      app.go('menu');
+    },
+    'danger',
+  );
+  return screen(
+    'Settings',
+    () => app.go('menu'),
+    null,
+    settingsPanel(app, () => app.show(settingsScreen(app))),
+    reset,
+  );
 }

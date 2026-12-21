@@ -104,3 +104,11 @@ Datum, Entscheidung, Grund.
 - Die Seltenheit ordnet bestehende Preisklassen ein. Signaturen würdigen passende PERFECT-Kontakte. So bekommen Transfers einen wiedererkennbaren Moment ohne zusätzliche Stärke neben ihren Werten.
 - Ein wiederverwendetes 3D-Studio rendert Karten und MVP-Posen in einen begrenzten Bildcache. Die Spielansicht teilt Geometrie zwischen Kader, Bank und Offiziellen. Vereinfachte Gelenkspiegelungen brauchen einen zusätzlichen Zeichenaufruf.
 - Für Dead Serious öffnet sich eine gezackte Fuge mit animierten Platten, Licht und Wolken. So bleibt das Feld für die Ballphysik intakt. Dragon Spike führt einen beweglichen Kiefer bei der Freigabe am Ball entlang.
+
+## 21.12.2026 · Feature-Stopp
+
+- Die neueste Review-Vorgabe ersetzt den früheren Pack-Wunsch. Für einen Transfer sieht der Spieler Position, Werte und Preis. Die Migration erstattet bezahlte Restkarten. Den alten Text bewahrt der Browser als separate Sicherung auf.
+- Die Tests benötigen Zugriff auf die Simulation. Nur der Modus smoke exportiert diesen Zugang. Für den Release prüft ein separates Skript das sichtbare Verhalten und gespeicherte Einstellungen.
+- Dieselben Seeds mit Seitenwechsel reduzieren den Einfluss des Aufschlagrechts. Die Vergleichsgruppe ohne ausgerüstete Fähigkeit hilft, defensive Effekte zu beurteilen. Der Abstand der Punktdifferenzen ist eine Stichprobe. Einzeltests prüfen die jeweilige Mechanik.
+- Für den regulären Vergleich hat jede Paarung 24 Spiele. Der eigene Endboss-Bericht verwendet 96 je Endboss-Paarung. Dieser Lauf verfehlt die Vorgabe für Kontakte. Er bleibt mit seinen Originalwerten neben der gleich gewichteten Serie dokumentiert.
+- Keine Veröffentlichung oder freie Weiterverwendung ohne Lizenzentscheidung des Rechteinhabers. Die Datei LICENSE räumt keine zusätzlichen Nutzungsrechte ein.

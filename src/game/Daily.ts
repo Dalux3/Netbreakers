@@ -6,12 +6,16 @@ import type { Outcome } from './Economy';
 import { careerConfig, type MatchConfig } from './Setup';
 
 /** UTC-Tag und Vorgabe bleiben bis zur Revanche identisch. */
-export function dailyMatch(date = new Date()): MatchConfig {
+export function dailyMatch(date = new Date()): MatchConfig & { daily: NonNullable<MatchConfig['daily']> } {
   const day = date.toISOString().slice(0, 10);
   const seed = Math.floor(date.getTime() / 86400000);
-  const opponent = TEAMS[seed % 5]!;
-  return { ...careerConfig(opponent), kind: 'daily', target: BALANCE.daily.target,
-    daily: { day, seed, pace: BALANCE.daily.paces[seed % 3]! } };
+  const opponent = TEAMS[seed % 5];
+  return {
+    ...careerConfig(opponent),
+    kind: 'daily',
+    target: BALANCE.daily.target,
+    daily: { day, seed, pace: BALANCE.daily.paces[seed % 3] },
+  };
 }
 
 export const dailyScore = (o: Outcome): number =>
@@ -31,5 +35,11 @@ export function finishDaily(s: SaveData, day: string, o: Outcome): Reward {
   const coins = day === d.day && o.won && d.wins++ === 0 ? BALANCE.daily.prize : 0;
   s.coins += coins;
   s.totals.coinsEarned += coins;
-  return { coins, stars: 0, unlocks: [record ? 'New daily record · ' + score : 'Daily score · ' + score], training: [], achievements: [] };
+  return {
+    coins,
+    stars: 0,
+    unlocks: [record ? 'New daily record · ' + score : 'Daily score · ' + score],
+    training: [],
+    achievements: [],
+  };
 }

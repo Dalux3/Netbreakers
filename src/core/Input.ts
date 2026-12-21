@@ -24,9 +24,11 @@ export class Input {
   bindings: Record<string, string> = {};
   pad = new Pad();
 
-  attach(target: HTMLElement): void {
+  attach(target: HTMLElement, playing: () => boolean = () => true): void {
     window.addEventListener('keydown', (e) => {
       const code = translate(this.bindings, e.code);
+      // In Menüs bleiben Tab, Pfeiltasten und Leertaste beim Browser.
+      if (!playing() && code !== 'Escape' && code !== 'KeyP') return;
       if (['Space', 'Tab', 'ShiftLeft', 'ShiftRight'].includes(code)) e.preventDefault();
       if (e.repeat) return;
       this.keys.add(code);
@@ -40,8 +42,7 @@ export class Input {
     });
     window.addEventListener('keyup', (e) => {
       const code = translate(this.bindings, e.code);
-      this.keys.delete(code);
-      if (code === 'Space') this.release();
+      if (this.keys.delete(code) && code === 'Space') this.release();
     });
     window.addEventListener('blur', () => this.keys.clear());
     target.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -76,8 +77,12 @@ export class Input {
   private blocked = false;
   private readPad(): Gamepad | undefined {
     if (this.blocked) return;
-    try { return navigator.getGamepads?.().find(p => p?.mapping === 'standard') ?? undefined; }
-    catch { this.blocked = true; return; }
+    try {
+      return navigator.getGamepads?.().find((p) => p?.mapping === 'standard') ?? undefined;
+    } catch {
+      this.blocked = true;
+      return;
+    }
   }
 
   poll(): InputFrame {

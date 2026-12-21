@@ -4,7 +4,20 @@ import type { TeamId } from './Rules';
 
 export type Quality = 'perfect' | 'good' | 'ok';
 export type ContactKind = 'bump' | 'set' | 'spike' | 'serve' | 'block';
-export type Anim = 'idle' | 'run' | 'jump' | 'bump' | 'set' | 'spike' | 'block' | 'dive' | 'serveHold' | 'serve' | 'cheer' | 'sad' | 'stunned';
+export type Anim =
+  | 'idle'
+  | 'run'
+  | 'jump'
+  | 'bump'
+  | 'set'
+  | 'spike'
+  | 'block'
+  | 'dive'
+  | 'serveHold'
+  | 'serve'
+  | 'cheer'
+  | 'sad'
+  | 'stunned';
 export type SetOption = 'left' | 'quick' | 'right' | 'back';
 
 /** Ein Spieler aus dem Kader (eigenes Team) */
@@ -106,5 +119,15 @@ export interface AttackInfo {
 }
 
 export function emptyStats(): MatchStats {
-  return { points: 0, aces: 0, blocks: 0, perfects: 0, attackPoints: 0, errors: 0, abilityUses: 0, abilityPoints: 0, maxDeficit: 0 };
+  return {
+    points: 0,
+    aces: 0,
+    blocks: 0,
+    perfects: 0,
+    attackPoints: 0,
+    errors: 0,
+    abilityUses: 0,
+    abilityPoints: 0,
+    maxDeficit: 0,
+  };
 }

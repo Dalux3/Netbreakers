@@ -2,7 +2,14 @@
 export const BALANCE = {
   court: { halfW: 4.5, halfL: 9, netH: 2.43, antennaH: 0.8, netDrop: 1 },
   ball: { radius: 0.105, gravity: 9.81, drag: 0.08, magnus: 0.012 },
-  rules: { beginnerPoints: 8, setPoints: 15, setCap: 99, tutorialPoints: 7, pauseTicks: 120, setPauseTicks: 200 },
+  rules: {
+    beginnerPoints: 8,
+    setPoints: 15,
+    setCap: 99,
+    tutorialPoints: 7,
+    pauseTicks: 120,
+    setPauseTicks: 200,
+  },
   timing: { perfect: 50, good: 120, ok: 200, earlyWhiff: 650, whiffLock: 20 },
   move: { base: 4.3, perSpeed: 0.13, accel: 0.22, jumpBase: 0.55, jumpPerPoint: 0.024, standReach: 2.32 },
   reach: { bump: 1.15, dive: 1.9, set: 0.95, spikeH: 1.25, spikeV: 0.7, blockW: 0.48 },
@@ -13,7 +20,14 @@ export const BALANCE = {
     spike: { perfect: 0.25, good: 0.65, ok: 1.5 },
   },
   spike: { base: 13.5, perPower: 0.52, qual: { perfect: 1.15, good: 1, ok: 0.82 }, netFaultOk: 0.3 },
-  serve: { chargeTicks: 66, sweet: 0.75, base: 11.5, bonus: {ok:1.5,good:4,perfect:8}, jumpBonus: 3, autoTicks: 480 },
+  serve: {
+    chargeTicks: 66,
+    sweet: 0.75,
+    base: 11.5,
+    bonus: { ok: 1.5, good: 4, perfect: 8 },
+    jumpBonus: 3,
+    autoTicks: 480,
+  },
   /** Ab dieser Ballgeschwindigkeit wird die Annahme eines Angriffs wackelig */
   receive: { threshold: 11.6, perReception: 0.32, qual: { perfect: 6.5, good: 2.6, ok: -1 }, shank: 0.55 },
   /** Ermüdung: ab dieser Kontaktzahl wird die Annahme je Kontakt schwerer (m/s) */

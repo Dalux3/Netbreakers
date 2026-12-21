@@ -15,7 +15,19 @@ export type MatchKind = 'career' | 'quick' | 'training' | 'tutorial' | 'daily' |
 
 export interface MatchConfig {
   kind: MatchKind;
-  challenge?: 'Golden Point'|'Comeback'|'Classic'|'Survival'|'Boss Rush'|'Coach'|'Local Duel'|'Draft'|'Rookies'|'Chaos'|'Cup'|'Player Career';
+  challenge?:
+    | 'Golden Point'
+    | 'Comeback'
+    | 'Classic'
+    | 'Survival'
+    | 'Boss Rush'
+    | 'Coach'
+    | 'Local Duel'
+    | 'Draft'
+    | 'Rookies'
+    | 'Chaos'
+    | 'Cup'
+    | 'Player Career';
   stage?: number;
   draw?: number[];
   draft?: string[];
@@ -29,39 +41,65 @@ export interface MatchConfig {
 }
 
 export function careerConfig(t: TeamDef): MatchConfig {
-  const league = LEAGUES[t.league - 1]!;
-  return { kind: 'career', opponent: t, bestOf: league.bestOf, target: t.league === 1 ? BALANCE.rules.beginnerPoints : BALANCE.rules.setPoints, cap: BALANCE.rules.setCap, arena: league.arena };
+  const league = LEAGUES[t.league - 1];
+  return {
+    kind: 'career',
+    opponent: t,
+    bestOf: league.bestOf,
+    target: t.league === 1 ? BALANCE.rules.beginnerPoints : BALANCE.rules.setPoints,
+    cap: BALANCE.rules.setCap,
+    arena: league.arena,
+  };
 }
 
 export function playerSide(s: SaveData, ids = availableSix(s)): SideSetup {
-  const { players, hero } = members(s,ids);
+  const { players, hero } = members(s, ids);
   const values = players.flatMap((p) => Object.values(p.stats));
   const avg = values.reduce((a, b) => a + b, 0) / values.length;
-  return { name: TEXTS.homeTeam, difficulty: teammateDifficulty(avg), stats: { ...s.training }, loadout: activeLoadout(s), players, hero };
+  return {
+    name: TEXTS.homeTeam,
+    difficulty: teammateDifficulty(avg),
+    stats: { ...s.training },
+    loadout: activeLoadout(s),
+    players,
+    hero,
+  };
 }
 
 export function sidesFor(s: SaveData, c: MatchConfig): [SideSetup, SideSetup] {
-  const home = playerSide(s,c.draft ?? (c.kind==='beach' ? beachPair(s) : availableSix(s)));
+  const home = playerSide(s, c.draft ?? (c.kind === 'beach' ? beachPair(s) : availableSix(s)));
   if (c.kind === 'beach') home.hero = 1;
   if (c.daily) {
     const preset = sideOf(c.opponent);
-    return [{ ...preset, name: TEXTS.homeTeam, loadout: {slots:['powerSpike','quickSet','rollingDig','thousandPalms'], levels:[3,3,3,3]} }, sideOf(c.opponent)];
+    return [
+      {
+        ...preset,
+        name: TEXTS.homeTeam,
+        loadout: { slots: ['powerSpike', 'quickSet', 'rollingDig', 'thousandPalms'], levels: [3, 3, 3, 3] },
+      },
+      sideOf(c.opponent),
+    ];
   }
   // Das Tutorial gibt den Abwehr-Slot schon vorab
-  if (c.kind === 'tutorial') home.loadout = { slots: ['powerSpike', null, 'rollingDig', null], levels: [1, 1, 1, 1] };
+  if (c.kind === 'tutorial')
+    home.loadout = { slots: ['powerSpike', null, 'rollingDig', null], levels: [1, 1, 1, 1] };
   const away = sideOf(c.opponent);
   if (c.kind === 'tutorial') away.loadout = { slots: [null, null, null, null], levels: [1, 1, 1, 1] };
-  if(c.challenge==='Classic'||c.challenge==='Local Duel') {
-    for(const side of [home,away]) side.loadout={slots:[null,null,null,null],levels:[1,1,1,1]};
+  if (c.challenge === 'Classic' || c.challenge === 'Local Duel') {
+    for (const side of [home, away]) side.loadout = { slots: [null, null, null, null], levels: [1, 1, 1, 1] };
   }
-  if(c.challenge==='Rookies'||c.challenge==='Draft') {
-    home.hero=c.draft?.indexOf('you')??home.hero;
+  if (c.challenge === 'Rookies' || c.challenge === 'Draft') {
+    home.hero = c.draft?.indexOf('you') ?? home.hero;
   }
   return [home, away];
 }
 
 export function kitsFor(s: SaveData, c: MatchConfig): [Kit, Kit] {
-  if (s.settings.contrast) return [{ primary:'#0664cf', secondary:'#ffffff' }, { primary:'#ffb000', secondary:'#171325' }];
+  if (s.settings.contrast)
+    return [
+      { primary: '#0664cf', secondary: '#ffffff' },
+      { primary: '#ffb000', secondary: '#171325' },
+    ];
   const jersey = cosmetic(s.cosmetics.jersey);
   return [
     { primary: jersey.a, secondary: jersey.b, hair: s.cosmetics.hair.split(':')[1] },
@@ -70,7 +108,9 @@ export function kitsFor(s: SaveData, c: MatchConfig): [Kit, Kit] {
 }
 
 export function formatFor(c: MatchConfig, format: SaveData['settings']['format']): MatchConfig {
-  return !c.challenge && !c.tournament && format === 'official' && (c.kind === 'career' || c.kind === 'quick') ? { ...c, ...BALANCE.official, cap: Infinity } : c;
+  return !c.challenge && !c.tournament && format === 'official' && (c.kind === 'career' || c.kind === 'quick')
+    ? { ...c, ...BALANCE.official, cap: Infinity }
+    : c;
 }
 
 export function helpFactor(s: SaveData): number {

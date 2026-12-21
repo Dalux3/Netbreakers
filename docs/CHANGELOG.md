@@ -1,5 +1,13 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-21 – Stabilisierung
+
+- Speicherformat 5 sichert die Originaldaten vor einer Reparatur. Neuere und unbekannte Versionen bleiben schreibgeschützt. Je ungenutzter Scoutkarte werden einmalig 320 Münzen gutgeschrieben.
+- Im Shop gibt es nur noch Direktkäufe. In der Karriere stehen das nächste Spiel und die Gegner über der Tourkarte.
+- Die Dachträger der Turnhalle verdeckten bei steilem Blickwinkel die Spieler. Die Unterseiten sind nun wie das Dach ausgerichtet. Die Touch-Tasten liegen im Hochformat an den Seiten.
+- Die Startphase wärmt Shader und Szene vor dem ersten Ballwechsel auf. Browser-Zoom, Fokusmarkierung und reduzierte Bewegung ergänzt.
+- Der Testzugriff ist an den Smoke-Build gebunden. ESLint, Prettier und eine CI-Konfiguration ergänzen die lokalen Prüfungen. Die nächsten Schritte stehen im [Spieltestprotokoll](PLAYTEST.md).
+
 ## 2026-12-21 – Road to Glory und Vereinsentwicklung
 
 - Der Karrierebildschirm zeigt das nächste Ziel, eine Tourkarte mit 25 Begegnungen und fünf Pokalzweigen sowie den Weg durch die fünf WM-Runden. Kurze Einführungen sind überspringbar und wieder aufrufbar.

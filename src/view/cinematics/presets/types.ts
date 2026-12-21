@@ -1,8 +1,24 @@
 import type { Shot } from '../../CameraDirector';
 
 export type Special =
-  | 'aura' | 'dome' | 'wall' | 'dragon' | 'blackhole' | 'spirit' | 'palms' | 'rings' | 'beam' | 'clouds' | 'split' | 'storm'
-  | 'crater' | 'flat' | 'hands' | 'lightning' | 'afterimage' | 'sparks';
+  | 'aura'
+  | 'dome'
+  | 'wall'
+  | 'dragon'
+  | 'blackhole'
+  | 'spirit'
+  | 'palms'
+  | 'rings'
+  | 'beam'
+  | 'clouds'
+  | 'split'
+  | 'storm'
+  | 'crater'
+  | 'flat'
+  | 'hands'
+  | 'lightning'
+  | 'afterimage'
+  | 'sparks';
 
 export type ParticleStyle = 'fire' | 'spark' | 'dust' | 'shard' | 'mist' | 'light';
 

@@ -16,9 +16,11 @@ export function pickTarget(m: Match, p: Player): Point2 {
       const depth = 1.4 + iz * (m.beach ? 0.53 : 0.63);
       const z = depth * s;
       let free = 3.5;
-      for (const q of defenders) if (Math.abs(q.z) >= 1.3) free = Math.min(free, Math.hypot(q.x - x, q.z - z));
+      for (const q of defenders)
+        if (Math.abs(q.z) >= 1.3) free = Math.min(free, Math.hypot(q.x - x, q.z - z));
       let score = free;
-      if ((m.beach ? 4 : 4.5) - Math.abs(x) < 0.8 || (m.beach ? 8 : 9) - depth < 0.9) score -= 0.35 * d.spread;
+      if ((m.beach ? 4 : 4.5) - Math.abs(x) < 0.8 || (m.beach ? 8 : 9) - depth < 0.9)
+        score -= 0.35 * d.spread;
       if (depth < 2.6) score -= 0.9;
       // Block-Schatten: Linie zum Ziel läuft durch die Hände
       const cross = m.ball.x + (x - m.ball.x) * (m.ball.z / (m.ball.z - z || 1));
@@ -27,7 +29,7 @@ export function pickTarget(m: Match, p: Player): Point2 {
     }
   }
   best.sort((a, b) => b.score - a.score);
-  const cell = best[m.rng.int(6)]!;
+  const cell = best[m.rng.int(6)];
   return { x: cell.x + m.rng.gauss() * d.spread * 0.42, z: cell.z + m.rng.gauss() * d.spread * 0.42 };
 }
 

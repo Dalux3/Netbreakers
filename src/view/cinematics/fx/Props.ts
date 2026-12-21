@@ -1,3 +1,4 @@
+import { required } from '../../../core/required';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { glow, toon } from '../../ToonMaterials';
@@ -14,10 +15,22 @@ export const props = {
   wall(fx: Effects, x: number, z: number, color: string, life: number): void {
     const g = new THREE.Group();
     g.add(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.2), glow(color, 0.25)));
-    const grid = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.2, 10, 6), new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true }));
-    const teeth = Array.from({ length: 9 }, (_, i) => new THREE.ConeGeometry(0.16, i % 2 ? 0.35 : 0.7, 3).translate(-1.87 + i * 0.467, 1.1 + (i % 2 ? 0.17 : 0.35), 0));
+    const grid = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 2.2, 10, 6),
+      new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true }),
+    );
+    const teeth = Array.from({ length: 9 }, (_, i) =>
+      new THREE.ConeGeometry(0.16, i % 2 ? 0.35 : 0.7, 3).translate(
+        -1.87 + i * 0.467,
+        1.1 + (i % 2 ? 0.17 : 0.35),
+        0,
+      ),
+    );
     const edges = [-1.1, 1.1].map((y) => new THREE.BoxGeometry(4.3, 0.07, 0.07).translate(0, y, 0));
-    const crown = new THREE.Mesh(mergeGeometries([...teeth, ...edges])!, glow(color));
+    const crown = new THREE.Mesh(
+      required(mergeGeometries([...teeth, ...edges]), 'merged geometry'),
+      glow(color),
+    );
     g.add(grid, crown);
     g.position.set(x, 2.5, z);
     fx.add(g, life, (k) => {
@@ -26,56 +39,79 @@ export const props = {
     });
   },
 
-  fissure(fx:Effects,x:number,side:number):void {
-    const g=new THREE.Group();
-    const rift=new THREE.Shape();
+  fissure(fx: Effects, x: number, side: number): void {
+    const g = new THREE.Group();
+    const rift = new THREE.Shape();
     // Durchgehende Bruchkante vom Parkett bis unters Hallendach
-    const seam=Array.from({length:36},(_,i)=>new V(.35*Math.sin(i*4),i*.85,0));
-    seam.forEach((v,i)=>i?rift.lineTo(v.x+.42,v.y):rift.moveTo(v.x+.42,v.y));
-    seam.reverse().forEach(v=>rift.lineTo(v.x-.42,v.y));
-    const geo=new THREE.ShapeGeometry(rift);
-    const light=glow('#fff7bc');
-    const floor=new THREE.Mesh(geo,light);
-    floor.rotation.x=-side*Math.PI/2;
-    floor.position.set(x,.04,side*13);
-    const wall=new THREE.Mesh(geo,light);
-    wall.position.set(x,0,-side*12);
-    g.add(floor,wall);
-    const halves=[-1,1].map(d=>{
-      const pieces=Array.from({length:22},(_,i)=>new THREE.BoxGeometry(1.3,.38,1.14)
-        .rotateZ(d*Math.cos(i*9)*.38).translate(x+d*.98,-.22,i-11));
-      const slab=new THREE.Mesh(mergeGeometries(pieces)!,toon(0x423653));
+    const seam = Array.from({ length: 36 }, (_, i) => new V(0.35 * Math.sin(i * 4), i * 0.85, 0));
+    seam.forEach((v, i) => (i ? rift.lineTo(v.x + 0.42, v.y) : rift.moveTo(v.x + 0.42, v.y)));
+    seam.reverse().forEach((v) => rift.lineTo(v.x - 0.42, v.y));
+    const geo = new THREE.ShapeGeometry(rift);
+    const light = glow('#fff7bc');
+    const floor = new THREE.Mesh(geo, light);
+    floor.rotation.x = (-side * Math.PI) / 2;
+    floor.position.set(x, 0.04, side * 13);
+    const wall = new THREE.Mesh(geo, light);
+    wall.position.set(x, 0, -side * 12);
+    g.add(floor, wall);
+    const halves = [-1, 1].map((d) => {
+      const pieces = Array.from({ length: 22 }, (_, i) =>
+        new THREE.BoxGeometry(1.3, 0.38, 1.14)
+          .rotateZ(d * Math.cos(i * 9) * 0.38)
+          .translate(x + d * 0.98, -0.22, i - 11),
+      );
+      const slab = new THREE.Mesh(required(mergeGeometries(pieces), 'merged geometry'), toon(0x423653));
       g.add(slab);
       return slab;
     });
-    fx.add(g,1.45,k=>{
-      const gap=snap(Math.min(1,k*4))*fade(k);
-      floor.scale.x=wall.scale.x=gap*2;
-      halves.forEach((s,i)=>s.position.set((i?1:-1)*gap,gap*.48-.23,0));
-      light.opacity=gap;
+    fx.add(g, 1.45, (k) => {
+      const gap = snap(Math.min(1, k * 4)) * fade(k);
+      floor.scale.x = wall.scale.x = gap * 2;
+      halves.forEach((s, i) => s.position.set((i ? 1 : -1) * gap, gap * 0.48 - 0.23, 0));
+      light.opacity = gap;
     });
   },
 
   /** Drachenförmige Energie, die sich um den Spieler windet */
-  dragon(fx: Effects, at: THREE.Vector3Like, color: string, life: number, side:number, chase?:()=>THREE.Vector3Like): void {
+  dragon(
+    fx: Effects,
+    at: THREE.Vector3Like,
+    color: string,
+    life: number,
+    side: number,
+    chase?: () => THREE.Vector3Like,
+  ): void {
     const g = new THREE.Group();
     const mat = glow(color, 0.62);
     const body = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1), mat, 46);
     body.frustumCulled = false;
     const head = new THREE.Group();
-    const scales=toon(color);
-    const skull=new THREE.Mesh(new THREE.IcosahedronGeometry(.57,1).scale(1,.85,1.2),scales);
-    const lower=new THREE.Group();
-    head.add(skull,lower);
-    for(const d of [-1,1]){
-      const jaw=new THREE.Mesh(new THREE.BoxGeometry(.66,.18,.98).translate(0,d*.27,.77),scales);
-      const teeth=[-1,1].flatMap(s=>Array.from({length:5},(_,i)=>new THREE.ConeGeometry(.064,i===4?.31:.17,5)
-        .rotateZ(d===1?Math.PI:0).translate(.267*s,d*.13,.47+i*.17)));
-      jaw.add(new THREE.Mesh(mergeGeometries(teeth)!,new THREE.MeshBasicMaterial({color:0xfff5d6})));
-      (d===1?head:lower).add(jaw);
-      const eye=new THREE.Mesh(new THREE.OctahedronGeometry(.16).scale(.55,.44,1.4),glow('#fff42e'));
-      eye.position.set(d*.43,.21,.28);
-      eye.rotation.z=d*.33;
+    const scales = toon(color);
+    const skull = new THREE.Mesh(new THREE.IcosahedronGeometry(0.57, 1).scale(1, 0.85, 1.2), scales);
+    const lower = new THREE.Group();
+    head.add(skull, lower);
+    for (const d of [-1, 1]) {
+      const jaw = new THREE.Mesh(
+        new THREE.BoxGeometry(0.66, 0.18, 0.98).translate(0, d * 0.27, 0.77),
+        scales,
+      );
+      const teeth = [-1, 1].flatMap((s) =>
+        Array.from({ length: 5 }, (_, i) =>
+          new THREE.ConeGeometry(0.064, i === 4 ? 0.31 : 0.17, 5)
+            .rotateZ(d === 1 ? Math.PI : 0)
+            .translate(0.267 * s, d * 0.13, 0.47 + i * 0.17),
+        ),
+      );
+      jaw.add(
+        new THREE.Mesh(
+          required(mergeGeometries(teeth), 'merged geometry'),
+          new THREE.MeshBasicMaterial({ color: 0xfff5d6 }),
+        ),
+      );
+      (d === 1 ? head : lower).add(jaw);
+      const eye = new THREE.Mesh(new THREE.OctahedronGeometry(0.16).scale(0.55, 0.44, 1.4), glow('#fff42e'));
+      eye.position.set(d * 0.43, 0.21, 0.28);
+      eye.rotation.z = d * 0.33;
       head.add(eye);
     }
     for (const s of [-1, 1]) {
@@ -86,29 +122,35 @@ export const props = {
     }
     g.add(body, head);
     g.position.copy(at);
-    const point = (u: number): THREE.Vector3 => new V(Math.cos(u * 3.1) * (0.7 + u * 0.07), u * 0.42 - 0.9, Math.sin(u * 3.1) * (0.7 + u * 0.07));
+    const point = (u: number): THREE.Vector3 =>
+      new V(Math.cos(u * 3.1) * (0.7 + u * 0.07), u * 0.42 - 0.9, Math.sin(u * 3.1) * (0.7 + u * 0.07));
     const m = new THREE.Matrix4();
     const e = new THREE.Euler();
     const s = new V();
     fx.add(g, life, (k, t) => {
-      const lead = 1+4.8*k;
-      lower.rotation.x=.68*(1-Math.min(1,k*2.6));
-      if(chase){
+      const lead = 1 + 4.8 * k;
+      lower.rotation.x = 0.68 * (1 - Math.min(1, k * 2.6));
+      if (chase) {
         g.position.copy(chase());
-        g.position.z+=side*1.25;
+        g.position.z += side * 1.25;
       }
-      const spine=(i:number)=>chase?new V(Math.sin(i*.33)*i*.018,Math.cos(i*.25)*i*.021,side*i*.17):point(Math.max(0,lead-i*.095));
+      const spine = (i: number) =>
+        chase
+          ? new V(Math.sin(i * 0.33) * i * 0.018, Math.cos(i * 0.25) * i * 0.021, side * i * 0.17)
+          : point(Math.max(0, lead - i * 0.095));
       for (let i = 0; i < 46; i++) {
-        const size = .34-i*.006;
+        const size = 0.34 - i * 0.006;
         // verdrehte, längliche Schuppen mit Rückenstacheln an jeder dritten
-        m.makeRotationFromEuler(e.set(i * 0.7, t * 6 + i, i * 0.4)).scale(s.set(size * 0.85, size * (i % 3 ? 1.35 : 2.2), size * 0.85));
-        body.setMatrixAt(i,m.setPosition(spine(i)));
+        m.makeRotationFromEuler(e.set(i * 0.7, t * 6 + i, i * 0.4)).scale(
+          s.set(size * 0.85, size * (i % 3 ? 1.35 : 2.2), size * 0.85),
+        );
+        body.setMatrixAt(i, m.setPosition(spine(i)));
       }
       body.instanceMatrix.needsUpdate = true;
-      head.position.copy(chase?new V():point(lead + 0.2));
-      if(chase) head.rotation.y=side>0?Math.PI:0;
-      else head.lookAt(g.localToWorld(point(lead + .7)));
-      head.scale.setScalar(Math.min(1,fade(k)*2));
+      head.position.copy(chase ? new V() : point(lead + 0.2));
+      if (chase) head.rotation.y = side > 0 ? Math.PI : 0;
+      else head.lookAt(g.localToWorld(point(lead + 0.7)));
+      head.scale.setScalar(Math.min(1, fade(k) * 2));
       mat.opacity = 0.62 * fade(k);
     });
   },
@@ -116,8 +158,19 @@ export const props = {
   /** Raum krümmt sich: dunkle Kugel mit Akkretionsringen, Licht wird eingesaugt */
   blackHole(fx: Effects, follow: () => THREE.Vector3Like, life: number): void {
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.47, 0), new THREE.MeshBasicMaterial({ color: '#05000d' })));
-    for (let i = 0; i < 4; i++) g.add(new THREE.Mesh(new THREE.TorusGeometry(0.6 + i * 0.28, 0.045, 3, 7), glow(i % 2 ? '#ff6ad5' : '#7a2cff')));
+    g.add(
+      new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.47, 0),
+        new THREE.MeshBasicMaterial({ color: '#05000d' }),
+      ),
+    );
+    for (let i = 0; i < 4; i++)
+      g.add(
+        new THREE.Mesh(
+          new THREE.TorusGeometry(0.6 + i * 0.28, 0.045, 3, 7),
+          glow(i % 2 ? '#ff6ad5' : '#7a2cff'),
+        ),
+      );
     const dust = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 0.06, 0.06), glow('#d9b8ff'), 40);
     dust.frustumCulled = false;
     g.add(dust);
@@ -126,7 +179,9 @@ export const props = {
     fx.add(g, life, (k, t) => {
       g.position.copy(follow());
       g.children.slice(1, 5).forEach((r, i) => r.rotation.set(1.2 + i * 0.12, t * (3 + i), t * 2));
-      dots.forEach((p, i) => dust.setMatrixAt(i, m.setPosition(p.dir.clone().multiplyScalar(3 * (1 - ((t * 1.6 + p.phase) % 1))))));
+      dots.forEach((p, i) =>
+        dust.setMatrixAt(i, m.setPosition(p.dir.clone().multiplyScalar(3 * (1 - ((t * 1.6 + p.phase) % 1))))),
+      );
       dust.instanceMatrix.needsUpdate = true;
       g.scale.setScalar(fade(k));
     });
@@ -135,22 +190,37 @@ export const props = {
   /** Hunderte leuchtende Hände-Nachbilder */
   palms(fx: Effects, x: number, z: number, side: number, color: string, life: number): void {
     const geo = mergeGeometries([
-      new THREE.BoxGeometry(0.13,0.12,0.045),
-      ...[0.076,0.105,0.116,0.092].map((h,i) => new THREE.BoxGeometry(0.024,h,0.034)
-        .rotateZ((1.5-i)*0.08).translate((i-1.5)*0.036,0.05+h/2,0)),
-      new THREE.BoxGeometry(0.04,0.09,0.034).rotateZ(0.64).translate(-0.079,0.02,0),
+      new THREE.BoxGeometry(0.13, 0.12, 0.045),
+      ...[0.076, 0.105, 0.116, 0.092].map((h, i) =>
+        new THREE.BoxGeometry(0.024, h, 0.034)
+          .rotateZ((1.5 - i) * 0.08)
+          .translate((i - 1.5) * 0.036, 0.05 + h / 2, 0),
+      ),
+      new THREE.BoxGeometry(0.04, 0.09, 0.034).rotateZ(0.64).translate(-0.079, 0.02, 0),
     ]);
-    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({color, transparent:true, depthWrite:false}), 220);
-    const seeds = Array.from({ length: 220 }, (_, i) => ({ a: (i % 22) / 21, r: 1.1 + Math.floor(i / 22) * 0.22, phase: Math.random() * 6 }));
+    const mesh = new THREE.InstancedMesh(
+      geo,
+      new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }),
+      220,
+    );
+    const seeds = Array.from({ length: 220 }, (_, i) => ({
+      a: (i % 22) / 21,
+      r: 1.1 + Math.floor(i / 22) * 0.22,
+      phase: Math.random() * 6,
+    }));
     const m = new THREE.Matrix4();
     mesh.frustumCulled = false;
     mesh.position.set(x, 1.2, z - side * 0.45);
-    for (let i=0;i<220;i++) mesh.setColorAt(i, new THREE.Color().setScalar(i%3 ? 0.67 : 1));
+    for (let i = 0; i < 220; i++) mesh.setColorAt(i, new THREE.Color().setScalar(i % 3 ? 0.67 : 1));
     fx.add(mesh, life, (k, t) => {
       seeds.forEach((s, i) => {
         const ang = Math.PI * s.a;
         const grow = Math.min(1, Math.max(0, t * 3 - s.r * 0.35));
-        m.makeRotationZ(ang - Math.PI / 2).setPosition(Math.cos(ang) * s.r * 1.15, Math.sin(ang) * s.r * 0.95 + Math.sin(t * 7 + s.phase) * 0.06, Math.sin(s.phase) * 0.2);
+        m.makeRotationZ(ang - Math.PI / 2).setPosition(
+          Math.cos(ang) * s.r * 1.15,
+          Math.sin(ang) * s.r * 0.95 + Math.sin(t * 7 + s.phase) * 0.06,
+          Math.sin(s.phase) * 0.2,
+        );
         m.scale(new V(grow, grow, grow));
         mesh.setMatrixAt(i, m);
       });
@@ -187,7 +257,12 @@ export const props = {
     const m = new THREE.Matrix4();
     fx.add(mesh, life, (k) => {
       const open = split ? Math.min(1, Math.max(0, (k - 0.25) * 4)) : 0;
-      puffs.forEach(({ p, s }, i) => mesh.setMatrixAt(i, m.makeScale(s.x, s.y, s.z).setPosition(p.x + Math.sign(p.x || 1) * open ** 0.5 * 9, p.y, p.z)));
+      puffs.forEach(({ p, s }, i) =>
+        mesh.setMatrixAt(
+          i,
+          m.makeScale(s.x, s.y, s.z).setPosition(p.x + Math.sign(p.x || 1) * open ** 0.5 * 9, p.y, p.z),
+        ),
+      );
       mesh.instanceMatrix.needsUpdate = true;
       mat.opacity = fade(k) * 0.93;
     });
@@ -209,10 +284,20 @@ export const props = {
       const a = (i / 11) * Math.PI * 2;
       const len = 1 + Math.random() * 1.8;
       // spitz zulaufende Risse
-      return new THREE.ConeGeometry(0.1, len, 3).rotateX(Math.PI / 2).scale(1, 0.15, 1).rotateY(a).translate(Math.sin(a) * (0.6 + len / 2), 0.01, Math.cos(a) * (0.6 + len / 2));
+      return new THREE.ConeGeometry(0.1, len, 3)
+        .rotateX(Math.PI / 2)
+        .scale(1, 0.15, 1)
+        .rotateY(a)
+        .translate(Math.sin(a) * (0.6 + len / 2), 0.01, Math.cos(a) * (0.6 + len / 2));
     });
-    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.9, 7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1a0d06', transparent: true, depthWrite: false }));
-    const lines = new THREE.Mesh(mergeGeometries(cracks)!, new THREE.MeshBasicMaterial({ color: '#ff7b1a', transparent: true }));
+    const hole = new THREE.Mesh(
+      new THREE.CircleGeometry(0.9, 7).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: '#1a0d06', transparent: true, depthWrite: false }),
+    );
+    const lines = new THREE.Mesh(
+      required(mergeGeometries(cracks), 'merged geometry'),
+      new THREE.MeshBasicMaterial({ color: '#ff7b1a', transparent: true }),
+    );
     const g = new THREE.Group();
     g.add(hole, lines);
     g.position.set(x, 0.02, z);

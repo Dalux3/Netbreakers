@@ -1,3 +1,4 @@
+import { required } from './core/required';
 import './ui/styles.css';
 import { GAME_TITLE } from './config';
 import { App } from './game/App';
@@ -23,7 +24,7 @@ function boot(): void {
     app.renderer.setQuality('high');
     return showThumbnail(app.renderer);
   }
-  installDebugHook(app);
+  if (import.meta.env.MODE === 'smoke') installDebugHook(app);
   app.start();
   if (__SPIKE_DEBUG__) void import('./ui/DebugMenu').then((m) => m.installDebugMenu(app));
 }
@@ -33,6 +34,7 @@ void PlatformSDK.init().then(() => {
     boot();
   } catch (e) {
     console.warn('[Spike] start failed', e);
-    document.getElementById('ui')!.textContent = 'Sorry, the game could not start. Your browser may not support WebGL.';
+    required(document.getElementById('ui'), "document.getElementById('ui')").textContent =
+      'Sorry, the game could not start. Your browser may not support WebGL.';
   }
 });

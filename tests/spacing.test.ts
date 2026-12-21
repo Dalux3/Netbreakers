@@ -1,3 +1,4 @@
+import { required } from '../src/core/required';
 import { expect, it } from 'vitest';
 import { TEAMS } from '../src/data/teams';
 import { thinkPlayer } from '../src/sim/ai/PlayerBrain';
@@ -8,7 +9,7 @@ import { Match } from '../src/sim/Match';
 import { steer, stepPlayer } from '../src/sim/Player';
 
 function rally(human = false) {
-  const m = new Match({ sides: [sideOf(TEAMS[0]!), sideOf(TEAMS[1]!)], seed: 3, human });
+  const m = new Match({ sides: [sideOf(TEAMS[0]), sideOf(TEAMS[1])], seed: 3, human });
   m.phase = 'rally';
   for (const p of m.players) Object.assign(p, homeSpot(m, p, 'defense'));
   return m;
@@ -18,10 +19,13 @@ function movement(m: Match, id: number) {
   const out: Command[] = [];
   const p = m.player(id);
   thinkPlayer(m.brains[p.team], p, out);
-  return out.find(c => c.type === 'move')!;
+  return required(
+    out.find((c) => c.type === 'move'),
+    'entry in out',
+  );
 }
 
-it.each([0, 1] as const)('Team %i löst eine enge Gruppe mit normalen Laufbefehlen auf', team => {
+it.each([0, 1] as const)('Team %i löst eine enge Gruppe mit normalen Laufbefehlen auf', (team) => {
   const m = rally();
   const mates = m.teamPlayers(team);
   for (const p of mates) Object.assign(p, { x: 0, z: team ? -4 : 4 });
@@ -34,9 +38,10 @@ it.each([0, 1] as const)('Team %i löst eine enge Gruppe mit normalen Laufbefehl
     }
     for (const p of mates) stepPlayer(p, p.stats);
   }
-  for (const p of mates) for (const q of mates) {
-    if (q !== p) expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(1.2);
-  }
+  for (const p of mates)
+    for (const q of mates) {
+      if (q !== p) expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(1.2);
+    }
 });
 
 it('die Absicherung lässt dem Menschen Platz und übernimmt bei zu grosser Distanz direkt', () => {
@@ -51,27 +56,33 @@ it('die Absicherung lässt dem Menschen Platz und übernimmt bei zu grosser Dist
   expect(movement(m, p.id)).toMatchObject(steer(p, 0, 6));
   // Bei ausreichend Flugzeit hat der Mensch noch Zeit für die Annahme.
   m.brains[0].plan.tick = m.tick + 90;
-  expect(movement(m,p.id).dz).toBeGreaterThan(0);
+  expect(movement(m, p.id).dz).toBeGreaterThan(0);
 });
 
-it.each([0,1] as const)('Team %i lässt beim gegnerischen Zuspiel einen Spieler zur Absicherung zurück', team => {
-  const m = rally();
-  const other = team === 0 ? 1 : 0;
-  const side = team === 0 ? 1 : -1;
-  const brain = m.brains[team];
-  const setter = other * 6;
-  m.lastShot = { kind:'set', team:other, playerId:setter, incoming:'bump' };
-  m.touches.register(other,setter);
-  Object.assign(m.ball, { x:0, y:3.6, z:-side });
-  m.launch(0,3,0);
-  brain.think();
-  m.tick += 40;
-  brain.think();
-  expect(brain.plan.kind).toBe('block');
-  expect(brain.plan.blockers).toHaveLength(2);
-  const cover = m.teamPlayers(team).find(p => Math.abs(p.z)<3 && !brain.plan.blockers.includes(p.id))!;
-  expect(movement(m,cover.id).dz * side).toBeGreaterThan(0);
-});
+it.each([0, 1] as const)(
+  'Team %i lässt beim gegnerischen Zuspiel einen Spieler zur Absicherung zurück',
+  (team) => {
+    const m = rally();
+    const other = team === 0 ? 1 : 0;
+    const side = team === 0 ? 1 : -1;
+    const brain = m.brains[team];
+    const setter = other * 6;
+    m.lastShot = { kind: 'set', team: other, playerId: setter, incoming: 'bump' };
+    m.touches.register(other, setter);
+    Object.assign(m.ball, { x: 0, y: 3.6, z: -side });
+    m.launch(0, 3, 0);
+    brain.think();
+    m.tick += 40;
+    brain.think();
+    expect(brain.plan.kind).toBe('block');
+    expect(brain.plan.blockers).toHaveLength(2);
+    const cover = required(
+      m.teamPlayers(team).find((p) => Math.abs(p.z) < 3 && !brain.plan.blockers.includes(p.id)),
+      'entry in m.teamPlayers(team)',
+    );
+    expect(movement(m, cover.id).dz * side).toBeGreaterThan(0);
+  },
+);
 
 it('Ballspieler und gemeinsamer Block behalten ihren direkten Laufweg', () => {
   const m = rally();

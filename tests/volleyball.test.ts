@@ -1,3 +1,4 @@
+import { required } from '../src/core/required';
 // Prüfung gegen die offiziellen FIVB-Regeln 2025–2028 und die Einsteigerhilfen
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../src/data/balance';
@@ -14,8 +15,13 @@ import { Match, type MatchOptions } from '../src/sim/Match';
 import { Rules } from '../src/sim/Rules';
 import { serveSpot } from '../src/sim/Serve';
 
-const match = (over: Partial<MatchOptions> = {}) => new Match({ sides: [sideOf(TEAMS[0]!), sideOf(TEAMS[1]!)], seed: 3, ...over });
-const give = (r: Rules, t: 0 | 1, n: number) => Array.from({ length: n }, () => r.awardPoint(t)).pop()!;
+const match = (over: Partial<MatchOptions> = {}) =>
+  new Match({ sides: [sideOf(TEAMS[0]), sideOf(TEAMS[1])], seed: 3, ...over });
+const give = (r: Rules, t: 0 | 1, n: number) =>
+  required(
+    Array.from({ length: n }, () => r.awardPoint(t)).pop(),
+    'Array.from({ length: n }, () => r.awardPoint(t)).pop()',
+  );
 
 describe('FIVB 6 und 12.1: Sätze', () => {
   it('der erste Aufschlag wechselt je Satz, auch wenn Team 1 begonnen hat', () => {
@@ -45,7 +51,10 @@ describe('FIVB 7: Positionen und Rotation', () => {
     const m = match();
     for (let r = 0; r < 6; r++) {
       m.rules.serverIndex[0] = r;
-      const front = m.teamPlayers(0).filter((p) => isFrontRow(m, p)).map((p) => (p.role === 'S' ? 'OP' : p.role));
+      const front = m
+        .teamPlayers(0)
+        .filter((p) => isFrontRow(m, p))
+        .map((p) => (p.role === 'S' ? 'OP' : p.role));
       expect(front.sort()).toEqual(['MB', 'OH', 'OP']);
       // Aufschläger steht auf Position 1 (hinten rechts)
       expect(rotationSpot(r, r)).toBe(5);
@@ -59,8 +68,11 @@ describe('FIVB 7: Positionen und Rotation', () => {
       m.rules.serverIndex[0] = r;
       const at: { x: number; z: number }[] = [];
       for (const p of m.teamPlayers(0)) at[rotationSpot(p.id % 6, r)] = serveSpot(m, p);
-      for (const col of [0, 1, 2]) expect(at[col]!.z).toBeLessThan(at[col + 3]!.z);
-      for (const row of [0, 3]) expect([at[row]!.x, at[row + 1]!.x, at[row + 2]!.x]).toEqual([at[row]!.x, at[row + 1]!.x, at[row + 2]!.x].sort((a, b) => a - b));
+      for (const col of [0, 1, 2]) expect(at[col].z).toBeLessThan(at[col + 3].z);
+      for (const row of [0, 3])
+        expect([at[row].x, at[row + 1].x, at[row + 2].x]).toEqual(
+          [at[row].x, at[row + 1].x, at[row + 2].x].sort((a, b) => a - b),
+        );
     }
   });
   it('Spiel ohne Mensch bleibt beim Aufschlag in Position', () => {
@@ -83,7 +95,11 @@ describe('FIVB 7: Positionen und Rotation', () => {
 });
 
 describe('FIVB 13/14: Hinterfeld', () => {
-  const backPlayer = (m: Match) => m.teamPlayers(0).find((p) => !isFrontRow(m, p))!;
+  const backPlayer = (m: Match) =>
+    required(
+      m.teamPlayers(0).find((p) => !isFrontRow(m, p)),
+      'entry in m.teamPlayers(0)',
+    );
   it('Angriff über Netzhöhe aus der Vorderzone ist ein Fehler', () => {
     const m = match();
     const p = backPlayer(m);
@@ -91,7 +107,18 @@ describe('FIVB 13/14: Hinterfeld', () => {
     m.events.on('point', (e) => (detail = e.detail ?? ''));
     m.phase = 'rally';
     Object.assign(p, { x: 0, z: 2, y: 0.8, takeoff: 2 });
-    p.pending = { kind: 'spike', tick: 0, x: 0, y: 3, z: 2, err: 0, pressTick: 0, runTick: 0, aim: null, released: false };
+    p.pending = {
+      kind: 'spike',
+      tick: 0,
+      x: 0,
+      y: 3,
+      z: 2,
+      err: 0,
+      pressTick: 0,
+      runTick: 0,
+      aim: null,
+      released: false,
+    };
     runPending(m);
     expect(detail).toBe('BACK-ROW ATTACK');
     expect(m.rules.points).toEqual([0, 1]);
@@ -118,8 +145,10 @@ describe('FIVB 8/10: Netz und Antennen', () => {
     launchBall(b, ...solveVelocity(...from, ...to, T));
     return new Prediction().compute(b, 0);
   };
-  it('hoch ausserhalb der Antenne ist aus', () => expect(flight([6, 6, 3], [6, 0.105, -4], 1.6).antenna).toBe(true));
-  it('unter dem Netz hindurch ist aus', () => expect(flight([0, 0.9, 1], [0, 0.6, -1], 0.2).antenna).toBe(true));
+  it('hoch ausserhalb der Antenne ist aus', () =>
+    expect(flight([6, 6, 3], [6, 0.105, -4], 1.6).antenna).toBe(true));
+  it('unter dem Netz hindurch ist aus', () =>
+    expect(flight([0, 0.9, 1], [0, 0.6, -1], 0.2).antenna).toBe(true));
 });
 
 describe('Einsteiger', () => {

@@ -27,11 +27,11 @@ export function thinkPlayer(brain: TeamBrain, p: Player, out: Command[]): void {
   let formation: FormationName = 'defense';
   if (plan.primary >= 0 || plan.kind === 'cover') formation = plan.kind === 'receive' ? 'receive' : 'attack';
   let spot = homeSpot(m, p, formation);
-  if(p.team===1 && formation==='defense' && !isFrontRow(m,p)) {
-    spot.x=Math.max(-4,Math.min(4,spot.x+m.defenseShift));
-    spot.z+=m.shortCover;
+  if (p.team === 1 && formation === 'defense' && !isFrontRow(m, p)) {
+    spot.x = Math.max(-4, Math.min(4, spot.x + m.defenseShift));
+    spot.z += m.shortCover;
   }
-  if (plan.kind === 'block' && !m.beach && isFrontRow(m,p)) {
+  if (plan.kind === 'block' && !m.beach && isFrontRow(m, p)) {
     // Hinter dem Block kurze Bälle abdecken, bei Aussenangriffen die Mitte halten.
     spot.z = sign(p.team) * 3.15;
     if (Math.abs(plan.blockX) > 2) spot.x *= 0.55;
@@ -44,8 +44,12 @@ export function thinkPlayer(brain: TeamBrain, p: Player, out: Command[]): void {
   // Absicherung: ist der Mensch zuständig, rückt ein Mitspieler nach und übernimmt, falls der zu weit weg ist
   if (lead && m.isHuman(lead) && plan.backup === p.id && plan.kind !== 'block') {
     const left = (plan.tick - m.tick) / 60;
-    takeOver = !lead.pending && !lead.window && Math.hypot(lead.x - plan.x, lead.z - plan.z) > 1.5
-      && (arrivalTime(lead, lead.stats, plan.x, plan.z) > left || arrivalTime(p,p.stats,plan.x,plan.z) + 0.15 >= left);
+    takeOver =
+      !lead.pending &&
+      !lead.window &&
+      Math.hypot(lead.x - plan.x, lead.z - plan.z) > 1.5 &&
+      (arrivalTime(lead, lead.stats, plan.x, plan.z) > left ||
+        arrivalTime(p, p.stats, plan.x, plan.z) + 0.15 >= left);
     if (takeOver) spot = plan;
     else {
       // Auf der eigenen Seite des Treffpunkts absichern, auch wenn beide schon dort stehen.
@@ -111,7 +115,8 @@ function thinkPrimary(brain: TeamBrain, p: Player, plan: Plan, out: Command[]): 
     if (left > apex + 26) z = plan.z + side * 2.2;
     const legal = isFrontRow(m, p) || p.z * side > 3.05;
     if (!legal) z = side * Math.max(3.4, z * side);
-    if (legal && left <= apex + plan.jumpError && p.y <= 0 && Math.hypot(plan.x - p.x, plan.z - p.z) < 2) out.push({ type: 'jump', playerId: p.id });
+    if (legal && left <= apex + plan.jumpError && p.y <= 0 && Math.hypot(plan.x - p.x, plan.z - p.z) < 2)
+      out.push({ type: 'jump', playerId: p.id });
   }
   move(p, x, z, out);
   const w = p.window;
@@ -136,7 +141,8 @@ function thinkBlock(brain: TeamBrain, p: Player, plan: Plan, out: Command[]): vo
   if (rank > 1) return;
   const apex = Math.round((jumpVelocity(p.stats) / BALANCE.ball.gravity) * 60);
   const jumpAt = plan.blockTick + 7 - apex + plan.jumpError + rank * 2;
-  if (m.tick >= jumpAt && m.tick < jumpAt + 8 && Math.abs(p.x - x) < 1.2 && Math.abs(p.z) < 1.5) out.push({ type: 'jump', playerId: p.id });
+  if (m.tick >= jumpAt && m.tick < jumpAt + 8 && Math.abs(p.x - x) < 1.2 && Math.abs(p.z) < 1.5)
+    out.push({ type: 'jump', playerId: p.id });
 }
 
 function thinkServe(brain: TeamBrain, p: Player, out: Command[]): void {
@@ -154,6 +160,11 @@ function thinkServe(brain: TeamBrain, p: Player, out: Command[]): void {
     }
     return;
   }
-  if (brain.serveJump && m.serveCharge === Math.max(1, Math.round(brain.serveTarget * BALANCE.serve.chargeTicks) - 18)) out.push({ type: 'jump', playerId: p.id });
-  if (servePower(m) >= brain.serveTarget - 0.001) out.push({ type: 'action', playerId: p.id, phase: 'release' });
+  if (
+    brain.serveJump &&
+    m.serveCharge === Math.max(1, Math.round(brain.serveTarget * BALANCE.serve.chargeTicks) - 18)
+  )
+    out.push({ type: 'jump', playerId: p.id });
+  if (servePower(m) >= brain.serveTarget - 0.001)
+    out.push({ type: 'action', playerId: p.id, phase: 'release' });
 }

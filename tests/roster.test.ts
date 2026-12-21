@@ -1,20 +1,38 @@
+import { required } from '../src/core/required';
 import { describe, expect, it } from 'vitest';
 import { HERO, PLAYERS } from '../src/data/players';
 import { TEAMS } from '../src/data/teams';
 import { applyResult } from '../src/game/Career';
-import { advanceTraining, bench, buyPlayer, lineup, setDrill, squad, statsOf, swapIn, trainingSlots } from '../src/game/Roster';
+import {
+  advanceTraining,
+  bench,
+  buyPlayer,
+  lineup,
+  setDrill,
+  squad,
+  statsOf,
+  swapIn,
+  trainingSlots,
+} from '../src/game/Roster';
 import { playerSide } from '../src/game/Setup';
 import { defaultSave, SaveManager } from '../src/save/SaveManager';
 import { sideOf } from '../src/sim/autoMatch';
 import { Match } from '../src/sim/Match';
 import { emptyStats } from '../src/sim/types';
 
-const total = (id: string): number => Object.values(PLAYERS.find((p) => p.id === id)!.stats).reduce((a, b) => a + b, 0);
+const total = (id: string): number =>
+  Object.values(
+    required(
+      PLAYERS.find((p) => p.id === id),
+      'entry in PLAYERS',
+    ).stats,
+  ).reduce((a, b) => a + b, 0);
 
 describe('Transfermarkt', () => {
   it('teurer ist immer besser', () => {
     const market = PLAYERS.filter((p) => p.price > 0).sort((a, b) => a.price - b.price);
-    for (let i = 1; i < market.length; i++) expect(total(market[i]!.id)).toBeGreaterThan(total(market[i - 1]!.id));
+    for (let i = 1; i < market.length; i++)
+      expect(total(market[i].id)).toBeGreaterThan(total(market[i - 1].id));
   });
   it('kaufen kostet Münzen und geht nur einmal', () => {
     const s = defaultSave();
@@ -61,14 +79,28 @@ describe('Aufstellung und Training', () => {
     s.coins = 20000;
     buyPlayer(s, 'zero');
     swapIn(s, 3, 'zero');
-    const m = new Match({ sides: [playerSide(s), sideOf(TEAMS[0]!)], seed: 1 });
+    const m = new Match({ sides: [playerSide(s), sideOf(TEAMS[0])], seed: 1 });
     expect(m.player(3).name).toBe('Zero');
     expect(m.player(3).stats.power).toBe(20);
     expect(m.player(m.hero).name).toBe('Ace');
   });
   it('alter Spielstand wird übernommen, kaputte Aufstellung repariert', () => {
-    const map = new Map([['spike-awakening-save', JSON.stringify({ version: 2, coins: 7, training: { power: 9, jump: 3, speed: 3, reception: 3, setting: 3 }, roster: { lineup: ['x'] } })]]);
-    const save = new SaveManager({ getItem: (k) => map.get(k) ?? null, setItem: () => {}, removeItem: () => {} });
+    const map = new Map([
+      [
+        'spike-awakening-save',
+        JSON.stringify({
+          version: 2,
+          coins: 7,
+          training: { power: 9, jump: 3, speed: 3, reception: 3, setting: 3 },
+          roster: { lineup: ['x'] },
+        }),
+      ],
+    ]);
+    const save = new SaveManager({
+      getItem: (k) => map.get(k) ?? null,
+      setItem: () => {},
+      removeItem: () => {},
+    });
     expect(save.data.training.serve).toBe(9);
     expect(lineup(save.data)).toHaveLength(6);
     expect(squad(save.data).length).toBeGreaterThan(6);

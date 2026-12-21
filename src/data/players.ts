@@ -19,7 +19,16 @@ export interface Recruit {
 export const HERO = 'you';
 export const HERO_LOOK = { name: 'Ace', hair: 'spikes', hairColor: '#1c1712', skin: '#f2c198' };
 
-type Row = [string, string, number, string, string, string, string, [number, number, number, number, number, number]];
+type Row = [
+  string,
+  string,
+  number,
+  string,
+  string,
+  string,
+  string,
+  [number, number, number, number, number, number],
+];
 
 // Werte: Muskeln, Aufschlag, Sprung, Tempo, Abwehr, Zuspiel
 const ROWS: Row[] = [
@@ -45,7 +54,13 @@ const ROWS: Row[] = [
 ];
 
 export const PLAYERS: readonly Recruit[] = ROWS.map(([id, name, price, tag, hair, hairColor, skin, v]) => ({
-  id, name, price, tag, hair, hairColor, skin,
+  id,
+  name,
+  price,
+  tag,
+  hair,
+  hairColor,
+  skin,
   stats: { power: v[0], serve: v[1], jump: v[2], speed: v[3], reception: v[4], setting: v[5] },
 }));
 
@@ -55,9 +70,17 @@ export const STARTERS = PLAYERS.filter((p) => p.price === 0).map((p) => p.id);
 export const DEFAULT_LINEUP = ['ren', HERO, 'dax', 'yuri', 'aiko', 'noa'];
 
 /** Signatur beim perfekten Kontakt eines Transfers. */
-export const SIGNATURES: Readonly<Record<string,[string,string]>>={
-  brix:['spike','Hammer Drop'],mira:['set','Silk Touch'],sato:['spike','Spring Strike'],
-  vera:['serve','Cannon Serve'],goro:['block','Iron Gate'],lumen:['set','Prism Set'],
-  kael:['spike','Thunder Drive'],nadia:['bump','Last Stand'],orin:['spike','Sky Break'],
-  titan:['spike','Atlas Crush'],seraph:['set','Halo Toss'],zero:['spike','Zero Hour'],
+export const SIGNATURES: Readonly<Record<string, [string, string]>> = {
+  brix: ['spike', 'Hammer Drop'],
+  mira: ['set', 'Silk Touch'],
+  sato: ['spike', 'Spring Strike'],
+  vera: ['serve', 'Cannon Serve'],
+  goro: ['block', 'Iron Gate'],
+  lumen: ['set', 'Prism Set'],
+  kael: ['spike', 'Thunder Drive'],
+  nadia: ['bump', 'Last Stand'],
+  orin: ['spike', 'Sky Break'],
+  titan: ['spike', 'Atlas Crush'],
+  seraph: ['set', 'Halo Toss'],
+  zero: ['spike', 'Zero Hour'],
 };

@@ -1,3 +1,4 @@
+import { required } from '../../core/required';
 import { BALANCE } from '../../data/balance';
 import { Prediction, type Sample } from '../BallPredictor';
 import type { Command } from '../Commands';
@@ -34,7 +35,23 @@ export interface Plan {
   pressed: boolean;
 }
 
-const idle = (): Plan => ({ kind: 'none', primary: -1, backup: -1, x: 0, z: 0, tick: 0, blockers: [], blockX: 0, blockTick: 0, errX: 0, errZ: 0, timing: 0, jumpError: 0, lob: false, pressed: false });
+const idle = (): Plan => ({
+  kind: 'none',
+  primary: -1,
+  backup: -1,
+  x: 0,
+  z: 0,
+  tick: 0,
+  blockers: [],
+  blockX: 0,
+  blockTick: 0,
+  errX: 0,
+  errZ: 0,
+  timing: 0,
+  jumpError: 0,
+  lob: false,
+  pressed: false,
+});
 
 /** Kennt Phase, Formation und Vorhersage und verteilt die Aufgaben (§6.1). */
 export class TeamBrain {
@@ -68,7 +85,8 @@ export class TeamBrain {
       this.version = m.version;
       const own = m.lastShot?.team === this.team;
       const d = reactionTicks(m.teams[this.team].difficulty);
-      this.reactAt = m.tick + (own ? Math.round(d * 0.3) : d) + (own ? 0 : Math.min(60, m.blockDelay[this.team]));
+      this.reactAt =
+        m.tick + (own ? Math.round(d * 0.3) : d) + (own ? 0 : Math.min(60, m.blockDelay[this.team]));
       // Eigene alte Aufgabe verfällt sofort
       if (own) this.plan = idle();
       this.plannedAt = -1;
@@ -76,7 +94,8 @@ export class TeamBrain {
     if (m.tick < this.reactAt) return;
     if (this.plannedAt < 0) this.replan(true);
     // Flugbahnen mit Tricks laufend neu lesen
-    else if ((m.ball.kicks.length || m.ball.flutter || m.ball.sy || m.pull) && m.tick - this.plannedAt >= 12) this.replan(false);
+    else if ((m.ball.kicks.length || m.ball.flutter || m.ball.sy || m.pull) && m.tick - this.plannedAt >= 12)
+      this.replan(false);
   }
 
   private replan(fresh: boolean): void {
@@ -84,12 +103,21 @@ export class TeamBrain {
     const d = m.teams[this.team].difficulty;
     const side = sign(this.team);
     const decoy = m.decoy?.team === this.team ? m.decoy : null;
-    const fooled = decoy && m.ball.age < 30 && (this.plan.errZ !== 99) && m.rng.chance(0.85 - d.abilityIq * 0.22);
+    const fooled =
+      decoy && m.ball.age < 30 && this.plan.errZ !== 99 && m.rng.chance(0.85 - d.abilityIq * 0.22);
     const pred = this.seen.compute(m.ball, m.tick, false, fooled ? decoy.x : 0, fooled ? decoy.z : 0);
     this.plannedAt = m.tick;
     const old = this.plan;
     const plan = idle();
-    if (!fresh) Object.assign(plan, { errX: old.errX, errZ: old.errZ, timing: old.timing, jumpError: old.jumpError, lob: old.lob, pressed: old.pressed });
+    if (!fresh)
+      Object.assign(plan, {
+        errX: old.errX,
+        errZ: old.errZ,
+        timing: old.timing,
+        jumpError: old.jumpError,
+        lob: old.lob,
+        pressed: old.pressed,
+      });
     else {
       const tired = 1 + Math.max(0, m.rallyContacts - BALANCE.fatigue.after) * 0.12;
       plan.errX = m.rng.gauss() * d.posError * 0.32 * tired;
@@ -114,14 +142,21 @@ export class TeamBrain {
     if (touches >= 3 || (m.lastShot?.team === this.team && m.lastShot.kind === 'serve')) return;
     const fromOpp = m.lastShot?.team !== this.team;
     if (fromOpp && !pred.landsIn) {
-      const outBy = Math.max(Math.abs(pred.landX) - (m.beach ? 4 : 4.5), Math.abs(pred.landZ) - (m.beach ? 8 : 9));
+      const outBy = Math.max(
+        Math.abs(pred.landX) - (m.beach ? 4 : 4.5),
+        Math.abs(pred.landZ) - (m.beach ? 8 : 9),
+      );
       // Ausbälle liegen lassen, mit menschlichem Lesefehler
       if (pred.antenna || outBy + m.rng.gauss() * m.teams[this.team].difficulty.posError * 0.25 > 0.2) return;
     }
     const low: Sample = pred.descendTo(BUMP_HEIGHT, side) ?? pred.at(pred.n);
-    const players = m.teamPlayers(this.team).filter((p) => m.touches.canTouch(this.team, p.id) && p.stun < 20);
+    const players = m
+      .teamPlayers(this.team)
+      .filter((p) => m.touches.canTouch(this.team, p.id) && p.stun < 20);
     const fastest = (s: Sample, bias: (p: Player) => number): Player =>
-      players.reduce((a, b) => (arrivalTime(a, a.stats, s.x, s.z) + bias(a) <= arrivalTime(b, b.stats, s.x, s.z) + bias(b) ? a : b));
+      players.reduce((a, b) =>
+        arrivalTime(a, a.stats, s.x, s.z) + bias(a) <= arrivalTime(b, b.stats, s.x, s.z) + bias(b) ? a : b,
+      );
     if (!players.length) return;
 
     if (touches === 0) {
@@ -131,7 +166,10 @@ export class TeamBrain {
       const high = pred.descendTo(2.15, side) ?? low;
       const setter = players.find((p) => p.role === 'S');
       const time = (high.i - 6) / 60;
-      const p = setter && arrivalTime(setter, setter.stats, high.x, high.z) < time + 0.2 ? setter : fastest(high, () => 0);
+      const p =
+        setter && arrivalTime(setter, setter.stats, high.x, high.z) < time + 0.2
+          ? setter
+          : fastest(high, () => 0);
       this.assign(plan, 'set', p, high);
     } else {
       const planned = m.setPlan?.team === this.team ? m.setPlan.attackerId : -1;
@@ -141,12 +179,21 @@ export class TeamBrain {
       const high = pred.descendTo(reach, side);
       // Hinterfeld greift nur von hinter der 3-m-Linie an
       const legal = high && (isFrontRow(m, p) || Math.abs(high.z) > 3.1);
-      if (legal && Math.abs(high.z) < 5.5 && arrivalTime(p, p.stats, high.x, high.z) < high.i / 60 + 0.1) this.assign(plan, 'attack', p, high);
-      else this.assign(plan, 'free', fastest(low, () => 0), low);
+      if (legal && Math.abs(high.z) < 5.5 && arrivalTime(p, p.stats, high.x, high.z) < high.i / 60 + 0.1)
+        this.assign(plan, 'attack', p, high);
+      else
+        this.assign(
+          plan,
+          'free',
+          fastest(low, () => 0),
+          low,
+        );
     }
     const others = players.filter((q) => q.id !== plan.primary);
     if (plan.primary >= 0 && others.length) {
-      plan.backup = others.reduce((a, b) => (arrivalTime(a, a.stats, plan.x, plan.z) <= arrivalTime(b, b.stats, plan.x, plan.z) ? a : b)).id;
+      plan.backup = others.reduce((a, b) =>
+        arrivalTime(a, a.stats, plan.x, plan.z) <= arrivalTime(b, b.stats, plan.x, plan.z) ? a : b,
+      ).id;
     }
   }
 
@@ -178,8 +225,12 @@ export class TeamBrain {
     // Nur die beiden schnellsten Spieler schliessen den Block. Die Zuordnung
     // bleibt während des Anlaufs stabil, auch wenn jemand die Mitte kreuzt.
     const eta = (p: Player) => arrivalTime(p, p.stats, plan.blockX, 0.55 * sign(this.team));
-    plan.blockers = m.teamPlayers(this.team).filter(p => isFrontRow(m,p))
-      .sort((a,b) => eta(a) - eta(b)).slice(0, m.beach ? 1 : 2).map(p => p.id);
+    plan.blockers = m
+      .teamPlayers(this.team)
+      .filter((p) => isFrontRow(m, p))
+      .sort((a, b) => eta(a) - eta(b))
+      .slice(0, m.beach ? 1 : 2)
+      .map((p) => p.id);
   }
 
   /** Spieler, den der Mensch als Nächstes steuern sollte (§5.4) */
@@ -188,12 +239,14 @@ export class TeamBrain {
     const plan = this.plan;
     if (m.phase !== 'rally') return -1;
     if (m.autoSet && plan.kind === 'set') {
-      const hitter = (['left', 'quick', 'right'] as const).flatMap((o) => attackersFor(m, this.team, o)).find((id) => id !== plan.primary);
+      const hitter = (['left', 'quick', 'right'] as const)
+        .flatMap((o) => attackersFor(m, this.team, o))
+        .find((id) => id !== plan.primary);
       if (hitter !== undefined) return hitter;
     }
     if (plan.primary >= 0) return plan.primary;
     if (plan.kind === 'block') {
-      return plan.blockers[0]!;
+      return plan.blockers[0];
     }
     return -1;
   }
@@ -201,10 +254,14 @@ export class TeamBrain {
   chooseSet(setter: Player, wanted: SetOption | null): { option: SetOption; attackerId: number } {
     const m = this.m;
     if (m.beach) {
-      const mate = m.teamPlayers(this.team).find(p => p !== setter)!;
+      const mate = required(
+        m.teamPlayers(this.team).find((p) => p !== setter),
+        'entry in m.teamPlayers(this.team)',
+      );
       return { option: wanted ?? (mate.x * sign(this.team) < 0 ? 'left' : 'right'), attackerId: mate.id };
     }
-    const usable = (o: SetOption): number => attackersFor(m, this.team, o).find((id) => id !== setter.id) ?? -1;
+    const usable = (o: SetOption): number =>
+      attackersFor(m, this.team, o).find((id) => id !== setter.id) ?? -1;
     if (wanted) {
       // ohne Angreifer auf dieser Seite spielt der Zuspieler ins Hinterfeld
       const option = usable(wanted) < 0 ? 'back' : wanted;
@@ -222,7 +279,9 @@ export class TeamBrain {
       if (option === 'left') score += 0.35;
       if (option === 'back') score -= 0.35;
       // Gegnerischer Block steht schon dort
-      if (iq > 0) score -= m.teamPlayers(opp).filter((q) => Math.abs(q.z) < 1.3 && Math.abs(q.x - at.x) < 1).length * 0.3 * iq;
+      if (iq > 0)
+        score -=
+          m.teamPlayers(opp).filter((q) => Math.abs(q.z) < 1.3 && Math.abs(q.x - at.x) < 1).length * 0.3 * iq;
       if (option === 'quick' && Math.abs(setter.z) > 2.5) score -= 2;
       if (usable(option) < 0) score -= 9;
       if (attackersFor(m, this.team, option).includes(human)) score += 3;

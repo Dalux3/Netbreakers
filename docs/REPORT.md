@@ -1,3 +1,43 @@
+# SPIKE AWAKENING · Stabilisierung vom 21.12.2026
+
+## Freigabestand
+
+159 Tests in 20 Dateien bestanden. TypeScript, ESLint und Prettier bestanden die lokalen Prüfungen. Der Release-Test lief mit einem leeren Browserprofil in einem Unterordner ohne externe Anfragen. Er prüft den fehlenden Debug-Zugriff, das Tutorial, Pause, Tastenumbelegung, Speicherung, Beach, Tagesaufgabe, reduzierte Bewegung und Tab-Fokus. Die Web-ZIP ist rund 260 KB gross.
+
+Der Club-Test prüft die Position aller fünf Gegnerkarten bei 1366 × 768, Kauf und Verkauf, Aufstellungswechsel, den Abstand der Ergebnisknöpfe zum unteren Rand und den Zugang zu vier Übungen. Für den Rekordtest löst er zehn Ballwechsel über die Ereignisschnittstelle der echten Sitzung aus. Im Smoke-Test wird der erste Aufschlag per Tastatureingabe gespielt.
+
+## Grafik und Laufzeit
+
+Der schwarze Streifen war eine von oben sichtbare Trägerfläche auf 8,83 m Höhe. Die Träger sind nun wie die Decke von unten sichtbar. Die zweite Anzeigetafel rückt im Hochformat unter die Spielanzeige. Auf kurzen Hochformat-Displays bleibt nur der Spielstand im HUD sichtbar.
+
+Der letzte vollständige Smoke-Lauf nach den Korrekturen meldete 0 Konsolenfehler und 0 UI-Probleme. Lokaler Start 1,134 s. Die fünf Hallen erreichten 59,8–60 FPS bei hoher Qualität und 123–135 Zeichenaufrufen. Aufwärmen 277–391 ms, danach ein Frame über 50 ms (Grand, 67 ms). Die emulierten Handys erreichten 57,5–59,9 FPS mit 107–116 Zeichenaufrufen und einzelnen Frames bis 100 ms. Die automatische Desktop-Qualität lag auf Medium. Die Tests liefen im letzten Durchgang in 60,56 s.
+
+Vergleichslauf in Chromium auf Intel-Grafik vor dem abschliessenden Umbau von MatchFeedback und der Tastaturkorrektur, ohne parallele Bot-Simulation. Lokaler Start einschliesslich Aufwärmen 1,675 s. Smoke-Transfer 259 KB. Keine protokollierten Browser- oder UI-Fehler.
+
+| Halle | Aufwärmen ab Sitzungsaufbau in ms | FPS am Messpunkt | Längster Frame danach in ms | Zeichenaufrufe |
+|---|---:|---:|---:|---:|
+| Gym | 373 | 59,9 | 67 | 129 |
+| City | 458 | 59,4 | 50 | 123 |
+| Rooftop | 517 | 54,5 | 83 | 106 |
+| Grand | 394 | 60,0 | 67 | 127 |
+| Temple | 477 | 59,9 | 33 | 123 |
+
+Die Aufwärmzeit beginnt nach dem synchronen Aufbau der Sitzung. Das Sichtbarwerden des Ladebilds und die erste verdeckte Darstellung können weiterhin Arbeit verursachen. Die Handy-Messfenster enthalten den Szenenwechsel. Dort traten einzelne Frames bis 250 ms auf. Echte Mobilgeräte, Ton und die [drei Spieltests](PLAYTEST.md) sind offen. Es gibt keine Messung der Internet-Ladezeit.
+
+## Simulation
+
+In der [gleich gewichteten Hauptserie](../smoke/sim.md) wurden 1 164 Partien simuliert. Alle 13 Ziele wurden erreicht. Der Durchschnitt über die 36 regulären Paarungen lag bei 7,01 Kontakten und 27,0 % Fehlerpunkten. Es gab keine Hänger. Die Hauptserie enthält 24 Partien je Paarung und zusätzlich 300 separate Fähigkeits- und Kontrollpartien. Der Schwerpunktlauf verwendet die gleichen Seeds und erweitert die letzte Boss-Serie. Die beiden Gesamtzahlen dürfen nicht addiert werden.
+
+Im [Endboss-Schwerpunkt](../smoke/sim-boss.md) wurden 1 452 Matches simuliert. Die Immortals gewannen 58 von 96 gegen Astral Knights und 72,7 % gegen ihre Liga. 12 von 13 Zielen erreicht. Die vierfache Gewichtung der letzten Boss-Paarungen ergab 8,10 Kontakte pro Ballwechsel bei einem Zielbereich von 3 bis 8. Die ersten beiden Gegner in Liga 2 und 3 wurden abgeschwächt. Die Unterschiede zwischen den Ligen bleiben gross. Der Vergleich derselben Tabellenplätze bildet den Übergang vom Boss zum ersten Gegner der nächsten Liga nur indirekt ab.
+
+Die Abwehrtests prüfen Reichweite, Blockbreite, Rückprall, Positionswechsel und Annahmequalität. Im Vergleich mit leeren Slots erreichte Wall Up in zwölf Partien eine um einen Punkt schlechtere Gesamtpunktdifferenz. Das reicht nicht für eine verlässliche Aussage zur Spielstärke. Die Vergleichsläufe verwenden für beide Seiten dieselben Startbedingungen, die Abläufe können nach der ersten Aktivierung auseinanderlaufen.
+
+## Nächster Schritt
+
+Die [Release-Checkliste](RELEASE.md) und die [offenen Prüfungen](KNOWN_ISSUES.md) gelten vor Veröffentlichung. Die nachfolgenden älteren Berichte sind historische Momentaufnahmen. Ihre Verweise auf die veränderliche Simulationsdatei zeigen heute die jüngste Messung.
+
+---
+
 # SPIKE AWAKENING · Testbericht vom 20.12.2026
 
 114 Tests in 13 Dateien bestanden. Die Tests in `tests/service.test.ts` prüfen beide Teams durch sechs Aufschlagwechsel, jeweils mit eigenem Folgepunkt. Sie prüfen ausserdem den Aufschlag im Tutorial, die Blockausnahme, die Zählung beim Überflug und die Geschwindigkeit nach dem Aufschlag. Bei einem festen Ziel mit Seed 42 ergaben sich 48,4 km/h für OK, 51,8 für GOOD und 53,8 für PERFECT. Dies sind Beispiele, keine garantierten Geschwindigkeiten.

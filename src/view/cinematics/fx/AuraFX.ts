@@ -10,11 +10,23 @@ const fade = (k: number): number => Math.min(1, k * 9) * Math.min(1, (1 - k) * 4
  * Gezackte Anime-Flamme als kamerazugewandtes Rechteck hinter der Figur:
  * harte Farbstufen (Tintenrand, weisse Kante, Farbe, durchscheinender Kern), ruckartig im 14-Hz-Takt.
  */
-export function flameMesh(color: string, width: number, height: number, hot: number): THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> {
+export function flameMesh(
+  color: string,
+  width: number,
+  height: number,
+  hot: number,
+): THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> {
   const mat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { color: { value: new THREE.Color(color) }, hot: { value: hot }, time: { value: 0 }, fade: { value: 1 }, seed: { value: Math.random() * 9 }, size: { value: new THREE.Vector2(width, height) } },
+    uniforms: {
+      color: { value: new THREE.Color(color) },
+      hot: { value: hot },
+      time: { value: 0 },
+      fade: { value: 1 },
+      seed: { value: Math.random() * 9 },
+      size: { value: new THREE.Vector2(width, height) },
+    },
     vertexShader: `uniform vec2 size; varying vec2 vUv;
       void main(){ vUv = uv; vec4 c = modelViewMatrix*vec4(0.0,0.0,0.0,1.0);
         c.xyz += normalize(c.xyz)*0.55; // hinter die Figur schieben
@@ -52,13 +64,22 @@ export function flameMesh(color: string, width: number, height: number, hot: num
 /** Aufsteigende Gesteinssplitter rund um die Figur */
 export function debris(fx: Effects, follow: Follow, color: string, life: number): void {
   const N = 22;
-  const mesh = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1), new THREE.MeshBasicMaterial({ transparent: true }), N);
+  const mesh = new THREE.InstancedMesh(
+    new THREE.TetrahedronGeometry(1),
+    new THREE.MeshBasicMaterial({ transparent: true }),
+    N,
+  );
   mesh.frustumCulled = false;
   const dark = new THREE.Color('#191020');
   const lit = new THREE.Color(color);
   const seeds = Array.from({ length: N }, (_, i) => {
     mesh.setColorAt(i, i % 3 ? dark : lit);
-    return { a: Math.random() * Math.PI * 2, r: 0.7 + Math.random() * 1.5, phase: Math.random(), s: 0.04 + Math.random() * 0.085 };
+    return {
+      a: Math.random() * Math.PI * 2,
+      r: 0.7 + Math.random() * 1.5,
+      phase: Math.random(),
+      s: 0.04 + Math.random() * 0.085,
+    };
   });
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
@@ -80,7 +101,12 @@ export function debris(fx: Effects, follow: Follow, color: string, life: number)
 /** Knisternde Kurzblitze am Körper */
 export function crackle(fx: Effects, follow: Follow, color: string, life: number): void {
   let last = -1;
-  const around = (f: THREE.Vector3Like): THREE.Vector3 => new THREE.Vector3(f.x + (Math.random() - 0.5) * 1.7, f.y + Math.random() * 2.3, f.z + (Math.random() - 0.5) * 1.2);
+  const around = (f: THREE.Vector3Like): THREE.Vector3 =>
+    new THREE.Vector3(
+      f.x + (Math.random() - 0.5) * 1.7,
+      f.y + Math.random() * 2.3,
+      f.z + (Math.random() - 0.5) * 1.2,
+    );
   fx.add(new THREE.Group(), life, (_, t) => {
     const step = Math.floor(t * 11);
     if (step === last) return;
@@ -111,13 +137,25 @@ function spikes(n: number, inner: number, jitter: number): THREE.CanvasTexture {
 }
 
 const sprite = (map: THREE.Texture, color: string, depthTest: boolean): THREE.Sprite =>
-  new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent: true, depthWrite: false, depthTest, blending: THREE.AdditiveBlending }));
+  new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map,
+      color,
+      transparent: true,
+      depthWrite: false,
+      depthTest,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
 
 /** Gezackter Trefferblitz */
 export function impactStar(fx: Effects, at: THREE.Vector3Like, color: string, size: number): void {
   burst ??= spikes(11, 34, 0.5);
   const turn = Math.random() * Math.PI;
-  for (const [c, scale] of [[color, 1], ['#ffffff', 0.55]] as const) {
+  for (const [c, scale] of [
+    [color, 1],
+    ['#ffffff', 0.55],
+  ] as const) {
     const s = sprite(burst, c, false);
     s.position.set(at.x, at.y, at.z);
     s.material.rotation = turn + scale;
