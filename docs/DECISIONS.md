@@ -105,6 +105,12 @@ Datum, Entscheidung, Grund.
 - Ein wiederverwendetes 3D-Studio rendert Karten und MVP-Posen in einen begrenzten Bildcache. Die Spielansicht teilt Geometrie zwischen Kader, Bank und Offiziellen. Vereinfachte Gelenkspiegelungen brauchen einen zusätzlichen Zeichenaufruf.
 - Für Dead Serious öffnet sich eine gezackte Fuge mit animierten Platten, Licht und Wolken. So bleibt das Feld für die Ballphysik intakt. Dragon Spike führt einen beweglichen Kiefer bei der Freigabe am Ball entlang.
 
+## 21.12.2026 · Übersicht vor neuen Funktionen
+
+- Der Menüpunkt «Shop» entfällt, weil er nur den Team-Reiter «Shop» öffnete. Zwei Namen für einen Ort verwirrten mehr, als die Abkürzung half. Die Karriere-Karte behält ihren Knopf «Shop» für das Münzziel.
+- Hilfe-Banner gelten als gelesen, sobald sie einmal angezeigt wurden. Wer sie braucht, öffnet sie über ⓘ. Das Durchklicken war eine Pflicht, die Spieler beim zweiten Besuch störte.
+- Neue Ideen stehen nur als Vorschläge in der Roadmap. Das Spiel enthält schon mehr Systeme, als ein erster Spieltest verarbeiten kann.
+
 ## 21.12.2026 · Feature-Stopp
 
 - Die neueste Review-Vorgabe ersetzt den früheren Pack-Wunsch. Für einen Transfer sieht der Spieler Position, Werte und Preis. Die Migration erstattet bezahlte Restkarten. Den alten Text bewahrt der Browser als separate Sicherung auf.

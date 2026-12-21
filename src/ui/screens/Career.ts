@@ -281,9 +281,9 @@ export function careerScreen(app: App, league?: number): HTMLElement {
     h('div', 'grid path', ...cards),
     guide(app, 'map', GUIDES.map.title, GUIDES.map.steps),
     route(s, current, (id) => app.show(careerScreen(app, id))),
+    // Die Weltmeisterschaft erscheint erst nach der Qualifikation, davor steht der Weg schon in der Kopfzeile
     qualified(s) ? bracket(app, 0) : null,
     bracket(app, current),
-    qualified(s) ? null : bracket(app, 0),
     goal,
   );
 }

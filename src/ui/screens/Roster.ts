@@ -173,11 +173,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
     h(
       'section',
       'list',
-      h(
-        'p',
-        'help',
-        'Pick a player, then swap positions or bring in a reserve. ✓ = trained role. Off-role players tire faster and lose skill.',
-      ),
+      h('p', 'help', '✓ = trained role. Off-role players tire faster and lose skill.'),
       h(
         'div',
         'lineup-board',
@@ -244,11 +240,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
       'section',
       'list',
       h('h2', '', `Bench — training ${used}/${slots}`),
-      h(
-        'p',
-        'help',
-        'Bench drill per match · +1 skill, +15 XP, +32 load. At 100 load a player rests for 3 min. Automatic cover uses a reserve or a junior.',
-      ),
+      h('p', 'help', 'One bench drill per match: +1 skill, +15 XP, +32 load.'),
       h('div', 'reserve-list', ...reserves),
     ),
   );

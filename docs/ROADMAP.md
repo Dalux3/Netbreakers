@@ -3,6 +3,18 @@
 Arbeitsweise siehe `CLAUDE.md`: jeder Meilenstein → typecheck/test/build/smoke grün → abhaken → committen.
 **Durchgehend bis M11.4 arbeiten, ohne anzuhalten.** Phase 12 erst auf Anweisung von Samuel.
 
+## Stand auf einen Blick (21.12.2026)
+| Bereich | Stand |
+|---|---|
+| Phasen 0–11 (Spiel, Karriere, Release-Kandidat) | fertig |
+| Phase 11b Stabilisierung | fertig bis auf zwei offene Punkte (Remote, Spieltests) |
+| Phase 11c Übersicht | Stufe 1 fertig, Stufe 2 steht als Vorschläge B1–B5 |
+| Phase 12 Werbung und SDK | **nicht begonnen**, nur auf Anweisung |
+| Prüfwerte | 159 Tests, Simulation 13/13 Ziele, Smoke 57–60 FPS, 0 Konsolenfehler, Ladezeit ca. 1,5 s |
+| Offen vor jeder neuen Funktion | [drei Spieltests](PLAYTEST.md), CI auf einem Remote, Hörprobe, echtes Handy |
+
+**Regel bis zur Spieltest-Auswertung: Feature-Stopp.** Erlaubt sind Fehlerbehebung, Übersicht, Balancing und Dokumentation. Neue Spielmodi, Währungen oder Systeme stehen nur unter «Vorschläge» und werden erst nach den Spieltests gewählt.
+
 ## Phase 0 – Fundament
 - [x] **M0.1 Setup** – Vite + TS strict + Three.js + Vitest + Playwright, Ordner, Scripts `dev/build/test/typecheck/smoke/sim`.
 - [x] **M0.2 Grundsysteme** – config (DEBUG, FEATURES), EventBus, Rng, Loop mit festem 60-Hz-Sim-Schritt, TimeScale, Input, PlatformSDK No-op, Debug-Overlay F1.
@@ -67,14 +79,70 @@ Arbeitsweise siehe `CLAUDE.md`: jeder Meilenstein → typecheck/test/build/smoke
 - [x] **M11.3 Ladezeit & Grösse** (§18), `DEBUG = false`.
 - [x] **M11.4 Build-ZIP** (`npm run package` → `release/spike-awakening.zip`), README mit Upload-Anleitung, `docs/REPORT.md`. **ENDE – hier aufhören.**
 
+## Phase 11b – Stabilisierung
+- [x] **Speicher**: Sicherung vor jeder Reparatur, neuere Versionen schreibgeschützt, Listen geprüft.
+- [x] **Release-Sicherheit**: Debug-Zugriff nur im Smoke-Build, Scout-Pack durch Direktkauf ersetzt (Rückerstattung per Migration).
+- [x] **Darstellung und Start**: Hochformat ohne Balken, Shader-Warm-up, Hänger beim Hallenstart von 450 auf höchstens 233 ms.
+- [x] **Werkzeuge**: ESLint ohne `!`, Prettier, CI-Datei, LICENSE, Manifest, Icon, Zoom, Fokus, reduzierte Bewegung.
+- [ ] **Remote anlegen**, damit die CI erstmals läuft und grün sein kann. Ohne Remote ist sie nur eine Datei.
+- [ ] **Drei Spieltests** nach [PLAYTEST.md](PLAYTEST.md) durchführen und auswerten.
+
+## Phase 11c – Übersicht
+Ziel: Wer das Spiel öffnet, sieht in 5 Sekunden, was er als Nächstes tun soll.
+- [x] **Hauptmenü** von 7 auf 6 Punkte. «Shop» war nur eine Abkürzung zum Team-Reiter. Neue Zeile «Next match · Gegner».
+- [x] **Hilfe-Banner** erscheinen nur beim ersten Besuch einer Seite. Danach bleibt ein ⓘ zum Nachlesen. Vorher klebte «Next / Skip» bei jedem Besuch.
+- [x] **Doppelte Hilfetexte** im Kader entfernt (Text stand im Banner und im Fliesstext).
+- [x] **Karriere**: Der Weltmeisterschafts-Block erscheint erst nach der Qualifikation. Vorher wiederholte er nur den Satz aus der Kopfzeile.
+- [ ] Weitere Schritte stehen als Vorschläge B1–B5.
+
+## Vorschläge
+Nach Nutzen sortiert. «Bedingung» sagt, wann ein Punkt starten darf. Samuel wählt, ich setze um.
+
+**A · Zuerst (blockiert alles andere)**
+| # | Vorschlag | Nutzen | Aufwand | Bedingung |
+|---|---|---|---|---|
+| A1 | Drei Spieltests (PLAYTEST.md), davon einer auf echtem Handy | Spass, Verständlichkeit und Schwierigkeit sind bisher nur von Bots gemessen | 1 Abend | keine |
+| A2 | Remote anlegen, CI einmal grün bekommen | schützt alle weiteren Änderungen | klein | GitHub-Konto |
+| A3 | Hörprobe aller Sounds und Musik (Checkliste in RELEASE.md) | Ton wurde nie gehört | klein | keine |
+
+**B · Übersicht (Phase 11c, nächste Stufe)**
+| # | Vorschlag | Nutzen | Aufwand | Bedingung |
+|---|---|---|---|---|
+| B1 | Team-Menü von 6 auf 3 Bereiche: **Squad** (Kader + Shop), **Training** (Gym + Moves), **Collection** (Style + Awards) | halbiert die Wahl im grössten Menü | mittel | nach A1 |
+| B2 | Karriere: «Tour map» und «Road to the World Title» zu einer Ansicht zusammenlegen | eine Karte statt zwei gleicher Inhalte | mittel | nach A1 |
+| B3 | Menüs mit Pfeiltasten, Enter und Gamepad bedienbar | heute nur Maus und Touch | mittel | keine |
+| B4 | Fest eingebaute Texte aus `ui/` nach `data/texts.ts` | Voraussetzung für Deutsch, weniger Streuung | mittel | keine |
+| B5 | Gym: ein Kopf mit Auswahl und Last, Übungen darunter, Sprungaufschlag in eigenen Block | Gym zeigt heute Banner, Sprungaufschlag-Block und Hinweiszeile vor der ersten Übung | klein | nach A1 |
+
+**C · Qualität und Balance**
+| # | Vorschlag | Nutzen | Aufwand | Bedingung |
+|---|---|---|---|---|
+| C1 | Trikot-Kontrast: Heimteam heller als der Boden, Gegner nie Blau auf Blau | Spieler sind auf dem dunklen Boden schlecht zu trennen | klein | keine |
+| C2 | Kamera lässt am Rand mehr Platz (unten rechts wird eine Figur abgeschnitten) | Lesbarkeit | klein | keine |
+| C3 | Ligastufen glätten (Liga 2 schlägt Liga 1 zu 93 %, Ziel 80–90 %), Endboss gegen Liga 5 von 74 % prüfen | fairere Kurve | mittel | nach A1 |
+| C4 | Wall Up und Abwehr-Fähigkeiten einzeln messen, Δ-Spalte nur mit 96+ Spielen werten | heute Rauschen von ±30 | klein | keine |
+| C5 | Dateien über 300 Zeilen aufteilen (21 Stück, zuerst `muscles.ts`, `GameView.ts`, `Session.ts`) oder die Regel in CLAUDE.md auf 400 setzen | Regel und Realität passen wieder zusammen | gross | Entscheidung von Samuel |
+| C6 | Tests für die Oberfläche (Menü, Team, Karriere) mit Playwright statt nur Bildern | UI-Änderungen werden prüfbar | mittel | keine |
+
+**D · Spielgefühl (erst nach A1)**
+| # | Vorschlag | Nutzen | Aufwand | Bedingung |
+|---|---|---|---|---|
+| D1 | Satzball und Matchball als eigener Moment (Musik tiefer, Kamera enger) | Spannung am Ende eines Satzes | mittel | A1 |
+| D2 | Eigene Trikotfarben der Gegner je Liga, Hallenfarbe passend | Wiedererkennung der Gegner | mittel | A1 |
+
+**E · Release**
+| # | Vorschlag | Nutzen | Aufwand | Bedingung |
+|---|---|---|---|---|
+| E1 | CrazyGames-Vorschau mit dem ZIP, Titelbilder prüfen (`scripts/store.mjs`) | Upload-Bereitschaft | klein | A1–A3 |
+| E2 | Lizenz und Namen klären (LICENSE sagt: keine Weitergabe ohne Entscheidung) | rechtliche Sicherheit | klein | Samuel |
+
+**Nicht vorgeschlagen**: neue Währungen, neue Modi, Online-Spiel, Werbung. Das Spiel hat schon mehr Systeme (Münzen, Sterne, XP, Belastung, Pokale, Abzeichen), als ein Spieler in 20 Minuten versteht. Weglassen bringt mehr als Hinzufügen.
+
 ## Phase 12 – Nach Freigabe durch CrazyGames (nur auf Anweisung)
 - [ ] **M12.1 CrazyGames-SDK v3** in PlatformSDK, Speichern über SDK.
 - [ ] **M12.2 Werbe-Buttons** (§16) aktivieren.
 
 ## Später
-Online-Multiplayer (Bots füllen auf), Hard-Mode-Karriere, Deutsch.
+Online-Multiplayer (Bots füllen auf), Hard-Mode-Karriere, Deutsch (setzt B4 voraus).
 
-Die Daily Challenge ist seit dem 16.12.2026 über Quick Match spielbar. Weitere Änderungen siehe [Changelog](CHANGELOG.md).
-
-## M12 · Stabilisierung und Spieltest
-Stand vom 21.12.2026. Seit M11 kamen Tour, Kaderentwicklung, Belastung, Ersatzbank und Übungen hinzu. Neue Features pausieren. Speicher und Release wurden abgesichert. Der Shop bietet Direktkauf. Sicht und Ladeverhalten sind in Chromium geprüft. Vor weiteren Designentscheidungen drei unabhängige Spieltests nach [Protokoll](PLAYTEST.md) auswerten. Stufenwechsel und Abwehr separat mit Menschen prüfen.
+Weitere Änderungen siehe [Changelog](CHANGELOG.md), Entscheidungen in [DECISIONS.md](DECISIONS.md), offene Prüfungen in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).

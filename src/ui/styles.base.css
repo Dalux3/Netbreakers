@@ -366,6 +366,11 @@ button.card {
 .title p {
   margin-top: 8px;
 }
+.title p.next-up {
+  margin-top: 4px;
+  color: var(--accent);
+  font-weight: 700;
+}
 .menu nav {
   display: flex;
   flex-direction: column;

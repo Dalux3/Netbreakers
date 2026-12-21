@@ -11,10 +11,6 @@ export function guide(app: App, id: string, title: string, steps: string[]) {
   let page = 0;
   const draw = () => {
     if (page === steps.length) {
-      if (!s.club.seen.includes(id)) {
-        s.club.seen.push(id);
-        app.save.save();
-      }
       el.replaceChildren(
         button(
           'ⓘ  ' + title,
@@ -60,7 +56,12 @@ export function guide(app: App, id: string, title: string, steps: string[]) {
       ),
     );
   };
+  // Banner erscheint nur beim ersten Besuch, danach bleibt das ⓘ zum Nachlesen
   if (s.club.seen.includes(id)) page = steps.length;
+  else {
+    s.club.seen.push(id);
+    app.save.save();
+  }
   draw();
   return el;
 }

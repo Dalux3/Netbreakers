@@ -190,12 +190,12 @@ async function checkUi(page, name) {
   for (const [button, file] of [
     ['Career', 'career'],
     ['Team', 'team'],
-    ['Shop', 'shop'],
+    [['Team', 'Shop'], 'shop'],
     ['How to Play', 'howto'],
     ['Quick Match', 'quick'],
     ['Settings', 'settings'],
   ]) {
-    await page.getByRole('button', { name: button, exact: true }).click();
+    for (const step of [].concat(button)) await page.getByRole('button', { name: step, exact: true }).click();
     await page.waitForTimeout(600);
     if (file === 'team') {
       await shot(page, 'desktop-roster');
@@ -424,10 +424,10 @@ for (const [name, width, height, mobile] of [
   await checkUi(page, `${name} menu`);
   for (const [button, file] of [
     ['Team', 'roster'],
-    ['Shop', 'shop'],
+    [['Team', 'Shop'], 'shop'],
     ['How to Play', 'howto'],
   ]) {
-    await page.getByRole('button', { name: button, exact: true }).click();
+    for (const step of [].concat(button)) await page.getByRole('button', { name: step, exact: true }).click();
     await page.waitForTimeout(500);
     await shot(page, `${name}-${file}`);
     await checkUi(page, `${name} ${file}`);

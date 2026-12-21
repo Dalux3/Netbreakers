@@ -1,5 +1,12 @@
 # Changelog – SPIKE AWAKENING
 
+## 2026-12-21 – Übersicht (Phase 11c, Stufe 1)
+
+- Hauptmenü hat 6 statt 7 Punkte. «Shop» war eine Abkürzung zum Team-Reiter «Shop» und entfällt. Eine Zeile unter dem Titel nennt das nächste Karrierespiel.
+- Hilfe-Banner erscheinen beim ersten Besuch einer Seite und sind danach als ⓘ eingeklappt. Vorher blieb «Next / Skip» bei jedem Besuch stehen, bis man es durchgeklickt hatte.
+- Kader: doppelte Erklärtexte entfernt, die Regeln stehen im Banner. Karriere: Der WM-Block erscheint erst nach der Qualifikation.
+- Roadmap neu gegliedert: Stand auf einen Blick, Phasen 11b und 11c, priorisierte Vorschläge A–E. Smoke- und Club-Skripte folgen dem neuen Menü.
+
 ## 2026-12-21 – Stabilisierung
 
 - Speicherformat 5 sichert die Originaldaten vor einer Reparatur. Neuere und unbekannte Versionen bleiben schreibgeschützt. Je ungenutzter Scoutkarte werden einmalig 320 Münzen gutgeschrieben.

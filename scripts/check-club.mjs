@@ -64,8 +64,7 @@ try {
   await click('Buy 🪙 400');
   await click('Join team');
   await p.reload();
-  await click('Shop');
-  await click('Roster');
+  await click('Team');
   await shot('team');
   await p
     .getByRole('button', { name: /^Sell ·/ })
