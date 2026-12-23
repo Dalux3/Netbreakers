@@ -1,4 +1,4 @@
-// Dead Serious Spike: unblockbar, dreifaches Tempo
+// Earthsplitter Spike: unblockbar, dreifaches Tempo
 import { drive } from '../helpers';
 import type { AbilityEffect } from '../types';
 

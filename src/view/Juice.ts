@@ -73,7 +73,7 @@ export function juice(view: GameView): void {
       impactStar(effects, e, perfect ? '#ffbd32' : '#a2e6ff', perfect ? 1.25 : 0.72);
       director.shake(perfect ? 0.09 : 0.03);
       if (perfect) {
-        view.timeScale.set('spike', 0, 0.12);
+        view.timeScale.set('spike', 0, 0.05);
         if (tier === 'clutch' && !view.cinematics.busy && m.control.human)
           view.screen.impactFrame('mono', 0.05);
         effects.shockwave(e.x, e.z, '#ffcd59', 2.4, 0.45, e.y);
@@ -117,7 +117,7 @@ export function juice(view: GameView): void {
       view.arena.excite(0.6);
       if (m.isHuman(m.player(e.playerId)) && e.quality === 'perfect')
         audio.play('perfect', 2 ** (Math.min(12, m.momentum.combo[0] - 1) / 12));
-      view.timeScale.set('spike', 0.05, 0.09);
+      view.timeScale.set('spike', 0, 0.05);
     }
   });
   m.events.on('netHit', (e) => {

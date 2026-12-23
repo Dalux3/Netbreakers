@@ -1,3 +1,5 @@
+import {portrait} from '../view/Portrait';
+import type {Look} from '../view/CharacterRig';
 import type { Input } from '../core/Input';
 import { BALANCE } from '../data/balance';
 import { instruction } from './Coach';
@@ -64,7 +66,7 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
     const bar = h('div', 'abilities');
     for (let slot = 0; slot < 4; slot++) {
       const def = m.abilities.def(0, slot);
-      const label = h('span', '', def?.name ?? '—');
+      const label = h('span', '', def?.name.split(' ')[0].slice(0,6) ?? '—');
       const cd = h('b');
       const btn = h(
         'button',
@@ -75,7 +77,8 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
       );
       btn.type = 'button';
       btn.disabled = !def;
-      if (def) btn.style.setProperty('--c', def.color);
+      if(def){btn.setAttribute('aria-label',def.name);btn.title=def.name;btn.dataset.icon=['⚡','✋','◆','★'][slot];btn.classList.toggle('ultimate',slot===3)}
+ if (def) btn.style.setProperty('--c', def.color);
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -105,7 +108,16 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
     this.root.append(this.tag,this.chain, this.velocity, this.bonus);
   }
 
-  rotation(changed: boolean): void {
+  cutIn(look:Look,name:string){
+ const panel=h('div','tech-cut',portrait(look,'grin','face'),h('b','',name));
+ this.root.querySelector('.tech-cut')?.remove();this.root.append(panel);
+ setTimeout(()=>panel.remove(),1000);
+ }
+ impact(word:string){
+ const fx=h('div','hit-word',word);
+ this.root.querySelector('.hit-word')?.remove();this.root.append(fx);setTimeout(()=>fx.remove(),360)
+ }
+ rotation(changed: boolean): void {
     this.rotated = changed;
   }
 
@@ -130,7 +142,7 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
       awake ? (flow.awake[0] ? '' : 'RIVAL ') + 'AWAKENING ' + Math.ceil(awake / 60) + 's' : 'SPIRIT',
     );
     const hot = flow.hot(0) ? 'ON FIRE  ' + flow.streak[0] : flow.hot(1) ? 'RIVAL ON FIRE' : '';
-    set(this.chain, [hot, flow.combo[0] >= 2 ? 'PERFECT ×' + flow.combo[0] : ''].filter(Boolean).join(' · '));
+    set(this.chain, [m.rallyContacts>=7?'RALLY ×'+m.rallyContacts:hot, flow.combo[0] >= 2 ? 'PERFECT ×' + flow.combo[0] : ''].filter(Boolean).join(' · '));
     const s = m.abilities.state[0];
     this.spirit.style.width = `${flow.awake[0] ? (100 * flow.awake[0]) / BALANCE.momentum.awakeTicks : s.spirit}%`;
     this.spiritBar.classList.toggle('full', s.spirit >= 100);
@@ -138,7 +150,8 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
       const def = m.abilities.def(0, slot);
       if (!def) return;
       const ready = m.abilities.ready(0, slot);
-      a.btn.classList.toggle('ready', ready);
+      a.btn.style.setProperty('--charge',(ready?1:s.cooldown[slot]?Math.max(0,1-s.cooldown[slot]/(def.cd+1)):s.spirit/100)*360+'deg');
+ a.btn.classList.toggle('ready', ready);
       a.btn.classList.toggle('armed', s.armed[slot]);
       a.btn.classList.toggle('now', ready && usableNow(m, def.trigger));
       set(

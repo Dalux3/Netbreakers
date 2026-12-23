@@ -99,7 +99,7 @@ export const ABILITIES: readonly AbilityDef[] = [
     '#2f7bff',
     'A slow-motion dome. Every ball nearby is saved.',
   ),
-  a('deadSerious', 'Dead Serious Spike', 5, 3, 'spike', 8, '#ffffff', 'Unblockable. One single strike.'),
+  a('deadSerious', 'Earthsplitter Spike', 5, 3, 'spike', 8, '#ffffff', 'Unblockable. One single strike.'),
   a(
     'heavenlyAscent',
     'Heavenly Ascent',

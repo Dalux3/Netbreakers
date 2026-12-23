@@ -9,3 +9,21 @@
 .hud:has(.hint.on) .role{display:none}
 .hud:has(.hint.on) .spirit{visibility:hidden}
 @media(max-height:600px){.hud .hint.on{top:60px}}
+.hud .ability,body.touch .hud .ability{border:0;border-radius:50%;height:64px;width:64px;background:radial-gradient(circle,#151730 61%,transparent 63%),conic-gradient(var(--c) var(--charge),#555275 0);color:white;font:14px var(--title);flex-direction:column;opacity:1;overflow:visible}
+body.touch .hud .ability{width:72px;height:72px}
+.hud .ability:before{content:attr(data-icon);color:var(--c);font-size:18px}
+.hud .ability.ready{box-shadow:0 0 10px var(--c)}
+.hud .ability.armed{box-shadow:0 0 0 3px white,0 0 18px var(--c)}
+.hud .ability.ultimate{--c:gold!important}
+.hud .ability.ultimate.ready:after{content:'';position:absolute;inset:-6px;border:3px dotted gold;border-radius:50%;animation:orbit-stars 4s linear infinite}
+.hud .ability small,.hud .ability b{background:#10122b;border-radius:6px;padding:0 3px;font-size:14px}
+.hud .ability b{bottom:-4px}
+.hud .ability b:empty{display:none}
+@keyframes orbit-stars{to{transform:rotate(360deg)}}
+.tech-cut,.hit-word{position:absolute;pointer-events:none;z-index:5}
+.tech-cut{left:0;top:19%;display:flex;align-items:center;max-width:90%;padding:0 24px 0 8px;background:linear-gradient(110deg,#11142b,#3154a1 75%,transparent);border-bottom:4px solid gold;font:italic clamp(18px,3vw,42px) var(--title);animation:slide-tech 1s both}
+.tech-cut .portrait{width:min(22vw,120px,25vh);margin:0 12px 0 0}
+.hit-word{top:27%;right:14%;font:italic 900 clamp(36px,6vw,96px) Impact,Arial;color:#ffdc49;-webkit-text-stroke:2px #161327;text-shadow:4px 4px #d83c24;animation:smack .36s both}
+@keyframes smack{from{transform:scale(.45)}30%{transform:rotate(-12deg) scale(1.12)}to{transform:rotate(-9deg);opacity:0}}
+@keyframes slide-tech{from,to{transform:translateX(-105%)}19%,82%{transform:translateX(0)}}
+body.calm .ability:after{animation:none!important}
