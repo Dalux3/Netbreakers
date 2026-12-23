@@ -19,7 +19,7 @@ interface Choice {
   bestOf: number;
 }
 
-export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf: 1 }): HTMLElement {
+export function quickScreen(app: App, c: Choice = { team: 0, points: 8, bestOf: 1 }): HTMLElement {
   const s = app.save.data;
   const daily = dailyMatch();
   const today = s.daily.day === daily.daily.day;
@@ -44,7 +44,7 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
     s.coins,
     s.settings.format === 'official'
       ? h('p', '', 'Official · Best of 5 · Sets to 25')
-      : options('Points per set', 'points', [7, 15, 25]),
+      : options('Points per set', 'points', [8, 15, 25]),
     s.settings.format === 'official' ? null : options('Best of', 'bestOf', [1, 3]),
     button(
       `PLAY vs ${t.name}`,

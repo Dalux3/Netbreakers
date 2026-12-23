@@ -60,7 +60,17 @@ export class Session {
   private tutorial: Tutorial | null = null;
   private bestRally = 0;
   private replayIn = -1;
-  private finishIn = -1;
+  private listeners=new AbortController();private deadTime=0;
+ private nextPoint(){
+ if(this.match.phase!=='point'&&this.match.phase!=='setEnd')return;
+ this.replayIn=-1;
+ if(this.view.replaying)this.view.endReplay(this.deps.save.settings.camera);
+ this.view.cinematics.reset();this.deps.timeScale.clear();
+ this.view.focusTime=0;
+ this.match.phaseT=999;
+ this.deadTime=0;
+ }
+ private finishIn = -1;
   private drillSide: TeamId | null = null;
 
   constructor(
@@ -240,7 +250,7 @@ if(this.tutorial&&this.hud&&!s.tutorialDone){
     });
     bindFeedback(this, this.deps.save, !!this.hooks);
     m.events.on('point', (e) => {
-      this.bestRally = Math.max(this.bestRally, e.contacts);
+      this.deadTime=0;this.bestRally = Math.max(this.bestRally, e.contacts);
       this.analysis.rally = this.bestRally;
       // Highlight-Wiederholung nach spektakulären Punkten
       const spectacular =
@@ -256,7 +266,9 @@ if(this.tutorial&&this.hud&&!s.tutorialDone){
         if (this.drillSide === 0) m.rules.serverIndex[0] = m.hero;
       }
     });
-    this.hud?.root.addEventListener('pointerdown', () => {
+    this.deps.renderer.canvas.addEventListener('pointerdown',()=>this.nextPoint(),{signal:this.listeners.signal});
+ this.hud?.root.addEventListener('pointerdown', (e) => {
+ if(!(e.target instanceof Element&&e.target.closest('.pause')))this.nextPoint();
       if (this.view.replaying) this.view.endReplay(this.deps.save.settings.camera);
     });
     m.events.on('matchEnd', (e) => {
@@ -278,7 +290,7 @@ if(this.view.intro){const f=this.deps.input.poll();if(f.actionPressed||f.pausePr
  let commands = this.tutorial?.update() ?? [];
     if (this.hooks) {
       const f = this.deps.input.poll();
-      if (f.pausePressed) return this.pause();
+      if(f.actionPressed)this.nextPoint();if (f.pausePressed) return this.pause();
       if (
         f.jumpPressed &&
         !m.jumpServe &&
@@ -309,8 +321,9 @@ if(this.view.intro){const f=this.deps.input.poll();if(f.actionPressed||f.pausePr
   render(dt: number, alpha: number): void {
 if(this.view.intro && !this.paused && (this.view.intro+=dt)>=8)this.hud?.root.querySelector<HTMLButtonElement>('.intro button')?.click();
  if (this.paused && this.deps.input.poll().pausePressed) this.resume();
-    if (this.view.replaying) {
-      const f = this.deps.input.poll();
+    if(!this.paused&&(this.match.phase==='point'||this.match.phase==='setEnd')&&(this.deadTime+=dt)>=2.39)this.nextPoint();
+ if (this.view.replaying) {
+ const f = this.deps.input.poll();
       if (f.actionPressed || f.jumpPressed) this.view.endReplay(this.deps.save.settings.camera);
     }
     if (this.replayIn > 0 && !this.view.cinematics.busy && !this.paused && (this.replayIn -= dt) <= 0) {
@@ -423,7 +436,7 @@ if(this.view.intro && !this.paused && (this.view.intro+=dt)>=8)this.hud?.root.qu
 
   dispose(): void {
     this.stopContest?.();
-    this.duel?.dispose();
+    this.listeners.abort();this.duel?.dispose();
     this.view.dispose();
     this.deps.timeScale.clear();
     audio.setCrowd(0);

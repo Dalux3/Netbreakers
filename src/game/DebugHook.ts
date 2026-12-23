@@ -18,7 +18,7 @@ export function installDebugHook(app: App): void {
     autoMatch(turbo = 8, team = 6): Promise<AutoResult> {
       const t = TEAMS[team];
       const session = app.startMatch(
-        { ...careerConfig(t), bestOf: 1, arena: LEAGUES[t.league - 1].arena },
+        { ...careerConfig(t),kind:'quick',target:8,cap:14,bestOf: 1, arena: LEAGUES[t.league - 1].arena },
         true,
         1234,
       );
