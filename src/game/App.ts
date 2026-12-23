@@ -5,7 +5,7 @@ import { audio } from '../audio/AudioManager';
 import { Input } from '../core/Input';
 import { Loop, SIM_DT } from '../core/Loop';
 import { TimeScale } from '../core/TimeScale';
-import { BALANCE } from '../data/balance';
+
 import { LEAGUES } from '../data/leagues';
 import { TEAMS } from '../data/teams';
 import { PlatformSDK } from '../platform/PlatformSDK';
@@ -301,7 +301,7 @@ export class App {
           this.save.save();
           audio.setMusic('menu');
           if (outcome.won) PlatformSDK.happytime();
-          this.show(resultsScreen(this, original, outcome, reward, history));
+          if(config.kind==='tutorial')this.go('menu');else this.show(resultsScreen(this, original, outcome, reward, history));
         },
       },
       { human: !auto, seed },
@@ -319,8 +319,7 @@ export class App {
       kind: 'tutorial',
       opponent: TEAMS[0],
       bestOf: 1,
-      target: BALANCE.rules.tutorialPoints,
-      cap: BALANCE.rules.setCap,
+      target: 1, cap: 1,
       arena: LEAGUES[0].arena,
     });
   }

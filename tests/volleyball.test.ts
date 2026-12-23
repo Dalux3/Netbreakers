@@ -181,7 +181,7 @@ describe('Einsteiger', () => {
     expect(saves).toBeGreaterThan(3);
   });
 
-  it('Tutorial führt durch alle vier Lektionen in einen echten Satz', () => {
+  it('Tutorial führt durch drei Lektionen in einen echten Satz', () => {
     const m = match({ human: true });
     const t = new Tutorial(m, new TimeScale());
     const seen = new Set<string>([t.lesson]);
@@ -189,7 +189,7 @@ describe('Einsteiger', () => {
       m.step(t.update());
       seen.add(t.lesson);
     }
-    expect([...seen]).toEqual(['serve', 'receive', 'attack', 'block', 'match']);
+    expect([...seen]).toEqual(['receive','set','attack','match']);
     expect(m.practice).toBe(false);
     expect(m.rules.points).toEqual([0, 0]);
   });

@@ -35,6 +35,7 @@ export class CameraDirector {
   attacker: Focus | null = null;
   spotlight: Focus | null = null;
   orbit = 0;
+  nudge=0;
   private shakeAmount = 0;
   private time = 0;
   private shotT = 0;
@@ -80,7 +81,7 @@ export class CameraDirector {
     this.time += dt;
     this.kick *= Math.exp(-dt * 6);
     this.shotT += dt;
-    this.compute(ball);
+    this.compute(ball);this.nudge=Math.max(0,this.nudge-dt);if(this.controlled&&!this.calm)this.wantLook.x+=(this.controlled.x-this.wantLook.x)*this.nudge*.13;
     const k = 1 - Math.exp(-dt * (this.shot === 'none' ? (this.spotlight ? 9 : 7) : 11));
     this.pos.lerp(this.wantPos, k);
     this.look.lerp(this.wantLook, k);

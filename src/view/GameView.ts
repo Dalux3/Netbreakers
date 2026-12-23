@@ -61,6 +61,7 @@ export class GameView {
   private liveFov = 42;
   private time = 0;
   private board: (aspect: number, height: number) => void;
+  intro=0;
   entrance = 0;
   faceTime = 0;
   focusId = -1;
@@ -80,7 +81,8 @@ export class GameView {
   ) {
     const colors = opts.kits.map((k) => k.primary);
     this.arena = buildArena(opts.arena, opts.crowd, colors, opts.beachStage);
-    const officials: Rig[] = [];
+this.indicators.teamColor(colors[0]);match.events.on('switch',()=>this.director.nudge=1);
+ const officials: Rig[] = [];
     this.board = sideline(this.arena.scenery, match, colors, opts.reserves ?? [], officials);
     this.surface = surface(match, this.arena.group, this.particles);
     this.entrance = opts.boss ? 2 : 0;
@@ -236,7 +238,12 @@ export class GameView {
         replayDt = (r.index - previous) / 60;
       }
     }
-    const scaled = this.replay ? replayDt : dt * Math.max(0.15, this.timeScale.value);
+if(this.intro>0){
+ const a=frame.actors[Math.max(0,m.players.findIndex(p=>p.name==='Ren'))];
+ const u=Math.min(1,this.intro/5);
+ frame={...frame,ball:{x:a.x-3*(1-u)**2,y:.11,z:a.z-.44,vx:1.2*(1-u),vy:0,vz:0}};
+ }
+ const scaled = this.replay ? replayDt : dt * Math.max(0.15, this.timeScale.value);
     const d = this.director;
     this.focusTime -= dt;
     if (this.focusTime <= 0 || m.phase === 'serve') this.focusId = -1;
@@ -299,7 +306,14 @@ export class GameView {
     this.screen.update(dt);
     this.director.portraitHero = this.cinematics.heroShot;
     if (!this.replay) this.director.update(dt, frame.ball);
-    // Auch beim Übergang aus einer Nahaufnahme darf das Netz die Linse nicht verdecken.
+if(this.intro>0){
+ const cam=this.renderer.camera;
+ const u=Math.min(1,this.intro/6);
+ cam.position.set(b.x+.8,.34+u*.83,b.z-3.9);
+ cam.lookAt(b.x,.25+u, b.z);cam.updateMatrixWorld();
+ this.indicators.group.visible=false;
+ }
+ // Auch beim Übergang aus einer Nahaufnahme darf das Netz die Linse nicht verdecken.
     const eye = this.renderer.camera.position;
     const nearNet = Math.abs(eye.z) < 2.7 && eye.y < 3.6;
     required(this.arena.group.getObjectByName('net'), "this.arena.group.getObjectByName('net')").visible =
@@ -308,8 +322,8 @@ export class GameView {
     this.renderer.render();
   }
 
-  projectFloor(x: number, z: number) {
-    const v = new THREE.Vector3(x, 0.2, z).project(this.renderer.camera);
+  projectFloor(x: number, z: number,y=0.2) {
+    const v = new THREE.Vector3(x, y, z).project(this.renderer.camera);
     return { x: ((v.x + 1) * innerWidth) / 2, y: ((1 - v.y) * innerHeight) / 2 };
   }
 

@@ -1,0 +1,11 @@
+.opening>:not(.intro){display:none!important}
+.intro{position:absolute;inset:0;background:linear-gradient(#060c37b8,transparent 75%,#050420a8);text-align:center;pointer-events:auto;mix-blend-mode:normal}
+.intro h1{font:italic clamp(32px,7vw,108px) var(--title);margin:10vh auto;color:#fff6d3;text-shadow:4px 5px #e56221,8px 9px #121337}
+.intro button{position:absolute;bottom:8%;right:6%}
+.control-tag{position:absolute;transform:translate(-50%,-100%);background:#09142ddb;border-bottom:3px solid #ffe383;padding:3px 8px;font-size:16px;border-radius:8px;white-space:nowrap}
+.hud .power.learning{height:30px;width:min(420px,62vw);border:3px solid gold;box-shadow:0 0 12px #ffbd4833}
+.learning:before{content:'HOLD — RELEASE ON GOLD';position:absolute;bottom:100%;left:0;width:100%;background:#12132b;text-align:center;color:#ffde70;font:bold 14px/24px Arial}
+.hud .hint.on{font:700 clamp(14px,1.35vw,19px)/1.3 Arial;max-width:94vw;width:max-content;white-space:normal;top:12%;padding:6px 10px;text-align:center}
+.hud:has(.hint.on) .role{display:none}
+.hud:has(.hint.on) .spirit{visibility:hidden}
+@media(max-height:600px){.hud .hint.on{top:60px}}

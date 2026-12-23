@@ -1,3 +1,4 @@
+import {button,h} from '../ui/dom';
 import { Report } from './Report';
 import { observeMatch } from './MatchAnalysis';
 import { startContest, servingDrill, type ContestMode } from './Contest';
@@ -218,7 +219,13 @@ export class Session {
       this.view.changePlayer(kits, e.playerId);
       this.hud?.banner(m.player(e.playerId).name + ' IN', 'good');
     });
-    this.listen();
+if(this.tutorial&&this.hud&&!s.tutorialDone){
+ this.view.intro=.001;
+ const skip=()=>{this.view.intro=0;panel.remove();this.hud?.root.classList.remove('opening')};
+ const panel=h('div','intro',h('h1','','SPIKE AWAKENING'),button('Skip intro',skip));
+ this.hud.root.classList.add('opening');this.hud.root.append(panel);
+ }
+ this.listen();
   }
 
   private listen(): void {
@@ -267,7 +274,8 @@ export class Session {
   step(): void {
     const m = this.match;
     if (this.paused || this.view.replaying || m.phase === 'over') return;
-    let commands = this.tutorial?.update() ?? [];
+if(this.view.intro){const f=this.deps.input.poll();if(f.actionPressed||f.pausePressed)this.hud?.root.querySelector<HTMLButtonElement>('.intro button')?.click();return}
+ let commands = this.tutorial?.update() ?? [];
     if (this.hooks) {
       const f = this.deps.input.poll();
       if (f.pausePressed) return this.pause();
@@ -299,7 +307,8 @@ export class Session {
   }
 
   render(dt: number, alpha: number): void {
-    if (this.paused && this.deps.input.poll().pausePressed) this.resume();
+if(this.view.intro && !this.paused && (this.view.intro+=dt)>=8)this.hud?.root.querySelector<HTMLButtonElement>('.intro button')?.click();
+ if (this.paused && this.deps.input.poll().pausePressed) this.resume();
     if (this.view.replaying) {
       const f = this.deps.input.poll();
       if (f.actionPressed || f.jumpPressed) this.view.endReplay(this.deps.save.settings.camera);
@@ -312,7 +321,7 @@ export class Session {
         this.hud?.banner('', '', 0.01);
       });
     }
-    if (this.finishIn > 0 && !this.view.replaying && (this.finishIn -= dt) <= 0) this.finish();
+    if (this.finishIn > 0 && !this.view.replaying && (this.finishIn -= dt) <= 0) return this.finish();
     this.hud?.update(this.match, dt);
     this.hud?.hint(
       this.tutorial
@@ -324,6 +333,8 @@ export class Session {
             : '',
     );
     this.view.render(this.paused ? 0 : dt, this.paused ? 1 : alpha);
+ const p=this.match.player(this.match.control.playerId);
+ this.hud?.marker(this.match,this.view.projectFloor(p.x,p.z,p.y+2.75),dt);
   }
 
   private tutorialHint(): string {

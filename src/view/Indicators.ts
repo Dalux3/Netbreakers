@@ -32,9 +32,9 @@ export class Indicators {
   ];
   private destination = ring(0.28, 0.37, '#7afae0', 0.9);
   private second = ring(0.47, 0.61, '#47ffd0', 1);
-  private control = ring(0.46, 0.6, '#ffe14d', 0.95);
+  private control = ring(0.56,0.76,'#ffe14d',1);
   private arrow = new THREE.Mesh(
-    new THREE.ConeGeometry(0.17, 0.32, 4).rotateX(Math.PI),
+    new THREE.ConeGeometry(0.23, 0.42, 4).rotateX(Math.PI),
     new THREE.MeshBasicMaterial({ color: 0xffde64, depthWrite: false }),
   );
   private next = ring(0.59, 0.69, '#4ceaff', 0.94);
@@ -46,7 +46,8 @@ export class Indicators {
   private version = -1;
   private computedAt = 0;
 
-  constructor() {
+  teamColor(color:string){this.control.material.color.set(color).lerp(new THREE.Color('white'),0.25)}
+ constructor() {
     this.group.add(
       this.destination,
       this.second,
@@ -113,7 +114,13 @@ export class Indicators {
       // Ein Laufziel reicht. Den späteren Bodenpunkt nur für freie Bälle zeigen.
       if (!decoy && !block) this.markers[0].visible = false;
     }
-    const next = m.control.preview(m);
+if(m.guided){
+ this.destination.visible=true;this.destination.position.set(m.ball.x,.04,m.pred.landZ);
+ this.arrow.scale.setScalar(1.6);
+ this.markers[0].visible=false;
+ if(m.touches.count===2){this.aim.visible=true;this.aim.scale.setScalar(3);this.aim.position.set(-2.4,.03,-6);this.aim.material.color.set('#ffdc32')}
+ }else{this.arrow.scale.setScalar(1);this.aim.scale.setScalar(1)}
+ const next = m.control.preview(m);
     this.next.visible = rally && next >= 0 && next !== p.id;
     if (this.next.visible) this.next.position.set(f.actors[next].x, 0.04, f.actors[next].z);
     this.lane.visible = rally && plan.kind === 'block' && plan.blockers.includes(p.id);

@@ -52,7 +52,7 @@ it('auch im Tutorial erhält der Punktgewinner den Aufschlag', () => {
   const m = make();
   const tutorial = new Tutorial(m, new TimeScale());
   tutorial.update();
-  expect(tutorial.hint).toContain('Win the rally');
+  expect(tutorial.hint).toContain('1/3');
   m.events.emit('contact', {
     playerId: 6,
     team: 1,
@@ -65,7 +65,7 @@ it('auch im Tutorial erhält der Punktgewinner den Aufschlag', () => {
     quality: 'good',
   });
   point(m, 0);
-  expect(tutorial.lesson).toBe('serve');
+  expect(tutorial.lesson).toBe('receive');
   expect(m.serverId).toBe(1);
   point(m, 1);
   expect(m.serverId).toBe(7);

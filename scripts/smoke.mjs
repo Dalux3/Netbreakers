@@ -166,20 +166,16 @@ async function checkUi(page, name) {
 {
   const { page, context } = await open('desktop', { width: 1920, height: 1080 }, false, null);
   await page.waitForTimeout(1500);
-  await shot(page, 'desktop-tutorial');
-  await checkUi(page, 'tutorial 1920');
-  // Echter Aufschlag mit der Tastatur: danach muss Lektion 2 kommen
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(830);
-  await page.keyboard.up('Space');
-  await page
-    .waitForFunction(() => document.querySelector('.hint')?.textContent?.startsWith('2/4'), null, {
-      timeout: 40000,
-    })
-    .catch(() => problems.push('tutorial: Lektion 2 nicht erreicht'));
-  await page.waitForTimeout(1500);
-  await shot(page, 'desktop-tutorial-receive');
-  // Pause und zurück ins Menü
+  await shot(page,'desktop-intro');
+ await page.getByText('Skip intro').click();
+ await page.waitForSelector('.hint.on');
+ await shot(page,'desktop-tutorial');
+ await checkUi(page,'tutorial 1920');
+ await page.waitForFunction(()=>{const m=window.__debug.app.session.match;const w=m.player(m.control.playerId).window;return w&&w.tick-m.tick<=7});
+ await page.keyboard.press('Space');
+ await page.waitForFunction(()=>document.querySelector('.hint')?.textContent?.startsWith('2/3'));
+ await shot(page,'desktop-tutorial-set');
+ // Pause und zurück ins Menü
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
   await shot(page, 'desktop-pause');
