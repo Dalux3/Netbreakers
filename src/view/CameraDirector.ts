@@ -182,16 +182,12 @@ export class CameraDirector {
       l.y =
         p.y + Math.tan(THREE.MathUtils.clamp(angle, elevation - margin, elevation + margin)) * (p.z - l.z);
       if (aspect < 0.8) {
-        p.set(THREE.MathUtils.clamp(ball.x * 0.09, -0.4, 0.4), 14.2, 17.1);
-        fov = Math.max(59, fovFor(aspect, 5.8, 18.5));
-        l.set(p.x, 0, 1.65 + THREE.MathUtils.clamp(ball.z * 0.05, -0.4, 0.4));
-        if (attack) {
-          p.x = attack.x * 0.7;
-          p.z -= 2.4;
-          l.set(attack.x * 0.75, 1.3, attack.z * 0.8);
-        }
-      }
-      if (this.shoulder && !this.calm) {
+        const center=THREE.MathUtils.clamp((player?.x??0)*.48+ball.x*.27,-2.75,2.75);
+ p.set(center,10.7,13.45);
+ l.set(center,0,2.6);
+ fov=57;
+ }
+ if(aspect>=.8&&this.shoulder&&!this.calm) {
         const a = this.shoulder;
         // Hinter der Schlaghand bleibt der Anwurf zwischen den beiden Touch-Zonen.
         p.set(a.x + 1.18, 2.38, a.z + (aspect < 0.8 ? 3.95 : 3.15));

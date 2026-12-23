@@ -53,3 +53,18 @@ body.calm .ability:after{animation:none!important}
 .hud .banner.tip.on{top:auto;bottom:24%;font:700 clamp(14px,1.2vw,18px)/1.3 var(--body);letter-spacing:0;background:#12152edb;width:fit-content;max-width:82%;padding:6px 12px;margin:auto;animation:none}
 .hud .banner:not(.tip){font-size:clamp(20px,6vw,76px);overflow-wrap:anywhere}
 .screen :is(button,small,p,h1,h2,b){overflow-wrap:anywhere}
+
+body.touch .hud :is(.stick,.touch){opacity:.6}
+body.touch .hud .stick{width:110px;height:110px;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom))}
+body.touch .hud .stick i{left:27px;top:27px}
+body.touch .hud .act{bottom:max(8px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right))}
+body.touch .hud .jmp{right:max(12px,env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}
+body.touch .hud .swp{right:calc(108px + env(safe-area-inset-right));bottom:calc(73px + env(safe-area-inset-bottom))}
+body.touch .hud .abilities{bottom:calc(190px + env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right));gap:4px}
+body.touch .hud .power{bottom:calc(150px + env(safe-area-inset-bottom));width:min(54vw,320px)}
+body.touch .hud .pause{right:max(6px,env(safe-area-inset-right))}
+body.touch .hud .banner.tip.on{bottom:auto;top:24%}
+@media(orientation:landscape) and (min-width:610px){
+ body.touch .hud .abilities{bottom:max(8px,env(safe-area-inset-bottom));right:calc(175px + env(safe-area-inset-right))}
+ body.touch .hud .power{bottom:calc(98px + env(safe-area-inset-bottom))}
+}

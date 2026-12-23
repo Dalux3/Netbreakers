@@ -450,7 +450,21 @@ for (const [name, width, height, mobile] of [
   await page.waitForTimeout(4500);
   await shot(page, `${name}-match`);
   await checkUi(page, `${name} hud`);
-  result[name] = await stats(page);
+  result[name]=await stats(page);
+ if(name.startsWith('phone-')){
+ await page.evaluate(()=>{const s=window.__debug.app.session;s.drill(0);s.match.step()});
+ await page.waitForTimeout(650);
+ await shot(page,name+'-serve');
+ await checkUi(page,name+' serve');
+ await page.evaluate(()=>{const m=window.__debug.app.session.match;const playerId=m.serverId;m.step([{type:'action',phase:'press',playerId}]);for(let i=1;i<39;i++)m.step();m.step([{type:'action',phase:'release',playerId}])});
+ await page.waitForTimeout(360);
+ await shot(page,name+'-rally');
+ await page.evaluate(()=>{const s=window.__debug.app.session;s.hud.cutIn(s.view.batch.rigs[1].look,'Power Spike')});
+ await page.waitForTimeout(240);
+ await shot(page,name+'-cut');
+ await page.evaluate(()=>{const m=window.__debug.app.session.match;m.events.emit('contact',{playerId:1,team:0,kind:'spike',quality:'perfect',speed:22,x:1,y:3,z:1,lob:false})});
+ await shot(page,name+'-impact');
+ }
   await context.close();
 }
 

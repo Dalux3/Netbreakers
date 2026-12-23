@@ -1,7 +1,7 @@
 import type { Input } from '../core/Input';
 import { h } from './dom';
 
-const RANGE = 48;
+const RANGE = 34;
 
 /** Virtueller Joystick links, Aktion/Sprung/Wechsel rechts (§5.1) */
 export function touchControls(input: Input): HTMLElement {
