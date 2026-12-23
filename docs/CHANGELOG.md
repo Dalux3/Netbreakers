@@ -1,5 +1,10 @@
 # Changelog – SPIKE AWAKENING
 
+## Kader und Spielervergleich
+
+- Nahaufnahmen in Aufstellung, Reserve und Shop. Gesamtwerte mit einer Nachkommastelle.
+- Direkter Vergleich auf der gewählten Position mit sechs Balkenpaaren, Differenzen und Positionsabzügen aus der Spiellogik. Die Auswahl allein ändert den Kader nicht.
+
 ## 23.12.2026 · Saison und Mannschaft
 
 - Fünf Ligastufen mit Spielplan, KI-Ergebnissen, Auf- und Abstieg, Topscorer, Preisgeld und saisonaler Verpflichtung. Drei Steuerungsrollen teilen den Fortschritt.

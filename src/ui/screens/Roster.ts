@@ -1,15 +1,15 @@
 import { identity } from '../../game/Identity';
 import { MENU_TEXT } from '../../data/texts';
-import { required } from '../../core/required';
+
 import { condition } from '../Guide';
 import { sell, offer, availableSix } from '../../game/Roster';
 import { chemistry, unavailable } from '../../game/Development';
 import { portrait, recruitLook } from '../../view/Portrait';
 import { ROLE_NAMES, ROSTER } from '../../data/characters';
-import { HERO, HERO_LOOK, recruit, PLAYERS, SIGNATURES, type StatKey } from '../../data/players';
-import type { Stats } from '../../data/teams';
+import { HERO, recruit, PLAYERS, SIGNATURES, type StatKey } from '../../data/players';
+import { KEYS, overall, headshot, statGrid, comparison } from './PlayerStats';
 import { TEXTS } from '../../data/texts';
-import { ECONOMY } from '../../game/Economy';
+
 import {
   fits,
   specialty,
@@ -19,6 +19,7 @@ import {
   nameOf,
   setDrill,
   squad,
+  statsForSlot,
   statsOf,
   swapIn,
   trainees,
@@ -31,21 +32,6 @@ type Act = (ok: boolean) => void;
 
 /** Ausgewählte Position für den Tausch */
 let pick = 0;
-
-const KEYS = Object.keys(TEXTS.statNames) as StatKey[];
-const overall = (st: Stats): number => Math.round(KEYS.reduce((a, k) => a + st[k], 0) / KEYS.length);
-
-function statGrid(st: Stats): HTMLElement {
-  return h(
-    'div',
-    'stats',
-    ...KEYS.map((k) => {
-      const bar = h('i');
-      bar.style.width = `${(st[k] / ECONOMY.maxStat) * 100}%`;
-      return h('div', '', h('small', '', `${TEXTS.statNames[k]} ${st[k]}`), h('div', 'meter', bar));
-    }),
-  );
-}
 
 function playerBio(id: string, log: Record<string, number>) {
   const bio = identity(nameOf(id));
@@ -81,12 +67,8 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
   const court = lineup(s);
   const active = availableSix(s);
   const starters = court.map((id, slot) => {
-    const st = statsOf(s, id);
+    const st = statsForSlot(s, id, slot);
     const selected = slot === pick;
-    const look =
-      id === HERO
-        ? { ...required(recruit('ren'), "recruit('ren')"), ...HERO_LOOK, stats: st }
-        : required(recruit(id), 'recruit(id)');
     const tile = button(
       null,
       () => {
@@ -95,8 +77,9 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
       },
       'slot' + (selected ? ' chosen' : ''),
     );
+    tile.setAttribute('aria-pressed', String(selected));
     tile.append(
-      portrait(recruitLook(look)),
+      headshot(s, id),
       h(
         'div',
         '',
@@ -167,7 +150,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
       const card = h(
         'div',
         `card player reserve${drill ? ' training' : ''}`,
-        portrait(recruitLook(required(recruit(id), 'recruit(id)'))),
+        headshot(s, id),
         h('small', 'fit', ROLE_NAMES[specialty(id)] + (fits(id, pick) ? ' ✓' : '')),
         h('b', '', nameOf(id)),
         h('span', 'overall', `OVR ${overall(statsOf(s, id))}`),
@@ -206,12 +189,12 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
         h('small', '', 'NET'),
         h('div', 'six', ...[3, 2, 1, 4, 5, 0].map((i) => starters[i])),
       ),
-      h(
-        'div',
-        'row',
-        h('b', '', nameOf(court[pick]) + ' · ' + ROLE_NAMES[ROSTER[pick]]),
-        h('div', 'player selected-stats', statGrid(statsOf(s, court[pick]))),
-      ),
+    ),
+    comparison(s, pick, act),
+    h(
+      'section',
+      'list',
+      h('h2', '', nameOf(court[pick]) + ' · ' + ROLE_NAMES[ROSTER[pick]]),
       playerBio(court[pick], s.club.records),
       condition(s, court[pick], redraw),
       h('small', 'help', 'Chemistry ' + chemistry(s, court[pick], court) + MENU_TEXT.Roster.chemistry),
@@ -316,7 +299,7 @@ export function marketTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
         return h(
           'div',
           `card player ${rarity}${mine ? ' selected' : ''}`,
-          portrait(recruitLook(p)),
+          headshot(s, p.id),
           h('small', 'rarity', rarity),
           h('b', '', p.name + ' · ' + specialty(p.id)),
           h('small', '', 'Signature · ' + move),

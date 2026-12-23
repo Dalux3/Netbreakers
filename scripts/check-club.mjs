@@ -122,6 +122,20 @@ try {
   await p.reload();
   await click('Team');
   await shot('team');
+  assert.equal(await p.locator('.six .headshot').count(), 6);
+  const before = await p.locator('.six').innerText();
+  await p.locator('.comparison select').selectOption('brix');
+  assert.deepEqual(await p.locator('.skill-row strong').allTextContents(), [
+    '+6',
+    '+3',
+    '+2',
+    '+2',
+    '+2',
+    '−1',
+  ]);
+  assert.equal(await p.locator('.six').innerText(), before);
+  await p.locator('.squad-layout').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await shot('comparison');
   assert.equal(await p.locator('.club-sections button').count(), 3);
   assert.equal(await p.locator('.club-pages button').count(), 2);
   await p

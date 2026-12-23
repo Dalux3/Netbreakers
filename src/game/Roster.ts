@@ -125,16 +125,21 @@ export function advanceTraining(s: SaveData, played?: Set<string>): string[] {
   return out;
 }
 
+export function statsForSlot(s: SaveData, id: string, slot: number): Stats {
+  const stats = statsOf(s, id);
+  if (!fits(id, slot)) {
+    const key = ({ S: 'setting', MB: 'jump', OP: 'power', OH: 'reception' } as const)[ROSTER[slot]];
+    stats[key] = Math.max(1, Math.floor(stats[key] * 0.72));
+  }
+  return stats;
+}
+
 /** Kader für die Simulation, in Rotationsreihenfolge */
 export function members(s: SaveData, ids = lineup(s)): { players: Member[]; hero: number } {
   const players = ids.map((id, slot) => {
     if (id.startsWith('academy-'))
       return { ...required(recruit('kenji'), "recruit('kenji')"), name: nameOf(id) };
-    const stats = statsOf(s, id);
-    if (!fits(id, slot)) {
-      const key = ({ S: 'setting', MB: 'jump', OP: 'power', OH: 'reception' } as const)[ROSTER[slot]];
-      stats[key] = Math.max(1, Math.floor(stats[key] * 0.72));
-    }
+    const stats = statsForSlot(s, id, slot);
     const look =
       id === HERO
         ? HERO_LOOK

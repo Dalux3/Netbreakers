@@ -34,20 +34,34 @@ let renderer: THREE.WebGLRenderer | undefined;
 const cache = new Map<string, string>();
 
 /** Ein gemeinsames Studio rendert die Spielmodelle einmal je Karte. */
-export function portrait(look: Look, expression: Expression = 'determined'): HTMLImageElement {
+export function portrait(
+  look: Look,
+  expression: Expression = 'determined',
+  framing: 'bust' | 'face' = 'bust',
+): HTMLImageElement {
   const img = new Image();
-  img.className = 'portrait';
+  const face = framing === 'face';
+  img.className = face ? 'portrait headshot' : 'portrait';
+  img.draggable = false;
   img.alt = '';
-  const key = JSON.stringify([look, expression]);
+  const key = JSON.stringify([look, expression, framing]);
   if (!cache.has(key)) {
     renderer ??= new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setSize(320, 320, false);
     const scene = new THREE.Scene();
-    const cam = new THREE.OrthographicCamera(-0.64, 0.64, 0.64, -0.64, 0.1, 10);
-    cam.position.set(0, 1.55, 3);
+    const r = face ? 0.275 : 0.64;
+    const cam = new THREE.OrthographicCamera(-r, r, r, -r, 0.1, 10);
     const rig = new Rig({ ...look, scale: 1 });
+    cam.position.set(
+      0,
+      face
+        ? rig.joints.neck.getWorldPosition(new THREE.Vector3()).y +
+            (look.hair === 'cloud' ? 0.257 : ['spikes', 'flame', 'mohawk'].includes(look.hair) ? 0.23 : 0.204)
+        : 1.55,
+      3,
+    );
     rig.root.rotation.y = -0.4;
-    rig.joints.neck.rotation.y = 0.32;
+    rig.joints.neck.rotation.y = face && expression === 'grin' ? 0.57 : 0.32;
     rig.joints.armL.rotation.z = 0.34;
     rig.joints.armR.rotation.z = -0.39;
     rig.joints.foreR.rotation.x = expression === 'joy' ? -2.35 : -1.3;

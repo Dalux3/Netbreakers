@@ -1,0 +1,138 @@
+.comparison {
+  --starter: #7deedf;
+  --candidate: #ffd172;
+  background: linear-gradient(150deg, #182243, #13112a);
+  padding: clamp(10px, 1.2vw, 18px);
+  border: 1px solid #535274;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.compare-heading,
+.duel-scale,
+.skill-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.compare-heading h2 {
+  font-size: clamp(17px, 2vw, 24px);
+  margin: 0;
+}
+.compare-heading select {
+  min-width: 0;
+  max-width: 60%;
+  color: white;
+  background: #30395a;
+  border: 1px solid #7880a5;
+  border-radius: 4px;
+  font-size: 15px;
+}
+.duel-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0;
+}
+.duelist {
+  text-align: center;
+  --tone: var(--starter);
+  background: #ffffff06;
+  padding-bottom: 6px;
+}
+.duelist:last-child {
+  --tone: var(--candidate);
+}
+.duelist b {
+  display: block;
+  color: var(--tone);
+  font: 19px var(--title);
+  margin-top: 4px;
+}
+.duelist .portrait {
+  width: min(142px, 100%);
+}
+.duel-scale {
+  font-size: 13px;
+  color: #c5cce5;
+  padding: 6px 0;
+}
+.duel-scale strong,
+.skill-row b:last-of-type {
+  color: var(--candidate);
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: minmax(57px, 1fr) 22px 2fr 22px 34px;
+  gap: 5px;
+  align-items: center;
+  text-align: center;
+  font-size: 15px;
+  min-height: 39px;
+  border-top: 1px solid #ffffff14;
+}
+.skill-row span {
+  text-align: left;
+}
+.skill-row b:first-of-type,
+.best strong {
+  color: var(--starter, #7deedf);
+}
+.skill-row strong {
+  background: #ffffff0d;
+  color: #c1c6da;
+  border-radius: 4px;
+  padding: 2px;
+}
+.skill-row .gain {
+  color: #76ffbf;
+  background: #155044;
+}
+.skill-row .loss {
+  color: #ffab97;
+  background: #562437;
+}
+.dual-bars {
+  display: grid;
+  gap: 3px;
+}
+.skill-track {
+  height: 7px;
+  background: #ffffff18;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.skill-track i {
+  display: block;
+  height: 100%;
+  background: var(--starter, #69cbec);
+}
+.dual-bars .skill-track:last-child i {
+  background: var(--candidate);
+}
+.duel .btn {
+  width: 100%;
+  margin-top: 10px;
+}
+.skill-name {
+  font-size: 14px;
+  margin: 4px 0;
+}
+.best .skill-track i {
+  background: #7deedf;
+}
+@media (max-width: 420px) {
+  .skill-row,
+  .compare-heading select {
+    font-size: 13px;
+  }
+  .duel-scale {
+    font-size: 11px;
+  }
+  .duelist b {
+    font-size: 16px;
+  }
+  .duelist small {
+    font-size: 12px;
+  }
+}

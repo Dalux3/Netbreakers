@@ -151,7 +151,7 @@ export const MENU_TEXT = {
   },
   Roster: {
     sale: ' coins. This removes this player, their XP, gains and saved lineups using them.',
-    role: '✓ = trained role. Off-role players tire faster and lose skill.',
+    role: 'Select a face to compare. ✓ Trained role · On-court ratings include role penalties.',
     chemistry: '% · Shared matches save up to 10% energy · ★ Captain saves 6%.',
     bench: 'One bench drill per match: +1 skill, +15 XP, +32 load.',
   },
