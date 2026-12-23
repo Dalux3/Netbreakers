@@ -1,3 +1,4 @@
+import { surface } from './Surface';
 import { required } from '../core/required';
 import * as THREE from 'three';
 import { BALANCE } from '../data/balance';
@@ -9,7 +10,7 @@ import { PlayerAnimation } from './PlayerAnimation';
 
 import { BallView, type BallSkin } from './BallView';
 import { CameraDirector } from './CameraDirector';
-import { CharacterBatch, Rig } from './CharacterRig';
+import { CharacterBatch, Rig, type Look } from './CharacterRig';
 import { CinematicPlayer } from './cinematics/CinematicPlayer';
 import { Effects } from './cinematics/fx/Effects';
 import { Particles } from './cinematics/fx/Particles';
@@ -24,6 +25,7 @@ import type { Renderer } from './Renderer';
 
 export interface ViewOptions {
   arena: string;
+  beachStage?: number;
   kits: [Kit, Kit];
   ball: BallSkin;
   /** Debug/Qualität */
@@ -49,13 +51,18 @@ export class GameView {
   readonly screen: ScreenFX;
   private root = new THREE.Group();
   private history: Frame[] = [];
+  private surface: ReturnType<typeof surface>;
   private replay: Replay | null = null;
+  readonly highlights: { rating: number; clip: Clip; label: string }[] = [];
+  private snapshots = new WeakMap<Clip, Look[]>();
+  private restoreLooks?: Look[];
   private clip: Clip | null = null;
   private impacts: Impact[] = [];
   private liveFov = 42;
   private time = 0;
   private board: (aspect: number, height: number) => void;
   entrance = 0;
+  faceTime = 0;
   focusId = -1;
   focusTime = 0;
   clutch = false;
@@ -72,9 +79,10 @@ export class GameView {
     opts: ViewOptions,
   ) {
     const colors = opts.kits.map((k) => k.primary);
-    this.arena = buildArena(opts.arena, opts.crowd, colors);
+    this.arena = buildArena(opts.arena, opts.crowd, colors, opts.beachStage);
     const officials: Rig[] = [];
     this.board = sideline(this.arena.scenery, match, colors, opts.reserves ?? [], officials);
+    this.surface = surface(match, this.arena.group, this.particles);
     this.entrance = opts.boss ? 2 : 0;
     match.events.on('ability', () => this.arena.excite(0.9));
     this.batch = new CharacterBatch(
@@ -138,6 +146,19 @@ export class GameView {
       if (index < 1 || flight < 1) return;
       frames.push(capture(match));
       this.clip = { frames, hit: index, impact: hit };
+      this.snapshots.set(
+        this.clip,
+        this.batch.rigs.map((r) => r.look),
+      );
+      const rating = e.contacts + Number(hit.perfect) * 4 + Number(hit.block) * 3;
+      this.highlights.push({
+        rating,
+        clip: this.clip,
+        label:
+          match.player(hit.playerId).name + ' · ' + e.reason.toUpperCase() + ' · ' + e.contacts + ' touches',
+      });
+      this.highlights.sort((a, b) => b.rating - a.rating);
+      this.highlights.length = Math.min(3, this.highlights.length);
     });
     juice(this);
   }
@@ -156,10 +177,14 @@ export class GameView {
     return this.replay !== null;
   }
 
-  startReplay(done: () => void): void {
-    const clip = this.clip;
+  startReplay(done: () => void, clip = this.clip): void {
     if (!clip || this.director.calm || this.cinematics.mode === 'off') return done();
     this.cinematics.finish();
+    const saved = this.snapshots.get(clip);
+    if (saved && saved.some((look, i) => this.batch.rigs[i].look !== look)) {
+      this.restoreLooks = this.batch.rigs.map((r) => r.look);
+      this.swapLooks(saved);
+    }
     this.replay = new Replay(clip.frames, clip.hit, clip.impact, done);
     this.liveFov = this.renderer.camera.fov;
     this.focusId = -1;
@@ -181,6 +206,10 @@ export class GameView {
     this.director.mode = mode;
     this.screen.letterbox(false);
     this.ball.trail.reset();
+    if (this.restoreLooks) {
+      this.swapLooks(this.restoreLooks);
+      this.restoreLooks = undefined;
+    }
     r.done();
   }
 
@@ -191,6 +220,7 @@ export class GameView {
   }
 
   render(dt: number, alpha: number): void {
+    if (this.faceTime > 0 && (this.faceTime -= dt) <= 0) this.director.release();
     if (!this.replay) this.time += dt;
     const m = this.match;
     const n = this.history.length;
@@ -222,11 +252,12 @@ export class GameView {
         : null;
     d.spotlight = live && this.focusId >= 0 ? frame.actors[this.focusId] : null;
     if (live && this.entrance > 0.45 && !d.calm) {
-      this.focusId = 7;
-      const a = frame.actors[7];
-      d.spotlight = { ...a, z: a.z - 6 * (this.entrance / 2) ** 2 };
+      this.focusId = this.entrance > 1.3 ? m.hero : 7;
+      const a = frame.actors[this.focusId];
+      d.spotlight = { ...a, z: a.z + (this.focusId === 7 ? -1 : 1) * 6 * (this.entrance / 2) ** 2 };
     }
     d.orbit = this.clutch ? (this.focusTime - 0.25) * 3.4 : 0.24 * Math.sin(this.focusTime * 3);
+    this.surface(dt, this.director.calm || !!this.replay);
     this.players.update(frame, scaled, dt, this.time, this.replay);
     const decoy = m.decoy;
     const progress = Math.min(1, m.ball.age / 45);
@@ -283,10 +314,14 @@ export class GameView {
   }
 
   changePlayer(kits: [Kit, Kit], id: number): void {
+    const looks = this.batch.rigs.map((r) => r.look);
+    looks[id] = looksFor(this.match, kits)[id];
+    this.swapLooks(looks);
+  }
+  private swapLooks(looks: Look[]) {
     const old = this.batch;
     this.root.remove(old.group);
-    const rigs = [...old.rigs];
-    rigs[id] = new Rig(looksFor(this.match, kits)[id]);
+    const rigs = old.rigs.map((r, i) => (r.look === looks[i] ? r : new Rig(looks[i])));
     this.batch = new CharacterBatch(rigs);
     this.batch.outline.visible = old.outline.visible;
     this.root.add(this.batch.group);

@@ -9,11 +9,12 @@ Arbeitsweise siehe `CLAUDE.md`: jeder Meilenstein → typecheck/test/build/smoke
 | Phasen 0–11 (Spiel, Karriere, Release-Kandidat) | fertig |
 | Phase 11b Stabilisierung | GitHub eingerichtet, Spieltests offen |
 | Phase 11c Übersicht | Team, Karriere, Navigation und Gym überarbeitet. Längere Hilfetexte zentralisiert. |
+| Saison-Erweiterung | Auf Nutzerwunsch vorgezogen. [Anleitung](CLUB_GUIDE.md), Saison, Taktik, Libero, Spielmodi und Analyse. |
 | Phase 12 Werbung und SDK | **nicht begonnen**, nur auf Anweisung |
 | Prüfwerte | Aktuelle Ergebnisse siehe [Prüfbericht](REPORT.md) |
 | Offen vor jeder neuen Funktion | [drei Spieltests](PLAYTEST.md), Hörprobe, echtes Handy |
 
-**Regel bis zur Spieltest-Auswertung: Feature-Stopp.** Erlaubt sind Fehlerbehebung, Übersicht, Balancing und Dokumentation. Neue Spielmodi, Währungen oder Systeme stehen nur unter «Vorschläge» und werden erst nach den Spieltests gewählt.
+**Nach der beauftragten Saison-Erweiterung gilt bis zur Spieltest-Auswertung der Feature-Stopp.** Erlaubt sind Fehlerbehebung, Übersicht, Balancing und Dokumentation. Neue Spielmodi, Währungen oder Systeme stehen nur unter «Vorschläge» und werden erst nach den Spieltests gewählt.
 
 ## Phase 0 – Fundament
 - [x] **M0.1 Setup** – Vite + TS strict + Three.js + Vitest + Playwright, Ordner, Scripts `dev/build/test/typecheck/smoke/sim`.

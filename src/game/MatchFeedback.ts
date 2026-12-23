@@ -33,6 +33,7 @@ export function bindFeedback(
   };
   let deficit = 0;
   let side = m.rules.courtSide;
+  let closeup = false;
   let previousServer = m.rules.serving;
   const signature = (id: number, kind: string) => {
     const p = m.player(id);
@@ -82,8 +83,18 @@ export function bindFeedback(
       session.hud?.banner('CHANGE ENDS', 'good', 1);
       return;
     }
-    if (r.isMatchPoint(0) || r.isMatchPoint(1)) drama('MATCH POINT!');
-    else if (tense) drama('SET POINT!');
+    if (r.isMatchPoint(0) || r.isMatchPoint(1)) {
+      drama('MATCH POINT!');
+      if (!session.view.director.calm) {
+        audio.play('heartbeat');
+        if (!closeup && session.view.cinematics.mode !== 'off' && !session.view.replaying) {
+          closeup = true;
+          session.view.faceTime = 0.82;
+          session.view.director.cut('face', m.player(m.serverId), m.rules.serving ? -1 : 1);
+        }
+        audio.setCrowd(0.06);
+      }
+    } else if (tense) drama('SET POINT!');
     else if (deficit >= 4 && r.points[0] >= r.points[1]) {
       deficit = 0;
       drama('COMEBACK!');
@@ -91,6 +102,9 @@ export function bindFeedback(
       session.hud?.banner('YOUR SERVE');
   });
   m.events.on('point', (e) => {
+    if (live && m.rules.isMatchPoint(e.team)) session.view.arena.excite(1);
+    if (live)
+      audio.setCrowd(session.view.arena.def.crowd ? 0.25 + session.view.arena.def.crowd * 0.07 : 0.08);
     if (!e.team) showBonus(e.x, e.z);
     deficit = Math.max(deficit, m.rules.points[1] - m.rules.points[0]);
     if (live && Math.min(Math.abs(Math.abs(e.x) - 4.5), Math.abs(Math.abs(e.z) - 9)) < 0.2) {

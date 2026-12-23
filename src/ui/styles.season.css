@@ -1,0 +1,146 @@
+.league-shell,
+.report-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.league-shell .standings {
+  padding: 20px;
+}
+.league-shell .standing {
+  min-height: 52px;
+}
+.league-shell .heading {
+  color: #ffc862;
+}
+.league-shell .home {
+  border-left: 3px solid #7fffe3;
+}
+.league-shell .strategy {
+  padding: 12px;
+}
+.report-layout .heat {
+  width: 100%;
+}
+.report-layout .heat b {
+  line-height: 70px;
+}
+@media (max-width: 880px) {
+  .league-shell,
+  .report-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .league-shell .standings {
+    padding: 10px;
+  }
+}
+.crest {
+  font-size: 36px;
+  color: #ffcd72;
+}
+.standings summary {
+  cursor: pointer;
+  line-height: 48px;
+}
+.results .report[open] {
+  max-height: min(40vh, 310px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.results .report summary {
+  position: sticky;
+  top: 0;
+  background: #121126;
+  z-index: 1;
+}
+.clip-skip {
+  position: fixed;
+  z-index: 40;
+  right: 16px;
+  bottom: 16px;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .medalist {
+    animation: podium-rise 0.52s ease-out both;
+  }
+}
+@keyframes podium-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.league-lead,
+.standings,
+.strategy,
+.duel-report {
+  padding: clamp(12px, 2vw, 26px);
+  border-radius: 12px;
+  background: linear-gradient(115deg, #12394a, #231c40 80%);
+  margin: 12px 0;
+  display: grid;
+  gap: 12px;
+}
+.league-lead small,
+.duel-report b {
+  color: #72f7d2;
+  letter-spacing: 1px;
+}
+.standings {
+  background: #16132a;
+  gap: 0;
+}
+.standing {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 26px 26px 46px 32px;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid #ffffff20;
+  font: 700 clamp(12px, 2vw, 16px) var(--body);
+  text-align: center;
+}
+.standing span:nth-child(2) {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.standing.home {
+  background: #12444c;
+  color: #99ffe7;
+}
+.standing.heading {
+  color: #ffcd72;
+  text-transform: uppercase;
+}
+.strategy {
+  background: #121325;
+  text-align: left;
+  grid-template-columns: minmax(0, 1fr);
+}
+.strategy select {
+  width: 100%;
+  min-height: 48px;
+  color: white;
+  background: #352857;
+  border: 1px solid #8678bb;
+  border-radius: 6px;
+  padding: 6px;
+  font-weight: bold;
+}
+.duel-report .standing {
+  grid-template-columns: 1fr 2fr 1fr;
+}
+.duel-report .standing span:nth-child(2) {
+  text-align: center;
+}
+.duel-report .heat {
+  max-width: 440px;
+  width: 100%;
+  margin: auto;
+}

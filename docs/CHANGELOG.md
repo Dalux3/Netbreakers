@@ -1,5 +1,12 @@
 # Changelog – SPIKE AWAKENING
 
+## 23.12.2026 · Saison und Mannschaft
+
+- Fünf Ligastufen mit Spielplan, KI-Ergebnissen, Auf- und Abstieg, Topscorer, Preisgeld und saisonaler Verpflichtung. Drei Steuerungsrollen teilen den Fortschritt.
+- Taktiken, Libero, Spielerprofile, perfekte Kombinationen, Matchballkamera, Highlights und erweiterter Bericht.
+- Lokales Zusammenspiel, Legend Matches, King of the Court, Beach Tour, Draft-Gegenauswahl und zwei neue Trainingswertungen.
+- Clubstudio, Wappen, Schuhe, Jubel, Album, Netzschwingung, Sandspuren und animierte Banden mit erfundenen Namen.
+
 ## 23.12.2026 · Spieltest
 
 - Team in Squad, Training und Collection gegliedert. Die Tour zeigt Fortschritt und Gegner auf einer Karte. Im Gym stehen die Übungen vor dem Sprungaufschlag.

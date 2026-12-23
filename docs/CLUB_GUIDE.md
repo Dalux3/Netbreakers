@@ -1,5 +1,28 @@
 # Vereinskarriere
 
+## Saison und Taktik
+
+Unter **Career → Season league** wählst du **Squad**, **My Player** oder **Coach**. In allen drei Rollen zählt dasselbe nächste Spiel. Die letzte Rollenwahl wird gespeichert. Bei **My Player** steuerst du den Platz von Ace, bei **Coach** spielt die KI. Wähle **Balanced** für den Einstieg. Öffne vor dem Aufschlag die Pause, um deine Taktik zu ändern oder einen Spieler von der Bank als Libero festzulegen.
+
+Jeder Club spielt einmal gegen jeden der fünf anderen Clubs. Ein 2:0 gibt drei Tabellenpunkte. Beim 2:1 teilen sich die Teams die Punkte im Verhältnis 2:1. Danach entscheiden Siege, Satzdifferenz und die ursprüngliche Setzreihenfolge. Die ersten beiden steigen bis maximal Liga 5 auf. Platz sechs steigt bis minimal Liga 1 ab. Platz eins erhält 200 Münzen je Ligastufe, Platz zwei 100. Im anschliessenden Academy-Fenster kannst du einmal eine vergünstigte Reserve verpflichten. **Start season** schliesst das Fenster.
+
+- **Aggressive** beschleunigt Angriffe. Bei schwachem Timing droht ein langer Ball.
+- **Defensive** gibt dir mehr Zeit am Boden und kostet Angriffstempo.
+- **Quick play** senkt die Zuspielhöhe. Die KI sucht häufiger die Mitte.
+- **Triple block** zieht drei Vorderleute ans Netz. Kurze Bälle hinter dem Block werden gefährlicher.
+- **Serve pressure** beschleunigt Aufschläge. Bei ungenauem Timing fliegt der Ball weiter.
+- Eine perfekte Annahme, ein perfektes Zuspiel und ein perfekter harter Angriff in Folge erhöhen das Zieltempo des Schlags um zehn Prozent.
+- Der Libero trägt Rot und übernimmt automatisch eine berechtigte hintere Mittelblockposition. Er darf nicht aufschlagen, blocken oder oberhalb des Netzes angreifen. Sein oberes Zuspiel aus der Vorderzone darf nicht über Netzhöhe angegriffen werden.
+
+### Weitere Wege
+
+- **Career → My club** zeigt Wappen, Schuhfarben, Jubel, Album, Gebäude und Titel. Schuhfarben werden mit dem ersten und zehnten Sieg sowie dem Weltmeistertitel freigeschaltet.
+- **Quick Match → Local Co-op** nutzt eine Tastatur. Gold spielt mit WASD, Leertaste und Umschalt. Mint spielt mit IJKL, U und O. Die übrigen Spieler übernehmen ihre Aufschläge selbst.
+- **Beach Tour** führt über drei Plätze. Der Pfeil zeigt den Seitenwind. Vor dem Aufschlag legst du in der Pause die Blockseite fest. Dein Partner deckt die Gegenseite.
+- **Legend Matches** beginnt mit gegnerischem Matchball. **King of the Court** führt durch fünf Ligen. Bei **Draft** erhält die Gegenseite die zweite Wahl jedes Paars.
+- **Quick Match → Training challenges** enthält jetzt auch **Stuff blocks** und **Dive saves**. Jeder Durchgang umfasst zehn Ballwechsel.
+- Nach einer Partie öffnest du **Match analysis → Compare teams & highlights**. Links siehst du berechnete Angriffsziele und rechts abgegebene Punkte im eigenen Feld. Bis zu drei Punkte sind erneut abspielbar, solange du im Bericht bleibst und Cinematics aktiv sind. Mit ruhiger Darstellung entfallen Replays.
+
 ## Die ersten Minuten
 
 1. Im Tutorial übst du Aufschlag, Annahme, Angriff und Block. Bei einem eigenen Aufschlag die Schlagtaste halten und im goldenen Bereich loslassen.

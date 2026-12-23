@@ -22,10 +22,21 @@ it.each(contestModes)(
       expect(done).not.toHaveBeenCalled();
       m.events.emit('serveReady', { team: 0, playerId });
       Object.assign(m.pred, { landZ: i === 0 ? -15 : -5, landX: ((i % 3) - 1) * 3 });
+      if (mode === 'rescue') m.player(playerId).anim = 'dive';
+      if (mode === 'block')
+        m.events.emit('block', {
+          team: 0,
+          playerId,
+          quality: 'perfect',
+          stuff: i % 2 === 0,
+          x: 0,
+          y: 3,
+          z: 0,
+        });
       m.events.emit('contact', {
         team: 0,
         playerId,
-        kind: mode === 'sets' ? 'set' : 'serve',
+        kind: mode === 'rescue' ? 'bump' : mode === 'sets' ? 'set' : 'serve',
         quality: 'perfect',
         speed: 20,
         x: 0,
@@ -37,7 +48,9 @@ it.each(contestModes)(
       m.events.emit('point', point);
     }
     expect(done).toHaveBeenCalledTimes(1);
-    expect(records['contest.' + mode]).toBe({ speed: 72, sets: 10, target: 9, rally: 11 }[mode]);
+    expect(records['contest.' + mode]).toBe(
+      { block: 5, rescue: 10, speed: 72, sets: 10, target: 9, rally: 11 }[mode],
+    );
   },
 );
 it('Abbruch entfernt Listener', () => {

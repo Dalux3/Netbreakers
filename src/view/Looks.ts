@@ -2,6 +2,8 @@ import type { Match } from '../sim/Match';
 import type { Look } from './CharacterRig';
 
 export interface Kit {
+  shoe?: string;
+  badge?: string;
   primary: string;
   secondary: string;
   /** Kosmetik: feste Frisur für die eigene Mannschaft */
@@ -14,10 +16,13 @@ export function looksFor(m: Match, kits: [Kit, Kit]): Look[] {
     const kit = kits[p.team];
     return {
       identity: p.name,
+      leftHand: p.leftHand,
+      shoe: kit.shoe,
+      badge: kit.badge,
       skin: p.skin,
       hair: kit.hair && p.id === m.hero ? kit.hair : p.hair,
       hairColor: p.hairColor,
-      jersey: kit.primary,
+      jersey: p.id === m.libero ? '#f04168' : kit.primary,
       trim: kit.secondary,
       shorts: shade(kit.primary),
       number: p.number,

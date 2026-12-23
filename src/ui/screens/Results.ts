@@ -1,3 +1,5 @@
+import { breakdown } from './Breakdown';
+import { seasonScreen } from './Season';
 import { MENU_TEXT } from '../../data/texts';
 import { required } from '../../core/required';
 import { tournamentMatch } from '../../game/Championship';
@@ -47,17 +49,42 @@ export function resultsScreen(
           analysis.passes +
           ' perfect',
       ),
-      h('small', '', 'ATTACK TARGETS · DEEP TO SHORT'),
-      h(
-        'div',
-        'heat',
-        ...analysis.lanes.map((n) => {
-          const cell = h('b', '', String(n));
-          cell.style.background = 'rgba(255,130,38,' + (0.1 + (n / Math.max(1, shots)) * 0.9) + ')';
-          return cell;
-        }),
+      button(
+        'Compare teams & highlights',
+        () => {
+          const root = report.closest<HTMLElement>('.screen');
+          if (!root) return;
+          app.show(
+            screen(
+              'Match analysis',
+              () => app.show(root),
+              null,
+              h(
+                'div',
+                'report-layout',
+                h(
+                  'section',
+                  'duel-report',
+                  h('b', '', 'ATTACK TARGETS · DEEP TO SHORT'),
+                  h(
+                    'div',
+                    'heat',
+                    ...analysis.lanes.map((n) => {
+                      const cell = h('b', '', String(n));
+                      cell.style.background =
+                        'rgba(255,130,38,' + (0.1 + (n / Math.max(1, shots)) * 0.9) + ')';
+                      return cell;
+                    }),
+                  ),
+                  h('p', '', tip),
+                ),
+                breakdown(app),
+              ),
+            ),
+          );
+        },
+        'primary wide',
       ),
-      h('p', '', tip),
     );
   }
   const best = match?.momentum.mvp();
@@ -98,7 +125,10 @@ export function resultsScreen(
   requestAnimationFrame(count);
   const stat = (label: string, v: number): HTMLElement =>
     h('div', 'card', h('b', '', String(v)), h('small', '', label));
-  const leave = (): void => app.go(config.kind === 'career' || config.tournament ? 'career' : 'menu');
+  const leave = (): void =>
+    config.fixture
+      ? (app.go('career'), app.show(seasonScreen(app, config.fixture.path)))
+      : app.go(config.kind === 'career' || config.tournament ? 'career' : 'menu');
   // §10.1: nach dem ersten Sieg über den letzten Boss folgt der Abspann
   const onward = reward.unlocks.includes(LEGEND) ? () => app.show(creditsScreen(app)) : leave;
   const upcoming =
@@ -150,7 +180,7 @@ export function resultsScreen(
                 : 'Next · ' + required(upcoming.tournament, 'upcoming.tournament').name,
               () => app.startMatch(upcoming),
             )
-          : config.kind === 'tutorial' || (config.tournament && o.won)
+          : config.fixture || config.kind === 'tutorial' || (config.tournament && o.won)
             ? null
             : button(`Rematch · ${replay.target} pts · BO${replay.bestOf}`, () => app.startMatch(config)),
         next,

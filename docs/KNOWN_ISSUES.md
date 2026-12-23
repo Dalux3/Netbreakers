@@ -1,4 +1,12 @@
-# Offene Prüfungen · 21.12.2026
+# Offene Prüfungen · 23.12.2026
+
+## Saison
+
+- Die Nebenpartien der Liga verwenden berechnete Satzergebnisse. Die vollständige Ballphysik läuft nur in der eigenen Partie. Rollenwechsel zwischen den Spieltagen sind möglich. Im Modus My Player bleibt die Steuerung auf einem Aufstellungsplatz, auch bei einem Wechsel.
+- Das Academy-Fenster bietet einen vergünstigten Zugang zu vorhandenen Spielern. Der reguläre Shop bleibt offen. Das Album zeigt den aktuellen Besitz. Ein Verkauf entfernt den Spieler aus dem aktiven Album.
+- Die Windabweichung hängt von der Schlagart ab. Die Vorhersage berücksichtigt die verschobene Zielposition. Wechselnde Böen während des Flugs werden nicht simuliert.
+- Die Wiederholungen speichern die Bewegung und die Aufstellung, jedoch keine komplette Tonspur oder Effektpartitur. Bei sehr kurzen oder ausschliesslich durch Fehler entschiedenen Partien kann die Auswahl leer sein.
+- Die Auswahl von Wappen und Schuhen besteht aus Vorlagen. Die Trikots sind animierte Teile der Figur. Eine eigene Stoffsimulation fehlt.
 
 ## Geräte und Spielgefühl
 
@@ -13,7 +21,7 @@
 - Drei automatische Durchläufe bilden die reale Dauer einer Karriere mit Niederlagen, Einkäufen und Wiederholungen nicht ab. Marktpreise und neue Schwierigkeit sind noch nicht mit Spielern getestet.
 - Plattformvorschau und Upload sind ausstehend. Der Browser-Test verwendet den lokalen Vite-Server.
 
-- Im Schwerpunktlauf mit vierfacher Endboss-Stichprobe liegt die Kontaktzahl bei 8,10 und damit über dem Zielbereich. Die Wirkung von Wall Up im ganzen Match bleibt offen. Einzeltests bestätigen die breitere Blockzone.
+- Der [Abwehrvergleich](../smoke/defense.md) vor der Saison-Erweiterung zeigte mehr Blocks mit Wall Up. Der Punktevorteil ist weiterhin unsicher.
 - Die vereinheitlichte Formatierung vergrössert die Zeilenzahl umfangreicher Dateien. Session gibt Wettbewerbe, Matchanalyse und Anzeigen an eigene Module ab. Weitere Aufteilung und Verlagerung statischer UI-Texte bleiben möglich.
 
 ## Bewusste Grenzen
@@ -22,7 +30,7 @@
 - Die Porträts zeigen gerenderte 3D-Posen. Der Kameraausschnitt beim Jubel und die Trefferstufen wurden auch mit kontrolliert gesetzten Spielzuständen fotografiert. Diese Bilder belegen keine natürliche Häufigkeit der Szenen.
 
 - Version 3 unterscheidet einen übersprungenen Einstieg mit späterem Match nicht von einer abgeschlossenen Einführung. Bei v3 mit Tutorial-Flag und gespielten Matches gibt es keine erneute Auszahlung. Neue Spielstände unterscheiden die Fälle.
-- Netzberührungen sind angenähert. Kein Libero, keine Rettung aus der gegnerischen Freizone. Der Seitenwechsel ist relativ zur mitwechselnden Spielperspektive dargestellt. Die freie Pause bleibt neben den Auszeiten erhalten.
+- Netzberührungen sind angenähert. Der Libero deckt Mittelblockpositionen ab. Keine Rettung aus der gegnerischen Freizone. Der Seitenwechsel ist relativ zur mitwechselnden Spielperspektive dargestellt. Die freie Pause bleibt neben den Auszeiten erhalten.
 - Die Bank zeigt bis zu vier Plätze mit Spielermodellen in Standardfrisur. Die Namen auf der Tafel folgen dem aktuellen Kader. Training und Aufstellung werden im Team-Menü verwaltet.
 - Der Tagesrekord ist lokal. Ein Profilwechsel oder ein verstelltes Gerätedatum kann den Tagesvergleich beeinflussen.
 - Das Debug-Menü ist im normalen Build ausgeschlossen. Die Entwicklerauswahl bereitet den echten Effekt beim nächsten passenden Kontakt vor.

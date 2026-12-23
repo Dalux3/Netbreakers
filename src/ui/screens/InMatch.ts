@@ -1,3 +1,4 @@
+import { strategy } from './Strategy';
 import { MENU_TEXT } from '../../data/texts';
 import { reps, learnedJump } from '../../game/Academy';
 import { maxTier } from '../../game/Unlocks';
@@ -23,10 +24,41 @@ export function pauseScreen(app: App, session: Session): HTMLElement {
       button('Resume', () => session.resume(), 'primary resume'),
       button(training ? 'Leave training' : 'Quit match', () => app.quitMatch(), 'danger'),
     ),
+    session.bench.ready &&
+      !session.match.beach &&
+      !training &&
+      !session.config.daily &&
+      session.config.challenge !== 'Local Duel' &&
+      session.config.kind !== 'tutorial'
+      ? strategy(app, session)
+      : null,
+    session.match.beach && session.bench.ready
+      ? h(
+          'section',
+          'strategy',
+          h('b', '', 'Beach signals · Block / partner covers opposite'),
+          h(
+            'div',
+            'row',
+            ...['Left', 'Read', 'Right'].map((label, i) =>
+              button(
+                label,
+                () => {
+                  session.match.beachCall = i - 1;
+                  app.show(pauseScreen(app, session));
+                },
+                session.match.beachCall === i - 1 ? 'primary' : '',
+              ),
+            ),
+          ),
+        )
+      : null,
     session.contestResult ? h('h2', '', session.contestResult) : null,
     training
       ? trainingPanel(app, session)
-      : !session.config.draft && ['quick', 'career'].includes(session.config.kind)
+      : !session.config.draft &&
+          session.config.challenge !== 'Local Duel' &&
+          ['quick', 'career'].includes(session.config.kind)
         ? tactics(app, session)
         : null,
     h('p', 'help', MENU_TEXT.InMatch.keys),
@@ -162,6 +194,24 @@ function tactics(app: App, s: Session): HTMLElement {
     'div',
     'list',
     h('div', 'row', timeout, h('small', '', b.changes + MENU_TEXT.InMatch.remaining)),
+    b.liberoId
+      ? h('p', '', 'Libero · ' + nameOf(b.liberoId) + ' · Automatic middle back-row cover')
+      : h(
+          'details',
+          '',
+          h('summary', '', 'Assign libero for this match'),
+          h(
+            'p',
+            '',
+            'Replaces a back-row middle automatically. No serving, blocking or high attacks. Selection is final for this match.',
+          ),
+          ...b.liberoChoices.map((id) =>
+            button(nameOf(id), () => {
+              b.setLibero(id);
+              app.show(pauseScreen(app, s));
+            }),
+          ),
+        ),
     ...rows,
   );
 }

@@ -16,7 +16,7 @@ export interface Arena {
   update(dt: number, time: number, awake: boolean): void;
 }
 
-export function buildArena(id: string, density: number, colors?: string[]): Arena {
+export function buildArena(id: string, density: number, colors?: string[], stage = 0): Arena {
   const def = ARENAS[id] ?? ARENAS.gym;
   const group = new THREE.Group();
   const scenery = new THREE.Group();
@@ -38,6 +38,20 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
   };
 
   if (def.id === 'beach') {
+    if (stage === 1) {
+      background = new THREE.Color('#80dfff');
+      sun.color.set('#fffdeb');
+      sun.intensity = 1.85;
+    }
+    if (stage === 2) {
+      background = new THREE.Color('#765589');
+      sun.color.set('#ffc596');
+      for (let j = -11; j <= 11; j++) {
+        const h = 5 + rng.int(9);
+        b.box(j % 2 ? '#323655' : '#454162', 2.5, h, 2, j * 2.7, h / 2, -30);
+        for (let k = 1; k < h; k += 2) b.box('#ffc276', 1.65, 0.36, 0.03, j * 2.7, k, -28.97, 'basic');
+      }
+    }
     b.box('#29a7bc', 140, 0.1, 62, 0, -0.12, -46, 'basic');
     for (let i = 0; i < 45; i++)
       b.box('#bcf3ed', 1 + (i % 5), 0.025, 0.08, 24 * Math.sin(i * 29), -0.055, -16 - i * 0.54, 'basic');
@@ -240,6 +254,52 @@ export function buildArena(id: string, density: number, colors?: string[]): Aren
         s.rotation.y = t * 0.1 + i;
       }),
     );
+  }
+  if (def.crowd && id !== 'beach') {
+    const ribbon = canvasTexture(1024, 64, (g) => {
+      g.fillStyle = '#131c38';
+      g.fillRect(0, 0, 1024, 64);
+      g.font = 'italic 900 34px sans-serif';
+      g.textAlign = 'center';
+      ['VOLT  /  01', 'AERO SPORT', 'NOVA  TEAM', 'UPCOURT'].forEach((label, i) => {
+        g.fillStyle = i % 2 ? '#7adfd0' : '#fdb373';
+        g.fillText(label, 128 + i * 256, 45);
+      });
+    });
+    ribbon.wrapS = THREE.RepeatWrapping;
+    const board = new THREE.Mesh(
+      new THREE.PlaneGeometry(17, 0.62),
+      new THREE.MeshBasicMaterial({ map: ribbon }),
+    );
+    board.position.set(0, 0.35, -13.15);
+    scenery.add(board);
+    animated.push((t) => {
+      ribbon.offset.x = (t * 0.019) % 1;
+    });
+    const signs = canvasTexture(256, 80, (g) => {
+      g.fillStyle = '#ffd375';
+      g.fillRect(0, 0, 256, 80);
+      g.fillStyle = '#231c40';
+      g.font = '900 46px sans-serif';
+      g.textAlign = 'center';
+      g.fillText('GO! GO!', 128, 57);
+    });
+    const fans = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(1.5, 0.46),
+      new THREE.MeshBasicMaterial({ map: signs }),
+      4,
+    );
+    const mat = new THREE.Matrix4();
+    animated.push((t) => {
+      for (let i = 0; i < 4; i++) {
+        mat.makeRotationZ(0.09 * Math.sin(1.9 * t + i));
+        mat.setPosition((i - 1.5) * 4.7, 1.7 + 0.12 * Math.sin(t * 2.6 + i * 4), -14.6);
+        fans.setMatrixAt(i, mat);
+      }
+      fans.instanceMatrix.needsUpdate = true;
+    });
+    fans.frustumCulled = false;
+    scenery.add(fans);
   }
   b.build(scenery);
   const dimmed: [THREE.Color, THREE.Color][] = [];

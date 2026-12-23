@@ -102,9 +102,10 @@ export function buildCourt(def: ArenaDef): THREE.Group {
   mesh.wrapS = mesh.wrapT = THREE.RepeatWrapping;
   mesh.repeat.set(60, 7);
   const net = new THREE.Mesh(
-    new THREE.PlaneGeometry(halfW * 2 + 0.4, 1),
+    new THREE.PlaneGeometry(halfW * 2 + 0.4, 1, 48, 8),
     new THREE.MeshBasicMaterial({ map: mesh, transparent: true, side: THREE.DoubleSide, depthWrite: false }),
   );
+  net.name = 'weave';
   net.position.set(0, netH - 0.5, 0);
   const netGroup = new THREE.Group();
   netGroup.name = 'net';

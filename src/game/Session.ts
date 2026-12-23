@@ -1,3 +1,4 @@
+import { Report } from './Report';
 import { observeMatch } from './MatchAnalysis';
 import { startContest, servingDrill, type ContestMode } from './Contest';
 import { Duel } from './Duel';
@@ -45,6 +46,7 @@ export interface SessionHooks {
 export class Session {
   readonly match: Match;
   readonly bench: Bench;
+  readonly report: Report;
   readonly view: GameView;
   hud: Hud | null;
   private colors: [string, string];
@@ -76,7 +78,7 @@ export class Session {
       bestOf: config.bestOf,
       target: config.target,
       cap: config.cap,
-      human: opts.human && config.challenge !== 'Coach',
+      human: opts.human && config.challenge !== 'Coach' && config.fixture?.path !== 'Coach',
       switchMode: s.settings.switchMode,
       seed: config.daily?.seed ?? opts.seed ?? (Math.random() * 1e9) | 0,
       firstServe: config.daily
@@ -101,6 +103,27 @@ export class Session {
     });
     const m = this.match;
     const mode = config.challenge;
+    m.celebrate = s.club.records.celebrate || 0;
+    if (
+      opts.human &&
+      !training &&
+      !config.daily &&
+      config.kind !== 'tutorial' &&
+      mode !== 'Local Duel' &&
+      !m.beach
+    )
+      m.plan = s.club.records.strategy || 0;
+    if (mode === 'Legend Matches') {
+      m.rules.points = [5 - (config.stage ?? 0), 6];
+      m.teams[0].record.maxDeficit = 1 + (config.stage ?? 0);
+    }
+    if (mode === 'Local Co-op') {
+      this.duel = new Duel(true);
+      m.secondId = m.hero === 0 ? 3 : 0;
+      m.control.fixed = true;
+      m.control.playerId = m.hero;
+    }
+    if (m.beach && opts.human) m.breeze = [-0.5, 0.7, -1][config.stage ?? 0] ?? 0.5;
     if (mode === 'Comeback') {
       m.rules.points = [10, 20];
       m.teams[0].record.maxDeficit = 10;
@@ -110,21 +133,25 @@ export class Session {
       m.secondId = m.rules.serving ? m.serverId : 6;
     }
     if (mode === 'Chaos') m.abilities.free = true;
-    if (mode === 'Player Career') {
+    if (mode === 'Player Career' || config.fixture?.path === 'My Player') {
       m.control.fixed = true;
       m.control.playerId = m.hero;
     }
     m.serveChallenge = opts.human && config.kind !== 'tutorial';
     m.jumpServe = mode === 'Local Duel' || training || !!config.daily || learnedJump(s);
-    if (config.opponent.boss && !m.beach) {
+    if (config.opponent.boss && !m.beach && !config.awayDraft) {
       const { hair, hairColor, skin } = captainLook(config.opponent);
       Object.assign(m.player(7), { hair, hairColor, skin, name: config.opponent.captain.name });
     }
     this.bench = new Bench(
       s,
       m,
-      opts.human && !config.draft && (config.kind === 'career' || config.kind === 'quick'),
+      opts.human &&
+        !config.draft &&
+        mode !== 'Local Duel' &&
+        (config.kind === 'career' || config.kind === 'quick'),
     );
+    this.report = new Report(m, () => this.bench.ids);
     if (config.draft) this.bench.ids = [...config.draft];
     m.strictServe = config.bestOf === 5;
     m.assist = config.daily
@@ -135,6 +162,7 @@ export class Session {
     const ball = cosmetic(s.cosmetics.ball);
     this.view = new GameView(deps.renderer, m, deps.timeScale, {
       arena: config.arena,
+      beachStage: config.stage,
       reserves:
         config.daily || m.beach ? [] : [...new Set([...trainees(s), ...bench(s)])].slice(0, 4).map(nameOf),
       boss:
@@ -154,8 +182,27 @@ export class Session {
       this.tutorial = new Tutorial(m, deps.timeScale, (text) => this.hud?.banner(text, 'good', 1.2));
     if (hooks) {
       audio.setMusic('match');
+      if (m.beach && m.breeze)
+        this.hud?.banner(
+          (['Sunset', 'Island', 'City'][config.stage ?? 0] ?? 'Beach') +
+            ' · Wind ' +
+            (m.breeze > 0 ? '→' : '←') +
+            ' · Aim upwind',
+          'tip',
+          2,
+        );
+      if (mode === 'Local Co-op')
+        this.hud?.banner(
+          'Gold · ' + m.player(m.hero).name + '   /   Mint · ' + m.player(m.secondId).name,
+          'tip',
+          2,
+        );
       if (this.view.entrance) {
-        this.hud?.banner('BOSS · ' + config.opponent.name, 'hot', 2);
+        this.hud?.banner(
+          m.player(m.hero).name + ' vs ' + config.opponent.captain.name + ' · Tap to skip',
+          'hot',
+          2,
+        );
         this.view.arena.excite(1);
         audio.play('gong');
       }
@@ -176,10 +223,13 @@ export class Session {
 
   private listen(): void {
     const m = this.match;
+    m.events.on('contact', (e) => {
+      if (!e.team && !e.lob && m.combo[0] === 3) this.hud?.banner('PERFECT COMBO · +10%', 'good', 1);
+    });
     observeMatch(m, this.analysis, !!this.duel || !!this.tutorial);
     m.events.on('serveReady', () => {
       this.replayIn = -1;
-      this.bench.replaceExhausted();
+      if (!this.config.draft) this.bench.replaceExhausted();
     });
     bindFeedback(this, this.deps.save, !!this.hooks);
     m.events.on('point', (e) => {
@@ -230,6 +280,13 @@ export class Session {
         m.rules.serving === 0
       )
         this.hud?.banner('Learn Jump Serve in Team → Training → Gym', 'tip', 2);
+      if (this.view.faceTime > 0) {
+        if (f.actionPressed || f.jumpPressed) {
+          this.view.faceTime = 0;
+          this.view.director.release();
+        }
+        return;
+      }
       if (this.view.entrance) {
         if (f.actionPressed) this.view.entrance = 0;
         return;
@@ -298,7 +355,7 @@ export class Session {
     if (settings.calm) this.view.cinematics.reset();
     this.view.director.calm = this.view.screen.calm = settings.calm;
     this.view.cinematics.mode = settings.calm || this.tutorial ? 'off' : settings.cinematics;
-    this.view.setCamera(this.duel ? 'side' : this.deps.save.settings.camera);
+    this.view.setCamera(this.config.challenge === 'Local Duel' ? 'side' : this.deps.save.settings.camera);
     this.match.control.mode = this.deps.save.settings.switchMode;
     if (this.hud) document.getElementById('ui')?.replaceChildren(this.hud.root);
   }

@@ -19,7 +19,7 @@ export class Duel {
     this.held.clear();
     this.edges = [];
   };
-  constructor() {
+  constructor(private cooperative = false) {
     window.addEventListener('keydown', this.down);
     window.addEventListener('keyup', this.up);
     window.addEventListener('blur', this.clear);
@@ -27,11 +27,15 @@ export class Duel {
   commands(m: Match): Command[] {
     const old = m.player(m.secondId >= 0 ? m.secondId : 6);
     const want = m.phase === 'serve' && m.rules.serving === 1 ? m.serverId : m.brains[1].focusPlayer();
-    const id = want >= 6 && !old.pending && !(old.y && old.window) ? want : old.id;
+    const id = this.cooperative
+      ? m.secondId
+      : want >= 6 && !old.pending && !(old.y && old.window)
+        ? want
+        : old.id;
     m.secondId = id;
     const k = (code: string) => Number(this.held.has('Key' + code));
-    const dx = k('K') - k('I'),
-      dz = k('J') - k('L'),
+    const dx = this.cooperative ? k('L') - k('J') : k('K') - k('I'),
+      dz = this.cooperative ? k('K') - k('I') : k('J') - k('L'),
       length = Math.max(1, Math.hypot(dx, dz));
     const out: Command[] = [{ type: 'move', playerId: id, dx: dx / length, dz: dz / length }];
     for (const code of this.edges) {
@@ -41,7 +45,7 @@ export class Duel {
           type: 'action',
           playerId: id,
           phase: code === 'release' ? 'release' : 'press',
-          aim: { x: dx * 3.4, z: 5 + dz * 3 },
+          aim: { x: dx * 3.4, z: (this.cooperative ? -5 : 5) + dz * 3 },
         });
     }
     this.edges = [];

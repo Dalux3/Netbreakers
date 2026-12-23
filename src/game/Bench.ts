@@ -1,3 +1,5 @@
+import { identity } from './Identity';
+import { isFrontRow } from '../sim/Formation';
 import { HERO } from '../data/players';
 import type { SaveData } from '../save/SaveManager';
 import type { Match } from '../sim/Match';
@@ -7,6 +9,49 @@ import { availableSix, beachPair, fits, members, squad } from './Roster';
 /** Wechselpaare je Satz. Die Startaufstellung im Spielstand bleibt erhalten. */
 export class Bench {
   ids: string[];
+  liberoId = '';
+  private cover = '';
+  get liberoChoices() {
+    return squad(this.save).filter(
+      (id) =>
+        !this.ids.includes(id) &&
+        !this.starters.includes(id) &&
+        !this.pairsHas(id) &&
+        !unavailable(this.save, id) &&
+        id !== HERO,
+    );
+  }
+  private pairsHas(id: string) {
+    return [...this.pairs.values()].includes(id);
+  }
+  setLibero(id: string) {
+    if (!this.ready || this.liberoId || !this.liberoChoices.includes(id) || this.match.beach) return;
+    this.liberoId = id;
+    if (this.match.phase === 'serve') this.rotateLibero();
+  }
+  private rotateLibero() {
+    const m = this.match;
+    if (!this.liberoId) return;
+    const slot =
+      [2, 5].find((i) => !isFrontRow(m, m.player(i)) && i !== m.serverId && this.ids[i] !== HERO) ?? -1;
+    if (slot === m.libero && this.remaining(this.liberoId) > 0) return;
+    if (m.libero >= 0) {
+      const old = m.libero;
+      m.libero = -1;
+      this.ids[old] = this.cover;
+      this.cover = '';
+      this.refresh();
+      m.substitute(old, { ...members(this.save, this.ids).players[old], stats: m.player(old).stats });
+      return;
+    }
+    if (slot < 0 || this.remaining(this.liberoId) <= 0) return;
+    this.cover = this.ids[slot];
+    this.ids[slot] = this.liberoId;
+    m.libero = slot;
+    this.played.add(this.liberoId);
+    this.refresh();
+    m.substitute(slot, { ...members(this.save, this.ids).players[slot], stats: m.player(slot).stats });
+  }
   played = new Set<string>();
   breaks = 2;
   changes = 6;
@@ -30,6 +75,7 @@ export class Bench {
     if (fatigue) for (const id of squad(save)) this.energy.set(id, 100 - strain(save, id) * 0.4);
     for (const id of this.ids) if (!id.startsWith('academy-')) this.played.add(id);
     this.starters = [...this.ids];
+    if (fatigue && !match.beach) match.events.on('serveReady', () => this.rotateLibero());
     if (fatigue && !match.beach) {
       this.refresh();
       for (const id of squad(save)) this.chemistry[id] = chemistry(save, id, this.ids);
@@ -48,6 +94,7 @@ export class Bench {
               : ((2.3 + this.effort[slot] + Math.min(2, match.rallyTicks / 400)) *
                   (1 - (this.chemistry[id] ?? 0) * 0.001) *
                   (fits(id, slot) ? 1 : 1.35) *
+                  (match.player(slot).trait === 'Engine' ? 0.78 : 1) *
                   (id === HERO ? 0.72 : 1) *
                   (id === save.club.captain ? 0.94 : 1)) /
                 (1 + 0.04 * (save.fitness.stamina - 1));
@@ -62,7 +109,7 @@ export class Bench {
     match.events.on('setEnd', () => {
       this.breaks = 2;
       this.changes = 6;
-      this.starters = [...this.ids];
+      this.starters = this.ids.map((id, i) => (i === match.libero ? this.cover : id));
       this.pairs.clear();
       this.returned.clear();
     });
@@ -80,10 +127,25 @@ export class Bench {
 
   private refresh(): void {
     const team = members(this.save, this.ids);
+    const captain = team.players.some((x) => identity(x.name).trait === 'Captain');
     team.players.forEach((p, slot) => {
       const factor = 1 - Math.max(0, 50 - this.remaining(this.ids[slot])) * 0.009;
       for (const key of Object.keys(p.stats) as (keyof typeof p.stats)[]) p.stats[key] *= factor;
-      this.match.player(slot).stats = p.stats;
+      const actor = this.match.player(slot);
+      const profile = identity(p.name);
+      actor.scale = profile.height / 189;
+      actor.exhausted = this.remaining(this.ids[slot]) < 28;
+      actor.trait = profile.trait;
+      actor.leftHand = profile.left;
+      if (profile.trait === 'Wall') p.stats.jump += 1;
+      if (profile.trait === 'Genius') p.stats.setting += 2;
+      if (profile.trait === 'Acrobat') p.stats.reception += 2;
+      if (captain) p.stats.speed += 0.4;
+      if (slot === this.match.libero) {
+        p.stats.reception += 4;
+        p.stats.speed += 2;
+      }
+      actor.stats = p.stats;
     });
   }
 
@@ -104,6 +166,7 @@ export class Bench {
 
   choices(slot: number): string[] {
     if (
+      slot === this.match.libero ||
       !this.ready ||
       !this.changes ||
       !this.ids[slot] ||
@@ -115,6 +178,8 @@ export class Bench {
     return squad(this.save)
       .filter(
         (id) =>
+          id !== this.liberoId &&
+          id !== this.cover &&
           !unavailable(this.save, id) &&
           this.remaining(id) > 0 &&
           !this.ids.includes(id) &&
@@ -133,8 +198,8 @@ export class Bench {
     else this.pairs.set(slot, id);
     this.changes--;
     const team = members(this.save, this.ids);
-    this.match.substitute(slot, team.players[slot]);
     this.refresh();
+    this.match.substitute(slot, { ...team.players[slot], stats: this.match.player(slot).stats });
     return true;
   }
 }

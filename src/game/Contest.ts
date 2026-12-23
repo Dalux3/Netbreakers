@@ -1,13 +1,22 @@
 import type { Match } from '../sim/Match';
-export const contestModes = ['target', 'speed', 'sets', 'rally'] as const;
+export const contestModes = ['target', 'speed', 'sets', 'rally', 'block', 'rescue'] as const;
 export type ContestMode = (typeof contestModes)[number];
 export const contestLabels = {
+  block: 'Stuff blocks',
+  rescue: 'Dive saves',
   target: 'Targets',
   speed: 'Serve speed',
   sets: 'Perfect sets',
   rally: 'Rally record',
 };
-const legacyKeys = { target: 'Targets', speed: 'Serve speed', sets: 'Perfect sets', rally: 'Rally record' };
+const legacyKeys = {
+  block: 'Stuff blocks',
+  rescue: 'Dive saves',
+  target: 'Targets',
+  speed: 'Serve speed',
+  sets: 'Perfect sets',
+  rally: 'Rally record',
+};
 export const CONTEST_LENGTH = 10;
 export const servingDrill = (mode: ContestMode) => mode === 'speed' || mode === 'target';
 export function startContest(
@@ -28,7 +37,7 @@ export function startContest(
         ? 'Serve ' + lane
         : mode === 'speed'
           ? 'Fastest legal serve'
-          : mode === 'sets'
+          : mode === 'sets' || mode === 'block' || mode === 'rescue'
             ? label
             : 'Keep rally alive';
     hint(goal + ' · ' + n + '/' + CONTEST_LENGTH + ' · ' + score + (mode === 'speed' ? ' km/h' : ''));
@@ -39,8 +48,12 @@ export function startContest(
       started = true;
       update();
     }),
+    m.events.on('block', (e) => {
+      if (started && mode === 'block' && !e.team && e.stuff && m.isHuman(m.player(e.playerId))) score++;
+    }),
     m.events.on('contact', (e) => {
       if (!started || e.team || !m.isHuman(m.player(e.playerId))) return;
+      if (mode === 'rescue' && e.kind === 'bump' && m.player(e.playerId).anim === 'dive') score++;
       if (mode === 'sets' && e.kind === 'set' && e.quality === 'perfect') score++;
       if (!servingDrill(mode) || e.kind !== 'serve' || !m.pred.landsIn || m.pred.landZ >= 0) return;
       if (mode === 'speed') score = Math.max(score, Math.round(e.speed * 3.6));

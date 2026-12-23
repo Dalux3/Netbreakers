@@ -1,3 +1,5 @@
+import { clubhouse } from './Clubhouse';
+import { modes } from '../../game/Challenges';
 import { MENU_TEXT } from '../../data/texts';
 import type { App } from '../../game/App';
 import { contract, signContract } from '../../game/ClubGoals';
@@ -72,6 +74,7 @@ export function clubScreen(app: App): HTMLElement {
           ),
         )
       : h('p', 'help', MENU_TEXT.Club.sponsor),
+    clubhouse(app),
     h('h2', '', 'Club grounds'),
     h(
       'div',
@@ -83,6 +86,7 @@ export function clubScreen(app: App): HTMLElement {
           'section',
           'card',
           h('b', '', title + ' · ' + n + '/3'),
+          Object.assign(h('progress'), { value: n, max: 3 }),
           h('p', '', desc + ' per level'),
           button(
             n === 3 ? 'Max' : 'Upgrade · ' + cost,
@@ -115,7 +119,7 @@ export function clubScreen(app: App): HTMLElement {
       'div',
       'stages',
       ...Object.entries(club.records)
-        .filter(([name, n]) => n > 0 && !name.startsWith('Sponsor '))
+        .filter(([name, n]) => n > 0 && (Object.hasOwn(modes, name) || name.startsWith('contest.')))
         .map(([name, n]) => h('span', 'done', name + ' · ' + n)),
     ),
     button('Choose an event', () => app.go('quick'), 'small'),

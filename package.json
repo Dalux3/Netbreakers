@@ -14,6 +14,7 @@
     "format":"node tools/lint/node_modules/prettier/bin/prettier.cjs --write src tests scripts vite.config.ts index.html",
     "smoke": "npm run build:smoke && node scripts/smoke.mjs",
     "sim": "tsx scripts/sim.ts",
+    "check:season": "node scripts/check-season.mjs",
     "defense": "tsx scripts/defense.ts",
     "package": "npm run build && node scripts/package.mjs"
   },

@@ -27,6 +27,7 @@ export function thinkPlayer(brain: TeamBrain, p: Player, out: Command[]): void {
   let formation: FormationName = 'defense';
   if (plan.primary >= 0 || plan.kind === 'cover') formation = plan.kind === 'receive' ? 'receive' : 'attack';
   let spot = homeSpot(m, p, formation);
+  if (m.beach && !p.team && formation === 'defense' && m.beachCall) spot.x = -m.beachCall * 1.95;
   if (p.team === 1 && formation === 'defense' && !isFrontRow(m, p)) {
     spot.x = Math.max(-4, Math.min(4, spot.x + m.defenseShift));
     spot.z += m.shortCover;
@@ -135,10 +136,19 @@ function thinkBlock(brain: TeamBrain, p: Player, plan: Plan, out: Command[]): vo
   // Der nächste Blocker nimmt die Mitte, die anderen schliessen an
   const order = plan.blockers;
   const rank = order.indexOf(p.id);
-  const offset = rank <= 0 ? 0 : Math.sign(p.x - plan.blockX || 1) * rank * 0.85;
+  const offset =
+    order.length === 3
+      ? rank === 0
+        ? 0
+        : rank === 1
+          ? -0.82
+          : 0.82
+      : rank <= 0
+        ? 0
+        : Math.sign(p.x - plan.blockX || 1) * rank * 0.85;
   const x = plan.blockX + offset + plan.errX;
   move(p, x, side * 0.55, out);
-  if (rank > 1) return;
+  if (rank > 1 && order.length !== 3) return;
   const apex = Math.round((jumpVelocity(p.stats) / BALANCE.ball.gravity) * 60);
   const jumpAt = plan.blockTick + 7 - apex + plan.jumpError + rank * 2;
   if (m.tick >= jumpAt && m.tick < jumpAt + 8 && Math.abs(p.x - x) < 1.2 && Math.abs(p.z) < 1.5)

@@ -1,3 +1,4 @@
+import { identity } from './Identity';
 import { HERO, recruit, type StatKey } from '../data/players';
 import type { SaveData } from '../save/SaveManager';
 import { ECONOMY } from './Economy';
@@ -27,13 +28,15 @@ export function develop(
   const p = profile(s, id);
   const load = strain(s, id, now) + cost;
   const stats = id === HERO ? s.training : (s.roster.gains[id] ??= {});
-  const level = Math.floor((p.xp + xp) / 50) > Math.floor(p.xp / 50);
+  const potential = identity(recruit(id)?.name ?? 'Ace').potential;
+  const bonus = match && p.games % 5 === 4 ? potential - 14 : 0;
+  const level = Math.floor((p.xp + xp + bonus) / 50) > Math.floor(p.xp / 50);
   if (!match || level) {
     const cap = ECONOMY.maxStat - (recruit(id)?.stats[key] ?? 0);
     stats[key] = Math.min(cap, (stats[key] ?? 0) + 1);
   }
   s.club.players[id] = {
-    xp: p.xp + xp,
+    xp: p.xp + xp + bonus,
     load: load >= 100 ? 0 : load,
     at: now,
     out: load >= 100 ? now + injuryMs : 0,

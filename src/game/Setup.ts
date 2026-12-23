@@ -1,3 +1,4 @@
+import { badges, soles } from './Identity';
 import { ARENAS } from '../data/arenas';
 import { cosmetic } from '../data/cosmetics';
 import { LEAGUES } from '../data/leagues';
@@ -16,7 +17,12 @@ export type MatchKind = 'career' | 'quick' | 'training' | 'tutorial' | 'daily' |
 
 export interface MatchConfig {
   kind: MatchKind;
+  fixture?: { n: number; round: number; path: import('./Season').Path };
   challenge?:
+    | 'Local Co-op'
+    | 'Legend Matches'
+    | 'Beach Tour'
+    | 'King of the Court'
     | 'Golden Point'
     | 'Comeback'
     | 'Classic'
@@ -32,6 +38,7 @@ export interface MatchConfig {
   stage?: number;
   draw?: number[];
   draft?: string[];
+  awayDraft?: string[];
   tournament?: { league: number; round: number; season: number; name: string };
   daily?: { day: string; seed: number; pace: number };
   opponent: TeamDef;
@@ -85,6 +92,7 @@ export function sidesFor(s: SaveData, c: MatchConfig): [SideSetup, SideSetup] {
   if (c.kind === 'tutorial')
     home.loadout = { slots: ['powerSpike', null, 'rollingDig', null], levels: [1, 1, 1, 1] };
   const away = sideOf(c.opponent);
+  if (c.awayDraft) away.players = members(s, c.awayDraft).players;
   if (c.kind === 'tutorial') away.loadout = { slots: [null, null, null, null], levels: [1, 1, 1, 1] };
   if (c.challenge === 'Classic' || c.challenge === 'Local Duel') {
     for (const side of [home, away]) side.loadout = { slots: [null, null, null, null], levels: [1, 1, 1, 1] };
@@ -96,9 +104,10 @@ export function sidesFor(s: SaveData, c: MatchConfig): [SideSetup, SideSetup] {
 }
 
 export function kitsFor(s: SaveData, c: MatchConfig): [Kit, Kit] {
+  const custom = { shoe: soles[s.club.records.shoe || 0], badge: badges[s.club.records.badge || 0] };
   if (s.settings.contrast)
     return [
-      { primary: '#0664cf', secondary: '#ffffff' },
+      { ...custom, primary: '#0664cf', secondary: '#ffffff' },
       { primary: '#ffb000', secondary: '#171325' },
     ];
   const jersey = cosmetic(s.cosmetics.jersey);
@@ -115,7 +124,7 @@ export function kitsFor(s: SaveData, c: MatchConfig): [Kit, Kit] {
   const away =
     [c.opponent.primary, c.opponent.secondary, '#fff6ce', '#351442', '#e43b56'].find(different) ?? '#fdfcff';
   return [
-    { primary: home, secondary: jersey.b, hair: s.cosmetics.hair.split(':')[1] },
+    { ...custom, primary: home, secondary: jersey.b, hair: s.cosmetics.hair.split(':')[1] },
     {
       primary: away,
       secondary: c.opponent.boss
@@ -128,7 +137,11 @@ export function kitsFor(s: SaveData, c: MatchConfig): [Kit, Kit] {
 }
 
 export function formatFor(c: MatchConfig, format: SaveData['settings']['format']): MatchConfig {
-  return !c.challenge && !c.tournament && format === 'official' && (c.kind === 'career' || c.kind === 'quick')
+  return !c.fixture &&
+    !c.challenge &&
+    !c.tournament &&
+    format === 'official' &&
+    (c.kind === 'career' || c.kind === 'quick')
     ? { ...c, ...BALANCE.official, cap: Infinity }
     : c;
 }

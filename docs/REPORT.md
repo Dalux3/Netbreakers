@@ -1,3 +1,27 @@
+# SPIKE AWAKENING · Saison-Erweiterung vom 23.12.2026
+
+## Prüfstand
+
+- Browserlauf ohne Konsolenfehler und UI-Beanstandungen. Desktop 60 FPS, Hallen 58,2–59,9 FPS bei hoher Qualität, simulierte Handyansichten 57,5–59,9 FPS. 91–137 Draw Calls. Einzelne Frames über 50 ms. Ladezeit lokal 1,97 s.
+
+- TypeScript, ESLint, Prettier und 173 Tests in 23 Dateien bestanden.
+- [Bot-Vergleich](../smoke/sim.md) mit 1 164 Spielen, 13 von 13 Zielen, 5,56 Kontakten je Ballwechsel, 27,9 Prozent Fehlerpunkten und keinem Hänger. Alle 24 Fähigkeiten eingesetzt. Die stärkere Liga gewann 90,6 / 82,3 / 90,6 / 94,8 Prozent der Duelle. Das erfüllt das technische Minimum von 80 Prozent. Der letzte Übergang bleibt deutlich über dem gewünschten Bereich. Der Lauf verwendet die Standardtaktik.
+- Der Taktiktest zeigte eine zu grobe Flugzeitkorrektur bei Serve pressure. Die letzte Korrektur betrifft nur die Drucktaktiken. Für identische Ausgangslagen prüfen Regressionstests den Tempoeffekt, die Windrichtung, die Kombination und das Zuspiel.
+- Club-Test mit Tastatur und simuliertem Gamepad, Saisonwahl, Taktik, Bericht, Arcade-Modi und sechs Trainingswettbewerben bestanden. Ein weiterer Chromium-Test bestätigte gleichzeitige gegenläufige Eingaben der beiden Koop-Spieler und das Loslassen.
+- Der separate Saison-Test startete mit einem v4-Profil, simulierte im Browser eine vollständige Coach-Partie mit Libero und Serve pressure, öffnete ein Highlight und bestätigte nach dem Neuladen Spieltag zwei bei 375 Pixel Breite.
+- Das entpackte Spiel-ZIP ist rund 270 KB gross. Offline-Test bestanden. Die Vorschau lieferte denselben Einstieg wie der Produktions-Build.
+
+## Spieltest nach Priorität
+
+1. Unter Career → Season league die ersten zwei Runden selbst spielen. Verständlichkeit der Steuerung, Tagesziel, Pausenmenü und Libero prüfen.
+2. Unter Quick Match → Local Co-op zu zweit auf einer echten Tastatur spielen. Danach die Windbedingungen und drei Plätze der Beach Tour vergleichen.
+3. Nach einem langen Spiel Highlights, zwei Feldkarten, Matchball-Ton und die Kamera am Netz prüfen. Auf dem Handy Bildrate und Erreichbarkeit der Tasten erfassen.
+4. Den ersten Saisonwechsel mit einem Transfer durchspielen und die Schwierigkeit der höheren Ligen beurteilen.
+
+[Anleitung](CLUB_GUIDE.md) · [Grenzen](KNOWN_ISSUES.md)
+
+---
+
 # SPIKE AWAKENING · Spieltest vom 23.12.2026
 
 ## Was jetzt zu prüfen ist
@@ -7,7 +31,7 @@ Im [Spieltest](PLAYTEST.md) besonders auf den Einstieg, den Weg zu den Reserven 
 ## Lokale Messungen
 
 - Die 159 bisherigen Tests und zwei neue Tests für Trikotwechsel und Controller-Eingaben liefen in getrennten Läufen erfolgreich. Typecheck, ESLint und Prettier bestanden.
-- [Standardserie](../smoke/sim.md) mit 1 164 Spielen und [Boss-Serie](../smoke/sim-boss.md) mit 1 452 Spielen erfüllen jeweils alle 13 Vorgaben. Die Serien teilen sich Seeds. Keine Hänger. Die stärkere Liga gewinnt 90,6 / 81,3 / 90,6 / 91,7 Prozent der Vergleiche. Drei Übergänge liegen leicht über dem angestrebten Korridor. Der Endboss gewinnt im erweiterten Lauf 71,9 Prozent gegen Liga 5.
+- Die damalige Standardserie mit 1 164 Spielen und [Boss-Serie](../smoke/sim-boss.md) mit 1 452 Spielen erfüllen jeweils alle 13 Vorgaben. Die Serien teilen sich Seeds. Keine Hänger. Die stärkere Liga gewinnt 90,6 / 81,3 / 90,6 / 91,7 Prozent der Vergleiche. Drei Übergänge liegen leicht über dem angestrebten Korridor. Der Endboss gewinnt im erweiterten Lauf 71,9 Prozent gegen Liga 5.
 - [Abwehrvergleich](../smoke/defense.md) mit 96 Spielen pro Variante. Wall Up erzielt 365 statt 289 Blocks. Der geschätzte Vorsprung von 0,14 Punkten pro Spiel ist nicht belastbar.
 - Die erste Browserprüfung meldete zu kleine Schaltflächen. Unterseiten und Trainingsaktionen haben jetzt mindestens 48 Pixel Höhe. Die Trefferblende erhält die Teamfarben.
 

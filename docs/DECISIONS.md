@@ -1,5 +1,11 @@
 # Entscheidungen
 
+## 23.12.2026 · Saison neben der Tour
+
+Die Saison hat einen eigenen Spielplan. Die bisherige Tour bleibt der Weg zur Weltmeisterschaft. Dadurch bleiben Sterne und offene Pokalrunden erhalten. Resultate und Saisonwerte liegen im vorhandenen Zahlenverzeichnis des Spielstands. Ein festes Kreissystem erzeugt pro Spieltag zwei weitere Resultate aus Saison, Liga und Runde. Nur das eigene Spiel läuft in der vollständigen Simulation. Hilfsspiele und Neuaufrufe verändern den Tabellenstand nicht.
+
+Highlights halten höchstens drei kurze Ausschnitte im Arbeitsspeicher. Das Aussehen der damaligen Aufstellung wird pro Szene festgehalten. Der Libero ersetzt eine Mittelblockposition und belegt keinen regulären Wechsel. Die Story besteht aus kurzen Kapiteln, Rückspielen und Tabellenzielen. Im Transferfenster stammen die Angebote aus dem bereits trainierbaren Kaderpool.
+
 ## 23.12.2026 · Bedienung und Messung
 
 Die Menügruppen behalten die bisherigen Speicherstände und Unterseiten. Die Navigation nutzt die tatsächlich sichtbaren Bedienelemente. Für Abwehrvergleiche spielen beide Seiten dieselben Seeds. Die kleine Stichprobe im Standardbericht reicht für einzelne Fähigkeiten nicht aus. Deshalb zeigt erst der separate [Vergleich](../smoke/defense.md) die Punktdifferenzen mit Unsicherheitsbereich.

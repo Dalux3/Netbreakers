@@ -92,6 +92,8 @@ function resolve(
     m.launch(b.vx * 0.5, Math.max(0, b.vy) + 3, b.vz * 0.5);
   }
   b.z = (land === attacker ? away : own) * 0.14;
+  m.combo.fill(0);
+  m.liberoSet = false;
   m.touches.register(team, p.id, true);
   if (m.beach) m.touches.count = 1;
   if (land === attacker) m.touches.reset(attacker);

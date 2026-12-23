@@ -118,7 +118,9 @@ export function windowScale(m: Match, p: Player): number {
   const base = 1 + p.stats.reception * 0.012;
   const setup = p.y > 0 ? setupQuality(m, p) : undefined;
   const timing = setup === 'perfect' ? 1.22 : setup === 'ok' ? 0.92 : 1;
-  return base * timing * (m.isHuman(p) ? m.assist : 1);
+  const tactic = p.team ? 1 : m.plan === 2 && p.y === 0 ? 1.15 : m.plan === 3 && p.y > 0 ? 0.91 : 1;
+  const focus = p.trait === 'Clutch' && (m.rules.isSetPoint(0) || m.rules.isSetPoint(1)) ? 1.14 : 1;
+  return focus * tactic * base * timing * (m.isHuman(p) ? m.assist : 1);
 }
 
 export function qualityFor(errMs: number, scale: number): Quality | null {
@@ -176,6 +178,8 @@ export function runPending(m: Match): void {
     // Kontakt findet exakt am idealen Punkt statt
     Object.assign(m.ball, { x: pc.x, y: pc.y, z: pc.z });
     // Hinterfeldspieler darf nur von hinter der 3-m-Linie über Netzhöhe angreifen (FIVB 13.3.3)
+    if (pc.kind === 'spike' && aboveNet(pc.y) && (p.id === m.libero || (m.liberoSet && p.team === 0)))
+      return scorePoint(m, other(p.team), 'error', 'LIBERO ATTACK');
     if (pc.kind === 'spike' && !isFrontRow(m, p) && p.takeoff <= 3 && aboveNet(pc.y))
       return scorePoint(m, other(p.team), 'error', 'BACK-ROW ATTACK');
     performContact(m, p, pc, quality, pc.kind === 'spike' && pc.released && pc.runTick - pc.pressTick <= 8);

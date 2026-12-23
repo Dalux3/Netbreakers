@@ -20,7 +20,7 @@ export function observeMatch(
     attacks.push({ x: lane - 1, short: e.lob });
   });
   m.events.on('serveReady', () => {
-    if (!m.control.human || disableShifts || m.practice || m.beach || attacks.length < 3) return;
+    if (disableShifts || m.practice || m.beach || attacks.length < 3) return;
     const recent = attacks.slice(-5);
     const bias = recent.reduce((n, a) => n + a.x, 0) / recent.length;
     m.defenseShift = Math.abs(bias) >= 0.6 ? bias * 0.82 : 0;

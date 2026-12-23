@@ -98,6 +98,21 @@ try {
   assert.equal(await p.locator('.atlas-node').count(), 25);
   assert.equal(await p.locator('.bracket.world').count(), 0);
   await p.getByRole('button', { name: /Back/ }).click();
+  await click('Season league');
+  await shot('season');
+  assert.equal(await p.locator('.standings .standing').count(), 7);
+  await click('Coach');
+  await p.locator('.strategy select').selectOption('4');
+  await click('Play fixture');
+  await p.locator('.warmup').waitFor({ state: 'detached' });
+  assert.deepEqual(
+    await p.evaluate(() => {
+      const m = window.__debug.app.session.match;
+      return [m.plan, m.control.human, m.rules.target];
+    }),
+    [4, false, 11],
+  );
+  await go('career');
   await click('My club');
   await shot('grounds');
   await go('shop');
@@ -149,6 +164,10 @@ try {
   await shot('match');
   await p.setViewportSize({ width: 1366, height: 768 });
   for (const mode of [
+    'Local Co-op',
+    'Legend Matches',
+    'Beach Tour',
+    'King of the Court',
     'Golden Point',
     'Coach',
     'Comeback',
@@ -171,7 +190,7 @@ try {
       return [s.config.challenge, s.match.players.length, s.match.control.human, s.match.rules.target];
     });
     assert.equal(state[0], mode);
-    assert.equal(state[1], 12);
+    assert.equal(state[1], mode === 'Beach Tour' ? 4 : 12);
     assert.equal(state[2], mode !== 'Coach');
     if (mode === 'Golden Point') {
       assert.equal(state[3], 1);
@@ -193,9 +212,22 @@ try {
           .evaluate((row) => row.getBoundingClientRect().bottom <= innerHeight - 16),
       );
     }
+    if (mode === 'Golden Point') {
+      await click('Compare teams & highlights');
+      await shot('breakdown');
+      assert.equal(await p.locator('.heat').count(), 2);
+      await p.getByRole('button', { name: /Back/ }).click();
+    }
     console.log(mode);
   }
-  for (const name of ['Targets', 'Serve speed', 'Perfect sets', 'Rally record']) {
+  for (const name of [
+    'Targets',
+    'Serve speed',
+    'Perfect sets',
+    'Stuff blocks',
+    'Dive saves',
+    'Rally record',
+  ]) {
     await go('quick');
     console.log('Contest', name);
     await click(name);

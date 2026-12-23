@@ -32,8 +32,32 @@ export class PlayerAnimation {
         power: posed ? 1 : 0,
         style: view.cinematics.pose,
       });
+      if (!posed && m.beach && m.phase === 'serve' && !p.team && m.beachCall && p.id !== m.serverId) {
+        pose.aLx = 0.88;
+        pose.aLz = -0.22;
+        pose.fLz = m.beachCall * 0.95;
+      }
+      if (!posed && rig.look.leftHand && (a.anim === 'spike' || a.anim === 'serve')) {
+        [pose.aLx, pose.aRx] = [pose.aRx, pose.aLx];
+        [pose.aLz, pose.aRz] = [-pose.aRz, -pose.aLz];
+        [pose.fL, pose.fR] = [pose.fR, pose.fL];
+        [pose.fLz, pose.fRz] = [-pose.fRz, -pose.fLz];
+        pose.twist *= -1;
+      }
+      if (!posed && a.anim === 'cheer') {
+        const style = !p.team && m.celebrate ? m.celebrate - 1 : p.name.charCodeAt(0) % 3;
+        if (style === 0) {
+          pose.aLx = -0.6;
+          pose.aRx = -2.75 + 0.3 * Math.sin(time * 14);
+        }
+        if (style === 1) {
+          pose.aLz = 1.48;
+          pose.aRz = -1.48;
+          pose.twist = 0.19 * Math.sin(time * 7);
+        }
+      }
       // die Fähigkeiten-Pose schnappt trotz Zeitlupe sofort ein
-      if (view.entrance && p.team === 1) {
+      if (view.entrance) {
         pose.aRx = Math.sin(time * 11 + i);
         pose.lL = -pose.aRx * 0.65;
         pose.lR = -pose.lL;
@@ -83,7 +107,9 @@ export class PlayerAnimation {
                   ? 'teeth'
                   : a.anim === 'dive'
                     ? 'sweat'
-                    : face,
+                    : p.exhausted && a.anim === 'idle'
+                      ? 'sweat'
+                      : face,
       );
       let want = Math.atan2(frame.ball.x - a.x, frame.ball.z - a.z);
       // grundsätzlich zum Netz ausgerichtet, zum Ball hin leicht gedreht
@@ -105,7 +131,7 @@ export class PlayerAnimation {
       const stretch = air
         ? 1 + Math.max(-0.03, Math.min(0.04, a.vy * 0.012))
         : 1 - Math.sin((this.squash[i] / 0.18) * Math.PI) * 0.065;
-      const size = p.scale * 0.96;
+      const size = (replay ? rig.look.scale : p.scale) * 0.96;
       rig.root.scale.set(
         (size * (2 - stretch) + size) / 2,
         size * stretch,
@@ -114,10 +140,10 @@ export class PlayerAnimation {
       if (solo >= 0 && solo !== i) rig.root.scale.setScalar(0);
       if (star >= 0 && i !== star && Math.hypot(a.x - frame.actors[star].x, a.z - frame.actors[star].z) < 3.5)
         rig.root.scale.setScalar(0);
-      rig.root.position.set(a.x, a.y, a.z - (p.team ? 6 * (view.entrance / 2) ** 2 : 0));
+      rig.root.position.set(a.x, a.y, a.z + (p.team ? -6 : 6) * (view.entrance / 2) ** 2);
       rig.root.rotation.y = this.yaw[i];
       if (replay) {
-        if (replay.impact.playerId === i) replay.reach(rig, frame.ball);
+        if (replay.impact.playerId === i) replay.reach(rig, frame.ball, rig.look.leftHand);
         else if (replay.occludes(view.renderer.camera, i, new THREE.Vector3(a.x, a.y + 1.4, a.z)))
           rig.root.scale.setScalar(0);
       }

@@ -13,7 +13,7 @@ export function instruction(m: Match, input: Input) {
   const hit = input.touch ? 'HIT' : input.pad.active ? 'A' : key('Space');
   const jump = input.touch ? 'JUMP' : input.pad.active ? 'B' : key('ShiftLeft');
   if (m.phase === 'serve') {
-    if (m.secondId >= 0 && m.rules.serving) return 'P2 · Hold U · Release in gold';
+    if (m.secondId === m.serverId) return 'P2 · Hold U · Release in gold';
     if (m.rules.serving) return 'Receive · Watch the server';
     if (m.serverId !== p.id) return 'Team serve';
     if (m.serveCharge < 0) return 'Hold ' + hit + ' · Release in gold';

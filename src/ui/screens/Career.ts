@@ -1,3 +1,5 @@
+import { strategy } from './Strategy';
+import { seasonScreen } from './Season';
 import { MENU_TEXT } from '../../data/texts';
 import { GUIDES } from '../../data/guides';
 import { required } from '../../core/required';
@@ -220,6 +222,7 @@ export function careerScreen(app: App, league?: number): HTMLElement {
       'div',
       'row',
       button('Tour map', () => app.show(atlas(app)), 'small'),
+      button('Season league', () => app.show(seasonScreen(app)), 'small'),
       button('My club', () => app.show(clubScreen(app)), 'small'),
       button(
         'Continue',
@@ -275,6 +278,7 @@ export function careerScreen(app: App, league?: number): HTMLElement {
     () => app.go('menu'),
     s.coins,
     marker,
+
     h('h2', '', `${def.name} · ${ARENAS[def.arena].name} · Best of ${def.bestOf}`),
     h('div', 'grid path', ...cards),
     guide(app, 'map', GUIDES.map.title, GUIDES.map.steps),
@@ -329,6 +333,7 @@ export function preMatch(app: App, t: TeamDef): HTMLElement {
             : [],
         )
         .slice(0, 1),
+      strategy(app),
       h('p', '', moves.length ? `Moves: ${moves.join(' · ')}` : 'Moves: none'),
       h('p', '', `${ARENAS[config.arena].name} · Best of ${config.bestOf} · Sets to ${config.target}`),
       h(

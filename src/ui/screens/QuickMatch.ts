@@ -136,6 +136,11 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
                     'Draft',
                     () => redraw({}),
                     null,
+                    h(
+                      'p',
+                      'help',
+                      'Choose a player for each slot. The rival claims the other player from each pair.',
+                    ),
                     ...picks.map((pair, i) => {
                       const select = h(
                         'select',
@@ -151,7 +156,11 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
                     }),
                     button(
                       'Start draft',
-                      () => app.startMatch(challenge(mode, c.team, 0, undefined, ids)),
+                      () =>
+                        app.startMatch({
+                          ...challenge(mode, c.team, 0, undefined, ids),
+                          awayDraft: picks.map((pair, i) => pair.find((id) => id !== ids[i]) ?? 'aiko'),
+                        }),
                       'primary',
                     ),
                   ),

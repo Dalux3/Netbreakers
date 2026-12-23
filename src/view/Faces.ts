@@ -281,7 +281,7 @@ export function faceTexture(kind: Expression, variant = 0): THREE.CanvasTexture 
   return t;
 }
 
-export function numberTexture(num: number, color: string): THREE.CanvasTexture {
+export function numberTexture(num: number, color: string, badge?: string): THREE.CanvasTexture {
   return canvasTexture(128, 128, (g) => {
     for (const x of [6, 116]) {
       g.fillStyle = color;
@@ -298,5 +298,9 @@ export function numberTexture(num: number, color: string): THREE.CanvasTexture {
     g.strokeText(String(num), 62, 68);
     g.fillStyle = color;
     g.fillText(String(num), 62, 68);
+    if (badge) {
+      g.font = 'bold 20px sans-serif';
+      g.fillText(badge, 99, 15);
+    }
   });
 }

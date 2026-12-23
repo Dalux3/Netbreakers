@@ -75,7 +75,7 @@ export class Replay {
     return local.z > -1.85 && Math.abs(local.x) < 1.1;
   }
 
-  reach(rig: Rig, ball: Frame['ball']): void {
+  reach(rig: Rig, ball: Frame['ball'], left = false): void {
     const weight = 1 - MathUtils.smoothstep(Math.abs(this.index - this.hit), 0, 4);
     if (!weight) return;
     const { spine, armR, foreR, armL, foreL } = rig.joints;
@@ -85,7 +85,9 @@ export class Replay {
           [armR, foreR],
           [armL, foreL],
         ] as const)
-      : ([[armR, foreR]] as const)) {
+      : left
+        ? ([[armL, foreL]] as const)
+        : ([[armR, foreR]] as const)) {
       const direction = target.clone().sub(arm.position);
       if (this.impact.block) direction.x += Math.sign(arm.position.x) * 0.13;
       const extended = arm.quaternion
@@ -124,6 +126,15 @@ export class Replay {
       camera.lookAt(target);
       camera.rotateZ(-0.15 + 0.23 * u);
     } else {
+      if (this.impact.perfect && !this.impact.block) {
+        const floor = this.frames[end].ball;
+        eye.set(floor.x * 0.7 + side * 1.2, 1.54, floor.z - side * 2.9);
+        camera.fov = portrait ? 71 : 58;
+        camera.lookAt(ball);
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        return frame;
+      }
       // Gegenschuss knapp über dem Boden, fest an der Landestelle verankert.
       const floor = this.frames[end].ball;
       const u = MathUtils.smoothstep(this.t, CUT, DURATION);

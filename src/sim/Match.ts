@@ -67,6 +67,13 @@ export interface LastShot {
 }
 
 export class Match {
+  plan = 0;
+  celebrate = 0;
+  beachCall = 0;
+  libero = -1;
+  liberoSet = false;
+  combo = [0, 0];
+  breeze = 0;
   secondId = -1;
   defenseShift = 0;
   shortCover = 0;

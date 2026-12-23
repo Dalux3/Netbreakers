@@ -2,15 +2,15 @@
 | Kennzahl | Wert | Ziel | ok |
 |---|---|---|---|
 | Liga 2 schlägt Liga 1 | 90.6 % | ≥ 80 % | ja |
-| Liga 3 schlägt Liga 2 | 81.3 % | ≥ 80 % | ja |
+| Liga 3 schlägt Liga 2 | 82.3 % | ≥ 80 % | ja |
 | Liga 4 schlägt Liga 3 | 90.6 % | ≥ 80 % | ja |
-| Liga 5 schlägt Liga 4 | 91.7 % | ≥ 80 % | ja |
-| Boss Liga 1 schlägt eigene Liga | 79.2 % | ≥ 65 % | ja |
+| Liga 5 schlägt Liga 4 | 94.8 % | ≥ 80 % | ja |
+| Boss Liga 1 schlägt eigene Liga | 80.2 % | ≥ 65 % | ja |
 | Boss Liga 2 schlägt eigene Liga | 87.5 % | ≥ 65 % | ja |
-| Boss Liga 3 schlägt eigene Liga | 93.8 % | ≥ 65 % | ja |
-| Boss Liga 4 schlägt eigene Liga | 83.3 % | ≥ 65 % | ja |
-| Boss Liga 5 schlägt eigene Liga | 72.9 % | ≥ 65 % | ja |
-| Kontakte je Ballwechsel | 5.57 | 3–8 | ja |
+| Boss Liga 3 schlägt eigene Liga | 94.8 % | ≥ 65 % | ja |
+| Boss Liga 4 schlägt eigene Liga | 86.5 % | ≥ 65 % | ja |
+| Boss Liga 5 schlägt eigene Liga | 75.0 % | ≥ 65 % | ja |
+| Kontakte je Ballwechsel | 5.56 | 3–8 | ja |
 | Punkte durch Fehler | 27.9 % | 20–45 % | ja |
 | Hängende Matches / Ballwechsel | 0 | 0 | ja |
 | Jede Fähigkeit wird eingesetzt | 24/24 | 24/24 | ja |
@@ -23,19 +23,19 @@
 | L2 Granite Golems vs L1 Brookside Badgers | 24 | 95.8 % |
 | L2 Velvet Vipers vs L1 Lakeview Otters | 24 | 87.5 % |
 | L3 Neon Phantoms vs L2 Harbor Sharks | 24 | 79.2 % |
-| L3 Crimson Tides vs L2 Sunvale Comets | 24 | 66.7 % |
+| L3 Crimson Tides vs L2 Sunvale Comets | 24 | 70.8 % |
 | L3 Jade Tigers vs L2 Granite Golems | 24 | 83.3 % |
 | L3 Frost Giants vs L2 Velvet Vipers | 24 | 95.8 % |
-| L4 Eclipse Order vs L3 Neon Phantoms | 24 | 100.0 % |
-| L4 Storm Riders vs L3 Crimson Tides | 24 | 87.5 % |
-| L4 Golden Lions vs L3 Jade Tigers | 24 | 83.3 % |
-| L4 Shadow Monks vs L3 Frost Giants | 24 | 91.7 % |
-| L5 Void Walkers vs L4 Eclipse Order | 24 | 95.8 % |
+| L4 Eclipse Order vs L3 Neon Phantoms | 24 | 95.8 % |
+| L4 Storm Riders vs L3 Crimson Tides | 24 | 91.7 % |
+| L4 Golden Lions vs L3 Jade Tigers | 24 | 87.5 % |
+| L4 Shadow Monks vs L3 Frost Giants | 24 | 87.5 % |
+| L5 Void Walkers vs L4 Eclipse Order | 24 | 91.7 % |
 | L5 Solar Kings vs L4 Storm Riders | 24 | 91.7 % |
 | L5 Mythic Stags vs L4 Golden Lions | 24 | 100.0 % |
-| L5 Astral Knights vs L4 Shadow Monks | 24 | 79.2 % |
+| L5 Astral Knights vs L4 Shadow Monks | 24 | 95.8 % |
 | Boss Ironwood Rhinos vs Pinecrest Pandas | 24 | 87.5 % |
-| Boss Ironwood Rhinos vs Maple Hornets | 24 | 66.7 % |
+| Boss Ironwood Rhinos vs Maple Hornets | 24 | 70.8 % |
 | Boss Ironwood Rhinos vs Brookside Badgers | 24 | 87.5 % |
 | Boss Ironwood Rhinos vs Lakeview Otters | 24 | 75.0 % |
 | Boss Northgate Wolves vs Harbor Sharks | 24 | 100.0 % |
@@ -43,17 +43,17 @@
 | Boss Northgate Wolves vs Granite Golems | 24 | 79.2 % |
 | Boss Northgate Wolves vs Velvet Vipers | 24 | 75.0 % |
 | Boss Skyreach Titans vs Neon Phantoms | 24 | 100.0 % |
-| Boss Skyreach Titans vs Crimson Tides | 24 | 87.5 % |
+| Boss Skyreach Titans vs Crimson Tides | 24 | 91.7 % |
 | Boss Skyreach Titans vs Jade Tigers | 24 | 95.8 % |
 | Boss Skyreach Titans vs Frost Giants | 24 | 91.7 % |
 | Boss Dragon Gate Academy vs Eclipse Order | 24 | 100.0 % |
 | Boss Dragon Gate Academy vs Storm Riders | 24 | 75.0 % |
-| Boss Dragon Gate Academy vs Golden Lions | 24 | 91.7 % |
-| Boss Dragon Gate Academy vs Shadow Monks | 24 | 66.7 % |
-| Boss The Immortals vs Void Walkers | 24 | 70.8 % |
-| Boss The Immortals vs Solar Kings | 24 | 91.7 % |
-| Boss The Immortals vs Mythic Stags | 24 | 33.3 % |
-| Boss The Immortals vs Astral Knights | 24 | 95.8 % |
+| Boss Dragon Gate Academy vs Golden Lions | 24 | 87.5 % |
+| Boss Dragon Gate Academy vs Shadow Monks | 24 | 83.3 % |
+| Boss The Immortals vs Void Walkers | 24 | 75.0 % |
+| Boss The Immortals vs Solar Kings | 24 | 95.8 % |
+| Boss The Immortals vs Mythic Stags | 24 | 45.8 % |
+| Boss The Immortals vs Astral Knights | 24 | 83.3 % |
 | Ø Match-Dauer (Spielminuten) |  | 4.0 |
 
 ### Fähigkeiten (Δ erst ab 96 Spielen je Fähigkeit, siehe separate Abwehrmessung)
@@ -61,24 +61,24 @@
 |---|---|---|---|
 | powerSpike | 84 | 47 | – |
 | jumpFloat | 38 | 14 | – |
-| quickSet | 86 | 59 | – |
+| quickSet | 85 | 59 | – |
 | rollingDig | 75 | 0 | – |
-| wallUp | 31 | 0 | – |
-| thunderServe | 45 | 15 | – |
+| wallUp | 29 | 0 | – |
+| thunderServe | 43 | 14 | – |
 | spiralShot | 76 | 24 | – |
-| feintStrike | 70 | 34 | – |
+| feintStrike | 67 | 36 | – |
 | mirrorStep | 50 | 0 | – |
-| ironPalms | 40 | 0 | – |
+| ironPalms | 37 | 0 | – |
 | meteorServe | 73 | 39 | – |
-| phantomSpike | 48 | 31 | – |
-| gravitySet | 105 | 35 | – |
+| phantomSpike | 47 | 29 | – |
+| gravitySet | 104 | 34 | – |
 | guardianAura | 46 | 0 | – |
-| skyFortress | 43 | 0 | – |
-| dragonSpike | 43 | 26 | – |
-| stormServe | 32 | 10 | – |
-| timeStopSet | 45 | 34 | – |
+| skyFortress | 41 | 0 | – |
+| dragonSpike | 42 | 26 | – |
+| stormServe | 32 | 9 | – |
+| timeStopSet | 44 | 34 | – |
 | absoluteReceive | 47 | 0 | – |
-| deadSerious | 20 | 9 | – |
+| deadSerious | 20 | 11 | – |
 | heavenlyAscent | 19 | 19 | – |
 | blackHole | 15 | 3 | – |
 | awakenedSpirit | 18 | 10 | – |

@@ -31,6 +31,8 @@ export function serveSpot(m: Match, p: Player): Point2 {
 export function startServe(m: Match): void {
   m.phase = 'serve';
   m.blockerId = -1;
+  m.combo.fill(0);
+  m.liberoSet = false;
   m.blockLean = m.toolSide = 0;
   m.phaseT = 0;
   m.serveCharge = -1;

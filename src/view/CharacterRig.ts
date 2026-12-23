@@ -28,6 +28,9 @@ export interface Look {
   /** Muskelmasse (1 = normal) */
   bulk?: number;
   identity?: string;
+  leftHand?: boolean;
+  shoe?: string;
+  badge?: string;
 }
 
 export type JointName =
@@ -69,7 +72,7 @@ export class Rig {
   private faceType = 0;
   private expression: Expression = 'neutral';
 
-  constructor(look: Look) {
+  constructor(readonly look: Look) {
     const bulk = Math.min(1.08, look.bulk ?? 1);
     const seed = Array.from(look.identity ?? look.hair + look.skin).reduce(
       (n, c) => (n * 31 + c.charCodeAt(0)) >>> 0,
@@ -148,7 +151,13 @@ export class Rig {
       const arm = joint(`arm${side}`, spine, s * 0.334, 0.52);
       part(arm, 'upperArm', look.skin, bulk * 0.84);
       const fore = joint(`fore${side}`, arm, 0, -0.34);
-      part(fore, 'forearm', look.skin, bulk * 0.88);
+      const sleeve = seed % 3 === 0 && side === 'R';
+      part(fore, 'forearm', sleeve ? look.shorts : look.skin, bulk * 0.88);
+      if (seed % 2 === 0 || sleeve) {
+        const tape = part(fore, 'forearm', sleeve ? look.trim : '#eee9db', bulk * 0.94);
+        tape.position.y = -0.157;
+        tape.scale.y *= 0.19;
+      }
       part(fore, 'fist', look.skin, 0.85);
       const thumb = part(fore, 'fist', look.skin);
       thumb.scale.set(0.4, 0.55, 0.45);
@@ -168,7 +177,7 @@ export class Rig {
       const shin = joint(`shin${side}`, leg, 0, -0.45);
       part(shin, 'shin', look.skin, bulk);
       part(shin, 'kneepad', look.trim, bulk * 1.08);
-      part(shin, 'shoe', '#f2f2f2');
+      part(shin, 'shoe', look.shoe ?? (seed % 4 === 0 ? look.trim : '#f2f2f2'));
     }
     const facePatch = loft(SHAPES.head, 16, 12, {
       arc: [-1.05, 1.05],
@@ -189,7 +198,10 @@ export class Rig {
     const front = loft(SHAPES.torso, 8, 8, { arc: [-0.55, 0.55], height: [0.24, 0.43], lift: 0.012 });
     const numbers = new THREE.Mesh(
       required(mergeGeometries([back, front]), 'merged geometry'),
-      new THREE.MeshBasicMaterial({ map: numberTexture(look.number, look.trim), transparent: true }),
+      new THREE.MeshBasicMaterial({
+        map: numberTexture(look.number, look.trim, look.badge),
+        transparent: true,
+      }),
     );
     numbers.scale.set(bulk, 1, bulk);
     spine.add(numbers);

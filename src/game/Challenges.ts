@@ -5,12 +5,17 @@ import { careerConfig, type MatchConfig } from './Setup';
 
 export type Challenge = NonNullable<MatchConfig['challenge']>;
 export const modes: Record<Challenge, string> = {
+  'Local Co-op':
+    'Play together. Gold controls Ace. Mint controls the setter or opposite with IJKL, U to hit and O to jump. Teammates handle their own serves.',
+  'Legend Matches': 'Three escapes. Save match point against three captains, then win by two.',
+  'King of the Court': 'Hold the court through five increasingly difficult divisions.',
+  'Beach Tour': 'Win three sand matches in changing crosswinds.',
   'Golden Point': 'One rally. Winner takes all.',
   Comeback: 'Start 10–20 down. Reach 25 and win by two.',
   Classic: 'Play without special moves on either team.',
   Survival: 'Five points per stage. Beat all 25 teams in order.',
   'Boss Rush': 'Five captains. One defeat ends the run.',
-  Draft: 'Pick five specialists on loan. Play to seven.',
+  Draft: 'Pick one of each pair. Your rival takes the other. Play to seven.',
   Rookies: 'Use your original six against the selected opponent.',
   Coach: 'Watch your team play. Pause before a serve to change the lineup.',
   'Player Career': 'Control your own slot. Teammates take care of their own serves.',
@@ -28,13 +33,19 @@ export function challenge(
   draft?: string[],
 ): MatchConfig {
   const index =
-    mode === 'Boss Rush'
-      ? stage * 5 + 4
-      : mode === 'Survival'
-        ? stage
-        : mode === 'Cup'
-          ? required(draw, 'draw')[stage]
-          : team;
+    mode === 'Beach Tour'
+      ? stage * 5
+      : mode === 'Legend Matches'
+        ? stage * 5 + 4
+        : mode === 'King of the Court'
+          ? stage * 5 + 2
+          : mode === 'Boss Rush'
+            ? stage * 5 + 4
+            : mode === 'Survival'
+              ? stage
+              : mode === 'Cup'
+                ? required(draw, 'draw')[stage]
+                : team;
   const target =
     mode === 'Golden Point'
       ? 1
@@ -47,7 +58,8 @@ export function challenge(
             : 7;
   return {
     ...careerConfig(TEAMS[index]),
-    kind: 'quick',
+    kind: mode === 'Beach Tour' ? 'beach' : 'quick',
+    arena: mode === 'Beach Tour' ? 'beach' : careerConfig(TEAMS[index]).arena,
     target,
     cap: target === 1 ? 1 : Infinity,
     bestOf: 1,
@@ -61,13 +73,17 @@ export function challenge(
 export function nextStage(c: MatchConfig) {
   const next = (c.stage ?? 0) + 1;
   const end =
-    c.challenge === 'Boss Rush'
-      ? 5
-      : c.challenge === 'Survival'
-        ? TEAMS.length
-        : c.challenge === 'Cup'
-          ? required(c.draw, 'c.draw').length
-          : 0;
+    c.challenge === 'Legend Matches' || c.challenge === 'Beach Tour'
+      ? 3
+      : c.challenge === 'King of the Court'
+        ? 5
+        : c.challenge === 'Boss Rush'
+          ? 5
+          : c.challenge === 'Survival'
+            ? TEAMS.length
+            : c.challenge === 'Cup'
+              ? required(c.draw, 'c.draw').length
+              : 0;
   return next < end ? challenge(required(c.challenge, 'c.challenge'), 0, next, c.draw) : null;
 }
 

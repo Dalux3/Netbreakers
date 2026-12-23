@@ -23,6 +23,7 @@ export interface Shot {
   apex: number;
   /** ... oder flacher Schlag mit Tempo (apex = 0) */
   speed: number;
+  pressure?: boolean;
   /** false: Ball darf im Netz hängen bleiben */
   clearNet: boolean;
   lob: boolean;
@@ -66,7 +67,20 @@ export function fire(m: Match, s: Shot): void {
     let t = Math.max(0.12, Math.hypot(tx - b.x, s.ty - b.y, tz - b.z) / s.speed);
     for (let i = 0; i < 24; i++) {
       const v = solveVelocity(b.x, b.y, b.z, tx, s.ty, tz, t);
-      if (!s.clearNet || netHeightOf(b.y, b.z, v) > NET + B.radius + 0.1) return v;
+      if (!s.clearNet) return v;
+      const clearance = NET + B.radius + (s.pressure ? 0.055 : 0.1);
+      if (netHeightOf(b.y, b.z, v) > clearance) {
+        if (!s.pressure || !i) return v;
+        // Die groben Zeitschritte können den Tempobonus überkompensieren.
+        // Zwischen der letzten zu flachen und der ersten sicheren Bahn suchen.
+        let low = t / 1.09;
+        for (let pass = 0; pass < 9; pass++) {
+          const mid = (low + t) / 2;
+          if (netHeightOf(b.y, b.z, solveVelocity(b.x, b.y, b.z, tx, s.ty, tz, mid)) > clearance) t = mid;
+          else low = mid;
+        }
+        return solveVelocity(b.x, b.y, b.z, tx, s.ty, tz, t);
+      }
       t *= 1.09;
     }
     return solveVelocity(b.x, b.y, b.z, tx, s.ty, tz, t);
@@ -143,6 +157,7 @@ export function performContact(
   else if (pc.kind === 'set') s = setShot(m, p, pc.aim, quality);
   else ({ s, shanked } = bumpShot(m, p, pc.aim, quality, before, incoming));
 
+  m.liberoSet = p.id === m.libero && pc.kind === 'set' && Math.abs(p.z) <= 3;
   // Am äusseren Zielrand bewusst über die Hände ins Aus spielen.
   m.toolSide =
     m.isHuman(p) && pc.kind === 'spike' && !lob && pc.aim && Math.abs(pc.aim.x) >= BALANCE.tactics.edge
@@ -166,6 +181,38 @@ export function performContact(
 
 /** Gemeinsamer Teil für alle Abschläge (auch Aufschlag) */
 function finishContact(m: Match, p: Player, s: Shot, shanked: boolean): void {
+  const team = p.team;
+  const chain = m.combo[team];
+  m.combo[other(team)] = 0;
+  m.combo[team] =
+    s.quality !== 'perfect'
+      ? 0
+      : s.kind === 'bump'
+        ? 1
+        : s.kind === 'set' && chain === 1
+          ? 2
+          : s.kind === 'spike' && chain === 2
+            ? 3
+            : 0;
+  if (s.kind === 'spike' && !s.lob) {
+    if (m.combo[team] === 3) s.speed *= 1.1;
+    if (!team && m.plan === 1) {
+      s.pressure = true;
+      s.speed *= 1.1;
+      if (s.quality === 'ok') s.tz -= 1.15;
+    }
+    if (!team && m.plan === 2) s.speed *= 0.91;
+    if (m.isHuman(p) && s.quality === 'perfect') {
+      s.spinX = sign(team) * 5;
+      s.spinY = (p.leftHand ? -1 : 1) * 0.8;
+    }
+  }
+  if (!team && s.kind === 'serve' && m.plan === 5) {
+    s.pressure = true;
+    s.speed *= 1.12;
+    if (s.quality !== 'perfect') s.tz -= s.quality === 'ok' ? 1.8 : 0.65;
+  }
+  if (m.beach && m.breeze && s.kind !== 'bump') s.tx += m.breeze * (s.apex ? 0.52 : 0.24);
   if (!shanked) m.abilities.onContact(p, s);
   fire(m, s);
   m.rallyContacts++;
@@ -246,7 +293,7 @@ function setShot(m: Match, p: Player, aim: Point2 | null, q: Quality): Shot {
   const spot = SET_SPOTS[choice.option];
   const t = toWorld(p.team, spot.lx * (m.beach ? 0.58 : 1), spot.depth);
   const s = shot('set', q, t.x, 2.95, t.z);
-  s.apex = spot.apex;
+  s.apex = spot.apex - (!p.team && m.plan === 3 ? 0.36 : 0);
   s.clearNet = false;
   scatter(m, s, BALANCE.error.set[q] * statFactor(p.stats.setting));
   s.tz = sign(p.team) * Math.max(0.45, s.tz * sign(p.team));
@@ -284,7 +331,14 @@ function spikeShot(m: Match, p: Player, aim: Point2 | null, q: Quality, lob: boo
   }
   if (m.momentum.awake[p.team]) s.speed *= BALANCE.momentum.spike;
   if (m.abilities.isAwakened(p.team)) s.speed *= 1.5;
-  scatter(m, s, BALANCE.error.spike[q] * statFactor(stats.power) * (!lob && setup === 'perfect' ? 0.8 : 1));
+  scatter(
+    m,
+    s,
+    BALANCE.error.spike[q] *
+      (p.trait === 'Sniper' ? 0.72 : 1) *
+      statFactor(stats.power) *
+      (!lob && setup === 'perfect' ? 0.8 : 1),
+  );
   if (lob) {
     s.lob = true;
     s.apex = Math.max(NET + 1.25, m.ball.y + 0.3);

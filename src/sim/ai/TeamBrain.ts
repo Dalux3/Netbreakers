@@ -178,7 +178,7 @@ export class TeamBrain {
       const reach = standReach(p) + jumpHeight(p.stats) * 0.9;
       const high = pred.descendTo(reach, side);
       // Hinterfeld greift nur von hinter der 3-m-Linie an
-      const legal = high && (isFrontRow(m, p) || Math.abs(high.z) > 3.1);
+      const legal = p.id !== m.libero && high && (isFrontRow(m, p) || Math.abs(high.z) > 3.1);
       if (legal && Math.abs(high.z) < 5.5 && arrivalTime(p, p.stats, high.x, high.z) < high.i / 60 + 0.1)
         this.assign(plan, 'attack', p, high);
       else
@@ -216,7 +216,7 @@ export class TeamBrain {
     const high = this.seen.descendTo(3.05, sign(opp));
     if (!high) return;
     plan.kind = 'block';
-    plan.blockX = high.x;
+    plan.blockX = high.x + (m.beach && !this.team ? m.beachCall * 0.36 : 0);
     plan.blockTick = this.seen.startTick + high.i;
     if (m.rng.chance(d.blockError)) {
       plan.blockX += (m.rng.chance(0.5) ? 1 : -1) * m.rng.range(1.2, 2.6);
@@ -229,7 +229,7 @@ export class TeamBrain {
       .teamPlayers(this.team)
       .filter((p) => isFrontRow(m, p))
       .sort((a, b) => eta(a) - eta(b))
-      .slice(0, m.beach ? 1 : 2)
+      .slice(0, m.beach ? 1 : !this.team && m.plan === 4 ? 3 : 2)
       .map((p) => p.id);
   }
 
@@ -276,6 +276,7 @@ export class TeamBrain {
       const spot = SET_SPOTS[option];
       const at = toWorld(this.team, spot.lx, spot.depth);
       let score = m.rng.range(0, 1.6);
+      if (!this.team && m.plan === 3 && option === 'quick') score += 1.1;
       if (option === 'left') score += 0.35;
       if (option === 'back') score -= 0.35;
       // Gegnerischer Block steht schon dort

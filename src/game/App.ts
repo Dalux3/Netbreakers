@@ -1,3 +1,4 @@
+import { settleFixture } from './Season';
 import { MenuNavigation } from '../ui/MenuNavigation';
 import { required } from '../core/required';
 import { audio } from '../audio/AudioManager';
@@ -246,6 +247,9 @@ export class App {
             );
             return;
           }
+          if (!config.daily && config.kind !== 'tutorial') session.report.save(this.save.data);
+          const settled =
+            config.fixture && settleFixture(this.save.data, config, history, session.report.credits);
           const reward = config.daily
             ? finishDaily(this.save.data, config.daily.day, outcome)
             : config.kind === 'tutorial'
@@ -257,6 +261,15 @@ export class App {
                   bestRally,
                   session.bench.played,
                 );
+          if (settled && config.fixture && config.fixture.round === 4) {
+            const bonus = this.save.data.club.records['bonus/' + config.fixture.n] || 0;
+            reward.coins += bonus;
+            reward.unlocks.push(
+              'League finish · #' +
+                this.save.data.club.records['rank/' + config.fixture.n] +
+                (bonus ? ' · +' + bonus + ' coins' : ''),
+            );
+          }
           if (['career', 'quick', 'beach'].includes(config.kind)) {
             const s = this.save.data;
             reward.training.unshift(

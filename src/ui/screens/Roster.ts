@@ -1,3 +1,4 @@
+import { identity } from '../../game/Identity';
 import { MENU_TEXT } from '../../data/texts';
 import { required } from '../../core/required';
 import { condition } from '../Guide';
@@ -46,6 +47,36 @@ function statGrid(st: Stats): HTMLElement {
   );
 }
 
+function playerBio(id: string, log: Record<string, number>) {
+  const bio = identity(nameOf(id));
+  return h(
+    'div',
+    'card',
+    h('b', '', bio.trait + ' · ' + (bio.left ? 'Left' : 'Right') + ' handed'),
+    h(
+      'small',
+      '',
+      bio.height +
+        ' cm · ' +
+        bio.weight +
+        ' kg · Reach ' +
+        bio.reach +
+        ' cm · Potential ' +
+        bio.potential +
+        '/20',
+    ),
+    h(
+      'small',
+      '',
+      (log['pts/' + id] || 0) +
+        ' career points · ' +
+        (log['aces/' + id] || 0) +
+        ' aces · ' +
+        (log['blocks/' + id] || 0) +
+        ' scoring blocks',
+    ),
+  );
+}
 export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElement {
   const court = lineup(s);
   const active = availableSix(s);
@@ -181,6 +212,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
         h('b', '', nameOf(court[pick]) + ' · ' + ROLE_NAMES[ROSTER[pick]]),
         h('div', 'player selected-stats', statGrid(statsOf(s, court[pick]))),
       ),
+      playerBio(court[pick], s.club.records),
       condition(s, court[pick], redraw),
       h('small', 'help', 'Chemistry ' + chemistry(s, court[pick], court) + MENU_TEXT.Roster.chemistry),
       h(

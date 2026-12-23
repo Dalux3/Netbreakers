@@ -1,5 +1,9 @@
 # SPIKE AWAKENING (Arbeitstitel)
 
+**Saison spielen** · Career → Season league → Play fixture. [Regeln, Taktiken und Steuerung](docs/CLUB_GUIDE.md)
+
+Für den kompletten Saison-Browsertest zuerst `npm run build:smoke`, danach `npm run check:season`. Der Test nutzt ein separates Chromium-Profil.
+
 [Spielanleitung](docs/CLUB_GUIDE.md) · [Spieltest](docs/PLAYTEST.md) · [GitHub Actions](https://github.com/Dalux3/Netbreakers/actions)
 
 In den Menüs mit Pfeiltasten und Enter oder mit Steuerkreuz und A navigieren. Zurück mit Esc oder B. Die Mannschaft findest du unter Team → Squad, Übungen und Fähigkeiten unter Team → Training.
