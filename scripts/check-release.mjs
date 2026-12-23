@@ -37,7 +37,8 @@ try {
     await page.locator('meta[name="viewport"]').getAttribute('content'),
     /maximum-scale|user-scalable=no/,
   );
-  await page.getByText('Skip intro').tap();await page.waitForTimeout(1500);
+  await page.getByText('Skip intro').tap();
+  await page.waitForTimeout(1500);
   await page.screenshot({ path: 'smoke/release-tutorial.png' });
   await page.locator('.pause').tap();
   await page.getByRole('button', { name: 'Quit match' }).tap();

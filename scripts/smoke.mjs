@@ -5,7 +5,11 @@ import { preview } from 'vite';
 import { chromium } from '@playwright/test';
 
 mkdirSync('smoke', { recursive: true });
-const server = await preview({ mode: 'smoke', build: { outDir: '.smoke-dist' }, preview: { host:'127.0.0.1',port: 4199 } });
+const server = await preview({
+  mode: 'smoke',
+  build: { outDir: '.smoke-dist' },
+  preview: { host: '127.0.0.1', port: 4199 },
+});
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({
   timeout: 180000,
@@ -70,7 +74,8 @@ async function open(name, viewport, mobile, save = { version: 2, tutorialDone: t
       sessionStorage.setItem('seeded', '1');
     }
   }, save);
-  const page = await context.newPage();page.setDefaultTimeout(120000);
+  const page = await context.newPage();
+  page.setDefaultTimeout(120000);
   page.on('crash', () => {
     errors.push(name + ' crashed');
     log('page crashed');
@@ -138,13 +143,37 @@ async function checkUi(page, name) {
           if (a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2)
             out.push(`überlappt ${rects[i].e.className} / ${rects[j].e.className}`);
         }
-    for(const el of document.querySelectorAll('#ui .screen :is(button,p,h1,h2,small),#ui .hud :is(.hint.on,.role,.team,.ability,.banner.on)')){
- const box=el.getBoundingClientRect();
- if(!box.width||box.bottom<0||box.top>=innerHeight||getComputedStyle(el).visibility==='hidden')continue;
- if(el.scrollWidth>el.clientWidth+3&&el.clientWidth>0||box.left< -2||box.right>innerWidth+2||inHud&&(box.top< -2||box.bottom>innerHeight+2))out.push('Text overflow '+el.className+' '+el.textContent.slice(0,25));
- }
- return out;
- });
+    for (const el of document.querySelectorAll(
+      '#ui .screen :is(button,p,h1,h2,small),#ui .hud :is(.hint.on,.role,.team,.ability,.banner.on)',
+    )) {
+      const box = el.getBoundingClientRect();
+      if (
+        !box.width ||
+        box.bottom < 0 ||
+        box.top >= innerHeight ||
+        getComputedStyle(el).visibility === 'hidden'
+      )
+        continue;
+      // Nur Text messen. Der animierte Ring um das Ultimate ist bewusst grösser als der Knopf.
+      const range = document.createRange();
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let overflow = false;
+      while (walker.nextNode()) {
+        range.selectNodeContents(walker.currentNode);
+        for (const line of range.getClientRects()) {
+          if (!line.width || !line.height) continue;
+          if (
+            line.left < Math.max(0, box.left) - 3 ||
+            line.right > Math.min(innerWidth, box.right) + 3 ||
+            (inHud && (line.top < -2 || line.bottom > innerHeight + 2))
+          )
+            overflow = true;
+        }
+      }
+      if (overflow) out.push('Text overflow ' + el.className + ' ' + el.textContent.slice(0, 25));
+    }
+    return out;
+  });
   for (const f of new Set(found)) problems.push(`${name}: ${f}`);
 }
 
@@ -154,7 +183,7 @@ async function checkUi(page, name) {
   const page = await context.newPage();
   const start = Date.now();
   page.setDefaultTimeout(180000);
-  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#ui > *');
   await page.locator('.warmup').waitFor({ state: 'detached' });
   result.loadMs = Date.now() - start;
@@ -172,21 +201,29 @@ async function checkUi(page, name) {
 // 1) Erster Start: direkt ins Tutorial
 {
   const { page, context } = await open('desktop', { width: 1920, height: 1080 }, false, null);
-  await page.locator('.warmup').waitFor({state:'detached'});
- await shot(page,'desktop-intro');
- await page.getByText('Skip intro').click();
- await page.waitForSelector('.hint.on');
- await shot(page,'desktop-tutorial');
- await checkUi(page,'tutorial 1920');
- await page.waitForFunction(()=>{const m=window.__debug.app.session.match;const w=m.player(m.control.playerId).window;return w&&w.tick-m.tick<=7});
- await page.keyboard.press('Space');
- await page.waitForFunction(()=>document.querySelector('.hint')?.textContent?.startsWith('2/3'));
- await shot(page,'desktop-tutorial-set');
- await page.waitForFunction(()=>{const m=window.__debug.app.session.match;const w=m.player(m.control.playerId).window;return w?.kind==='set'&&w.tick-m.tick<=8});
- await page.keyboard.press('Space');
- await page.waitForFunction(()=>document.querySelector('.hint')?.textContent?.startsWith('3/3'));
- await shot(page,'desktop-tutorial-spike');
- // Pause und zurück ins Menü
+  await page.locator('.warmup').waitFor({ state: 'detached' });
+  await shot(page, 'desktop-intro');
+  await page.getByText('Skip intro').click();
+  await page.waitForSelector('.hint.on');
+  await shot(page, 'desktop-tutorial');
+  await checkUi(page, 'tutorial 1920');
+  await page.waitForFunction(() => {
+    const m = window.__debug.app.session.match;
+    const w = m.player(m.control.playerId).window;
+    return w && w.tick - m.tick <= 7;
+  });
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => document.querySelector('.hint')?.textContent?.startsWith('2/3'));
+  await shot(page, 'desktop-tutorial-set');
+  await page.waitForFunction(() => {
+    const m = window.__debug.app.session.match;
+    const w = m.player(m.control.playerId).window;
+    return w?.kind === 'set' && w.tick - m.tick <= 8;
+  });
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => document.querySelector('.hint')?.textContent?.startsWith('3/3'));
+  await shot(page, 'desktop-tutorial-spike');
+  // Pause und zurück ins Menü
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
   await shot(page, 'desktop-pause');
@@ -231,9 +268,9 @@ async function checkUi(page, name) {
     }
     if (file === 'career') {
       await shot(page, 'desktop-career');
- await page.getByText('Tour map',{exact:true}).click();
- await shot(page,'desktop-atlas');
- await page.getByText('‹ Back').click();
+      await page.getByText('Tour map', { exact: true }).click();
+      await shot(page, 'desktop-atlas');
+      await page.getByText('‹ Back').click();
       await page.locator('.team-card').first().click();
       await page.waitForTimeout(300);
       await shot(page, 'desktop-prematch');
@@ -456,21 +493,47 @@ for (const [name, width, height, mobile] of [
   await page.waitForTimeout(4500);
   await shot(page, `${name}-match`);
   await checkUi(page, `${name} hud`);
-  result[name]=await stats(page);
- if(name.startsWith('phone-')){
- await page.evaluate(()=>{const s=window.__debug.app.session;s.drill(0);s.match.step()});
- await page.waitForTimeout(650);
- await shot(page,name+'-serve');
- await checkUi(page,name+' serve');
- await page.evaluate(()=>{const m=window.__debug.app.session.match;const playerId=m.serverId;m.step([{type:'action',phase:'press',playerId}]);for(let i=1;i<39;i++)m.step();m.step([{type:'action',phase:'release',playerId}])});
- await page.waitForTimeout(360);
- await shot(page,name+'-rally');
- await page.evaluate(()=>{const s=window.__debug.app.session;s.hud.cutIn(s.view.batch.rigs[1].look,'Power Spike')});
- await page.waitForTimeout(240);
- await shot(page,name+'-cut');
- await page.evaluate(()=>{const m=window.__debug.app.session.match;m.events.emit('contact',{playerId:1,team:0,kind:'spike',quality:'perfect',speed:22,x:1,y:3,z:1,lob:false})});
- await shot(page,name+'-impact');
- }
+  result[name] = await stats(page);
+  if (name.startsWith('phone-')) {
+    await page.evaluate(() => {
+      const s = window.__debug.app.session;
+      s.drill(0);
+      s.match.step();
+    });
+    await page.waitForTimeout(650);
+    await shot(page, name + '-serve');
+    await checkUi(page, name + ' serve');
+    await page.evaluate(() => {
+      const m = window.__debug.app.session.match;
+      const playerId = m.serverId;
+      m.step([{ type: 'action', phase: 'press', playerId }]);
+      for (let i = 1; i < 39; i++) m.step();
+      m.step([{ type: 'action', phase: 'release', playerId }]);
+    });
+    await page.waitForTimeout(360);
+    await shot(page, name + '-rally');
+    await page.evaluate(() => {
+      const s = window.__debug.app.session;
+      s.hud.cutIn(s.view.batch.rigs[1].look, 'Power Spike');
+    });
+    await page.waitForTimeout(240);
+    await shot(page, name + '-cut');
+    await page.evaluate(() => {
+      const m = window.__debug.app.session.match;
+      m.events.emit('contact', {
+        playerId: 1,
+        team: 0,
+        kind: 'spike',
+        quality: 'perfect',
+        speed: 22,
+        x: 1,
+        y: 3,
+        z: 1,
+        lob: false,
+      });
+    });
+    await shot(page, name + '-impact');
+  }
   await context.close();
 }
 

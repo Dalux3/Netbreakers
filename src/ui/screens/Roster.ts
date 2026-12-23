@@ -201,16 +201,17 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
       h(
         'div',
         'row',
-        s.totals.wins>=3&&button(
-          'Save six',
-          () => {
-            s.club.presets.unshift([...court]);
-            s.club.presets.length = Math.min(3, s.club.presets.length);
-            act(true);
-          },
-          'small',
-        ),
-        ...(s.totals.wins>=3?s.club.presets:[]).map((ids, i) =>
+        s.totals.wins >= 3 &&
+          button(
+            'Save six',
+            () => {
+              s.club.presets.unshift([...court]);
+              s.club.presets.length = Math.min(3, s.club.presets.length);
+              act(true);
+            },
+            'small',
+          ),
+        ...(s.totals.wins >= 3 ? s.club.presets : []).map((ids, i) =>
           button(
             'Six ' + (i + 1),
             () => {
@@ -221,23 +222,25 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
             'small',
           ),
         ),
-        s.totals.wins>=3&&button(
-          s.club.captain === court[pick] ? 'Captain ✓' : 'Make captain',
-          () => {
-            s.club.captain = court[pick];
-            act(true);
-          },
-          'small',
-        ),
-        s.totals.wins>=3&&button(
-          s.club.partner === court[pick] ? 'Beach partner ✓' : 'Beach partner',
-          () => {
-            s.club.partner = court[pick];
-            act(true);
-          },
-          'small',
-          court[pick] === HERO || !!unavailable(s, court[pick]),
-        ),
+        s.totals.wins >= 3 &&
+          button(
+            s.club.captain === court[pick] ? 'Captain ✓' : 'Make captain',
+            () => {
+              s.club.captain = court[pick];
+              act(true);
+            },
+            'small',
+          ),
+        s.totals.wins >= 3 &&
+          button(
+            s.club.partner === court[pick] ? 'Beach partner ✓' : 'Beach partner',
+            () => {
+              s.club.partner = court[pick];
+              act(true);
+            },
+            'small',
+            court[pick] === HERO || !!unavailable(s, court[pick]),
+          ),
       ),
     ),
     h(

@@ -75,12 +75,14 @@ export function buildCourt(def: ArenaDef): THREE.Group {
         g.restore();
       }
     }
-    if(!sand){
- g.save();g.filter='blur(8px)';g.fillStyle='#fffbd625';
- for(const x of [50,430])for(let y=70;y<970;y+=210)g.fillRect(x,y,32,92);
- g.restore();
- }
- g.strokeStyle = def.line;
+    if (!sand) {
+      g.save();
+      g.filter = 'blur(8px)';
+      g.fillStyle = '#fffbd625';
+      for (const x of [50, 430]) for (let y = 70; y < 970; y += 210) g.fillRect(x, y, 32, 92);
+      g.restore();
+    }
+    g.strokeStyle = def.line;
     g.lineWidth = sand ? 4 : 3;
     g.strokeRect(2, 2, 508, 1020);
     if (!sand)
@@ -91,7 +93,7 @@ export function buildCourt(def: ArenaDef): THREE.Group {
         g.stroke();
       }
   });
-  floor.anisotropy=4;
+  floor.anisotropy = 4;
   const court = new THREE.Mesh(
     new THREE.PlaneGeometry(halfW * 2, halfL * 2).rotateX(-Math.PI / 2),
     new THREE.MeshPhongMaterial({ map: floor, specular: sand ? 0 : 0x889abf, shininess: 38 }),

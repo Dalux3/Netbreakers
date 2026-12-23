@@ -243,7 +243,9 @@ export class Match {
     this.momentum.tick();
     this.tick++;
     this.phaseT++;
-    const commands = this.guided ? external : [...external, ...this.brains[0].think(), ...this.brains[1].think()];
+    const commands = this.guided
+      ? external
+      : [...external, ...this.brains[0].think(), ...this.brains[1].think()];
     for (const c of commands) this.apply(c);
     for (const p of this.players) stepPlayer(p, p.stats, this.beach);
     if (this.strictServe && this.phase === 'rally') {

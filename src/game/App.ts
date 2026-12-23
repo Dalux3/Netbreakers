@@ -301,7 +301,8 @@ export class App {
           this.save.save();
           audio.setMusic('menu');
           if (outcome.won) PlatformSDK.happytime();
-          if(config.kind==='tutorial')this.go('menu');else this.show(resultsScreen(this, original, outcome, reward, history));
+          if (config.kind === 'tutorial') this.go('menu');
+          else this.show(resultsScreen(this, original, outcome, reward, history));
         },
       },
       { human: !auto, seed },
@@ -319,7 +320,8 @@ export class App {
       kind: 'tutorial',
       opponent: TEAMS[0],
       bestOf: 1,
-      target: 1, cap: 1,
+      target: 1,
+      cap: 1,
       arena: LEAGUES[0].arena,
     });
   }

@@ -35,7 +35,7 @@ export class CameraDirector {
   attacker: Focus | null = null;
   spotlight: Focus | null = null;
   orbit = 0;
-  nudge=0;
+  nudge = 0;
   private shakeAmount = 0;
   private time = 0;
   private shotT = 0;
@@ -81,7 +81,10 @@ export class CameraDirector {
     this.time += dt;
     this.kick *= Math.exp(-dt * 6);
     this.shotT += dt;
-    this.compute(ball);this.nudge=Math.max(0,this.nudge-dt);if(this.controlled&&!this.calm)this.wantLook.x+=(this.controlled.x-this.wantLook.x)*this.nudge*.13;
+    this.compute(ball);
+    this.nudge = Math.max(0, this.nudge - dt);
+    if (this.controlled && !this.calm)
+      this.wantLook.x += (this.controlled.x - this.wantLook.x) * this.nudge * 0.13;
     const k = 1 - Math.exp(-dt * (this.shot === 'none' ? (this.spotlight ? 9 : 7) : 11));
     this.pos.lerp(this.wantPos, k);
     this.look.lerp(this.wantLook, k);
@@ -137,11 +140,11 @@ export class CameraDirector {
       }
       if (aspect < 1) fov = Math.min(80, fov / Math.max(0.6, aspect * 1.25));
     } else if (this.mode === 'menu') {
-      const tight=aspect<1;
- const slide=this.calm?0:Math.sin(this.time*.22)*.46;
- p.set(slide,1.36, tight?10.7:10.3);
- l.set(tight?0:-1.25,tight?.98:1.2,5.35);
- fov=tight?65:37;
+      const tight = aspect < 1;
+      const slide = this.calm ? 0 : Math.sin(this.time * 0.22) * 0.46;
+      p.set(slide, 1.36, tight ? 10.7 : 11.35);
+      l.set(tight ? 0.12 : -1.12, tight ? 0.98 : 1.14, 5.35);
+      fov = tight ? 65 : 37;
     } else if (this.spotlight && !this.calm) {
       const a = this.spotlight;
       p.set(a.x + Math.sin(this.orbit) * 3.25, a.y + 1.45, a.z + Math.cos(this.orbit) * 3.25);
@@ -182,12 +185,13 @@ export class CameraDirector {
       l.y =
         p.y + Math.tan(THREE.MathUtils.clamp(angle, elevation - margin, elevation + margin)) * (p.z - l.z);
       if (aspect < 0.8) {
-        const center=THREE.MathUtils.clamp((player?.x??0)*.48+ball.x*.27,-2.75,2.75);
- p.set(center,10.7,13.45);
- l.set(center,0,2.6);
- fov=57;
- }
- if(aspect>=.8&&this.shoulder&&!this.calm) {
+        const owner = this.shoulder ?? player;
+        const center = THREE.MathUtils.clamp((owner?.x ?? 0) * 0.79 + ball.x * 0.14, -3.8, 3.8);
+        p.set(center, 10.7, 14.45);
+        l.set(center, 0, 3.62);
+        fov = 53;
+      }
+      if (aspect >= 0.8 && this.shoulder && !this.calm) {
         const a = this.shoulder;
         // Hinter der Schlaghand bleibt der Anwurf zwischen den beiden Touch-Zonen.
         p.set(a.x + 1.18, 2.38, a.z + (aspect < 0.8 ? 3.95 : 3.15));

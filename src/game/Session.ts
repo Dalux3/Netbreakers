@@ -1,4 +1,4 @@
-import {button,h} from '../ui/dom';
+import { button, h } from '../ui/dom';
 import { Report } from './Report';
 import { observeMatch } from './MatchAnalysis';
 import { startContest, servingDrill, type ContestMode } from './Contest';
@@ -60,17 +60,20 @@ export class Session {
   private tutorial: Tutorial | null = null;
   private bestRally = 0;
   private replayIn = -1;
-  private listeners=new AbortController();private deadTime=0;
- private nextPoint(){
- if(this.match.guided||this.paused)return;if(this.match.phase!=='point'&&this.match.phase!=='setEnd')return;
- this.replayIn=-1;
- if(this.view.replaying)this.view.endReplay(this.deps.save.settings.camera);
- this.view.cinematics.reset();this.deps.timeScale.clear();
- this.view.focusTime=0;
- this.match.phaseT=999;
- this.deadTime=0;
- }
- private finishIn = -1;
+  private listeners = new AbortController();
+  private deadTime = 0;
+  private nextPoint() {
+    if (this.match.guided || this.paused) return;
+    if (this.match.phase !== 'point' && this.match.phase !== 'setEnd') return;
+    this.replayIn = -1;
+    if (this.view.replaying) this.view.endReplay(this.deps.save.settings.camera);
+    this.view.cinematics.reset();
+    this.deps.timeScale.clear();
+    this.view.focusTime = 0;
+    this.match.phaseT = 999;
+    this.deadTime = 0;
+  }
+  private finishIn = -1;
   private drillSide: TeamId | null = null;
 
   constructor(
@@ -229,13 +232,18 @@ export class Session {
       this.view.changePlayer(kits, e.playerId);
       this.hud?.banner(m.player(e.playerId).name + ' IN', 'good');
     });
-if(this.tutorial&&this.hud&&!s.tutorialDone){
- this.view.intro=.001;
- const skip=()=>{this.view.intro=0;panel.remove();this.hud?.root.classList.remove('opening')};
- const panel=h('div','intro',h('h1','','SPIKE AWAKENING'),button('Skip intro',skip));
- this.hud.root.classList.add('opening');this.hud.root.append(panel);
- }
- this.listen();
+    if (this.tutorial && this.hud && !s.tutorialDone) {
+      this.view.intro = 0.001;
+      const skip = () => {
+        this.view.intro = 0;
+        panel.remove();
+        this.hud?.root.classList.remove('opening');
+      };
+      const panel = h('div', 'intro', h('h1', '', 'SPIKE AWAKENING'), button('Skip intro', skip));
+      this.hud.root.classList.add('opening');
+      this.hud.root.append(panel);
+    }
+    this.listen();
   }
 
   private listen(): void {
@@ -250,7 +258,8 @@ if(this.tutorial&&this.hud&&!s.tutorialDone){
     });
     bindFeedback(this, this.deps.save, !!this.hooks);
     m.events.on('point', (e) => {
-      this.deadTime=0;this.bestRally = Math.max(this.bestRally, e.contacts);
+      this.deadTime = 0;
+      this.bestRally = Math.max(this.bestRally, e.contacts);
       this.analysis.rally = this.bestRally;
       // Highlight-Wiederholung nach spektakulären Punkten
       const spectacular =
@@ -266,9 +275,11 @@ if(this.tutorial&&this.hud&&!s.tutorialDone){
         if (this.drillSide === 0) m.rules.serverIndex[0] = m.hero;
       }
     });
-    this.deps.renderer.canvas.addEventListener('pointerdown',()=>this.nextPoint(),{signal:this.listeners.signal});
- this.hud?.root.addEventListener('pointerdown', (e) => {
- if(!(e.target instanceof Element&&e.target.closest('.pause')))this.nextPoint();
+    this.deps.renderer.canvas.addEventListener('pointerdown', () => this.nextPoint(), {
+      signal: this.listeners.signal,
+    });
+    this.hud?.root.addEventListener('pointerdown', (e) => {
+      if (!(e.target instanceof Element && e.target.closest('.pause'))) this.nextPoint();
       if (this.view.replaying) this.view.endReplay(this.deps.save.settings.camera);
     });
     m.events.on('matchEnd', (e) => {
@@ -285,12 +296,18 @@ if(this.tutorial&&this.hud&&!s.tutorialDone){
 
   step(): void {
     const m = this.match;
-    if (this.paused || this.view.replaying || m.phase === 'over'||!this.hooks) return;
-if(this.view.intro){const f=this.deps.input.poll();if(f.actionPressed||f.pausePressed)this.hud?.root.querySelector<HTMLButtonElement>('.intro button')?.click();return}
- let commands = this.tutorial?.update() ?? [];
+    if (this.paused || this.view.replaying || m.phase === 'over' || !this.hooks) return;
+    if (this.view.intro) {
+      const f = this.deps.input.poll();
+      if (f.actionPressed || f.pausePressed)
+        this.hud?.root.querySelector<HTMLButtonElement>('.intro button')?.click();
+      return;
+    }
+    let commands = this.tutorial?.update() ?? [];
     if (this.hooks) {
       const f = this.deps.input.poll();
-      if(f.actionPressed)this.nextPoint();if (f.pausePressed) return this.pause();
+      if (f.actionPressed) this.nextPoint();
+      if (f.pausePressed) return this.pause();
       if (
         f.jumpPressed &&
         !m.jumpServe &&
@@ -319,11 +336,17 @@ if(this.view.intro){const f=this.deps.input.poll();if(f.actionPressed||f.pausePr
   }
 
   render(dt: number, alpha: number): void {
-if(this.view.intro && !this.paused && (this.view.intro+=dt)>=8)this.hud?.root.querySelector<HTMLButtonElement>('.intro button')?.click();
- if (this.paused && this.deps.input.poll().pausePressed) this.resume();
-    if(!this.paused&&(this.match.phase==='point'||this.match.phase==='setEnd')&&(this.deadTime+=dt)>=2.39)this.nextPoint();
- if (this.view.replaying) {
- const f = this.deps.input.poll();
+    if (this.view.intro && !this.paused && (this.view.intro += dt) >= 8)
+      this.hud?.root.querySelector<HTMLButtonElement>('.intro button')?.click();
+    if (this.paused && this.deps.input.poll().pausePressed) this.resume();
+    if (
+      !this.paused &&
+      (this.match.phase === 'point' || this.match.phase === 'setEnd') &&
+      (this.deadTime += dt) >= 2.39
+    )
+      this.nextPoint();
+    if (this.view.replaying) {
+      const f = this.deps.input.poll();
       if (f.actionPressed || f.jumpPressed) this.view.endReplay(this.deps.save.settings.camera);
     }
     if (this.replayIn > 0 && !this.view.cinematics.busy && !this.paused && (this.replayIn -= dt) <= 0) {
@@ -334,10 +357,13 @@ if(this.view.intro && !this.paused && (this.view.intro+=dt)>=8)this.hud?.root.qu
         this.hud?.banner('', '', 0.01);
       });
     }
-    if (this.finishIn > 0 && !this.view.replaying && (this.finishIn -= dt) <= 0){this.finish();if(this.tutorial)return;}
+    if (this.finishIn > 0 && !this.view.replaying && (this.finishIn -= dt) <= 0) {
+      this.finish();
+      if (this.tutorial) return;
+    }
     this.hud?.update(this.match, dt);
     this.hud?.hint(
-      this.tutorial && (this.tutorial.lesson!=='match'||this.match.phase==='serve')
+      this.tutorial && (this.tutorial.lesson !== 'match' || this.match.phase === 'serve')
         ? this.tutorialHint()
         : this.lesson && this.match.phase !== 'rally'
           ? this.lesson
@@ -346,8 +372,8 @@ if(this.view.intro && !this.paused && (this.view.intro+=dt)>=8)this.hud?.root.qu
             : '',
     );
     this.view.render(this.paused ? 0 : dt, this.paused ? 1 : alpha);
- const p=this.match.player(this.match.control.playerId);
- this.hud?.marker(this.match,this.view.projectFloor(p.x,p.z,p.y+2.75),dt);
+    const p = this.match.player(this.match.control.playerId);
+    this.hud?.marker(this.match, this.view.projectFloor(p.x, p.z, p.y + 2.75), dt);
   }
 
   private tutorialHint(): string {
@@ -436,7 +462,8 @@ if(this.view.intro && !this.paused && (this.view.intro+=dt)>=8)this.hud?.root.qu
 
   dispose(): void {
     this.stopContest?.();
-    this.listeners.abort();this.duel?.dispose();
+    this.listeners.abort();
+    this.duel?.dispose();
     this.view.dispose();
     this.deps.timeScale.clear();
     audio.setCrowd(0);

@@ -1,7 +1,7 @@
 import { required } from '../core/required';
 import * as THREE from 'three';
 import { Rig } from './CharacterRig';
-import {TEAMS} from '../data/teams';
+import { TEAMS } from '../data/teams';
 import { boardTitle } from './Board';
 import type { Match } from '../sim/Match';
 import { GeoBuilder } from './GeoBuilder';
@@ -14,7 +14,7 @@ export function sideline(
   colors: string[],
   reserves: string[],
   officials: Rig[],
-): (aspect: number, height: number,camera:THREE.Camera) => void {
+): (aspect: number, height: number, camera: THREE.Camera) => void {
   if (m.beach) return () => {};
   const b = new GeoBuilder();
   const starters = m.teamPlayers(0).map((p) => p.name);
@@ -65,19 +65,19 @@ export function sideline(
   m.events.on('substitution', () => {
     last = '';
   });
-  return (aspect, height,camera) => {
+  return (aspect, height, camera) => {
     // Auf kurzen Displays hat der feste Spielstand Vorrang vor der zweiten Anzeige.
     board.visible = aspect >= 0.8 || (height >= 750 && aspect < 0.52);
     if (!board.visible) return;
     // Schmale Geräte: Tafel unter der festen Anzeige, über den Zuschauern.
     board.position.y = aspect < 0.8 ? THREE.MathUtils.clamp(4.15 - (aspect - 0.46) * 16, 2.35, 4.15) : 5.15;
     board.scale.setScalar(aspect < 0.8 ? 0.86 : 1);
-    const y=board.position.y;
- const top=new THREE.Vector3(0,y+board.scale.y,-13.2).project(camera);
- const bottom=new THREE.Vector3(0,y-board.scale.y,-13.2).project(camera);
- board.visible=top.y<1-210/height&&bottom.y>-.88&&Math.abs(top.x)<.74;
- if(!board.visible)return;
- const r = m.rules;
+    const y = board.position.y;
+    const top = new THREE.Vector3(0, y + board.scale.y, -13.2).project(camera);
+    const bottom = new THREE.Vector3(0, y - board.scale.y, -13.2).project(camera);
+    board.visible = top.y < 1 - 210 / height && bottom.y > -0.88 && Math.abs(top.x) < 0.74;
+    if (!board.visible) return;
+    const r = m.rules;
     const flipped = r.courtSide;
     const score = boardTitle(m);
     const key = flipped + '/' + score + '/' + r.history.length;
@@ -98,10 +98,14 @@ export function sideline(
       g.fillRect(x, 0, 384, 10);
       g.fillStyle = white;
       g.font = 'bold 32px sans-serif';
-      const name=m.teams[team as 0|1].name;
- g.beginPath();g.arc(x+31,37,22,0,7);g.fillStyle=colors[team];g.fill();
- g.fillStyle=white;g.fillText(TEAMS.find(t=>t.name===name)?.logo.symbol??name[0],x+31,48,34);
- g.fillText(name.toUpperCase(), x+213,49,310);
+      const name = m.teams[team as 0 | 1].name;
+      g.beginPath();
+      g.arc(x + 31, 37, 22, 0, 7);
+      g.fillStyle = colors[team];
+      g.fill();
+      g.fillStyle = white;
+      g.fillText(TEAMS.find((t) => t.name === name)?.logo.symbol ?? name[0], x + 31, 48, 34);
+      g.fillText(name.toUpperCase(), x + 213, 49, 310);
     }
     g.font = 'bold 26px sans-serif';
     g.fillStyle = '#ffcb54';

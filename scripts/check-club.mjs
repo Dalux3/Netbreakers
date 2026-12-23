@@ -159,7 +159,10 @@ try {
   await shot('gym');
   assert.equal(await p.locator('.exercise-grid .stat').count(), 8);
   assert.equal(await p.locator('.gym-head select').count(), 1);
-  await p.evaluate(()=>{window.__debug.app.save.data.totals.wins=3;window.__debug.app.go('team')});
+  await p.evaluate(() => {
+    window.__debug.app.save.data.totals.wins = 3;
+    window.__debug.app.go('team');
+  });
   await click('Collection');
   await click('Awards');
   await shot('badges');

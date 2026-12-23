@@ -142,20 +142,23 @@ export class PlayerAnimation {
         rig.root.scale.setScalar(0);
       rig.root.position.set(a.x, a.y, a.z + (p.team ? -6 : 6) * (view.entrance / 2) ** 2);
       rig.root.rotation.y = this.yaw[i];
-      if(view.director.mode==='menu'){
- if(p.team)rig.root.scale.setScalar(0);
- else{
- const tight=view.renderer.camera.aspect<1;
- const col=i%3;
- rig.root.position.set((tight?.8:1.05)*(col-1)+(i<3?0:.44),0,i<3?5.8:4.7);
- rig.root.rotation.y=(1-col)*.24;
- rig.setExpression(i%2?'grin':'determined');
- rig.joints.armR.rotation.z=-.24;
- rig.joints.foreR.rotation.x=i%3===0?-2.3:-.55;
- rig.joints.armL.rotation.z=.16;
- }
- }
- if (replay) {
+      if (view.director.mode === 'menu') {
+        if (p.team) rig.root.scale.setScalar(0);
+        else {
+          const tight = view.renderer.camera.aspect < 1;
+          const col = i % 3;
+          rig.root.position.set((tight ? 0.8 : 1.05) * (col - 1) + (i < 3 ? 0 : 0.4), 0, i < 3 ? 5.8 : 4.7);
+          rig.joints.body.position.y = 1.04;
+          rig.joints.legL.rotation.x = rig.joints.legR.rotation.x = -0.08;
+          rig.joints.shinL.rotation.x = rig.joints.shinR.rotation.x = 0.14;
+          rig.root.rotation.y = (1 - col) * 0.24;
+          rig.setExpression(i % 2 ? 'grin' : 'determined');
+          rig.joints.armR.rotation.z = -0.24;
+          rig.joints.foreR.rotation.x = i % 3 === 0 ? -2.3 : -0.55;
+          rig.joints.armL.rotation.z = 0.16;
+        }
+      }
+      if (replay) {
         if (replay.impact.playerId === i) replay.reach(rig, frame.ball, rig.look.leftHand);
         else if (replay.occludes(view.renderer.camera, i, new THREE.Vector3(a.x, a.y + 1.4, a.z)))
           rig.root.scale.setScalar(0);

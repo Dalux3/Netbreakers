@@ -189,7 +189,7 @@ describe('Einsteiger', () => {
       m.step(t.update());
       seen.add(t.lesson);
     }
-    expect([...seen]).toEqual(['receive','set','attack','match']);
+    expect([...seen]).toEqual(['receive', 'set', 'attack', 'match']);
     expect(m.practice).toBe(false);
     expect(m.rules.points).toEqual([0, 0]);
   });

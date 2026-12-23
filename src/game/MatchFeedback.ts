@@ -1,4 +1,4 @@
-import {ability} from '../data/abilities';
+import { ability } from '../data/abilities';
 import { audio } from '../audio/AudioManager';
 
 import { PLAYERS, SIGNATURES } from '../data/players';
@@ -14,21 +14,28 @@ export function bindFeedback(
   live: boolean,
 ) {
   const m = session.match;
-  const impact=(word:string)=>{
- const v=session.view;
- if(!live||m.guided||v.director.calm)return;
- v.timeScale.set('impact',0,3/60);
- v.screen.impactFrame('mono',.05);
- v.screen.speedLines('#ffe4a2',.18);
- v.director.shake(.085);
- v.ball.trail.style('#ffd275',.09,.48);
- session.hud?.impact(word);
- };
- m.events.on('ability',e=>{if(live&&!session.view.director.calm&&session.view.cinematics.mode!=='off')session.hud?.cutIn(session.view.batch.rigs[e.playerId].look,ability(e.id).name)});
- m.events.on('contact',e=>{if(e.kind==='spike'&&!e.lob)impact('BAM!')});
- m.events.on('block',()=>impact('WHAM!'));
- m.events.on('point',e=>{if(e.reason==='ace')impact('ACE!')});
- let rally = 0;
+  const impact = (word: string) => {
+    const v = session.view;
+    if (!live || m.guided || v.director.calm) return;
+    v.timeScale.set('impact', 0, 3 / 60);
+    v.screen.impactFrame('mono', 0.05);
+    v.screen.speedLines('#ffe4a2', 0.18);
+    v.director.shake(0.085);
+    v.ball.trail.style('#ffd275', 0.09, 0.48);
+    session.hud?.impact(word);
+  };
+  m.events.on('ability', (e) => {
+    if (live && !session.view.director.calm && session.view.cinematics.mode !== 'off')
+      session.hud?.cutIn(session.view.batch.rigs[e.playerId].look, ability(e.id).name);
+  });
+  m.events.on('contact', (e) => {
+    if (e.kind === 'spike' && !e.lob) impact('BAM!');
+  });
+  m.events.on('block', () => impact('WHAM!'));
+  m.events.on('point', (e) => {
+    if (e.reason === 'ace') impact('ACE!');
+  });
+  let rally = 0;
   let bonus = 0;
   const showBonus = (x: number, z: number) => {
     if (
@@ -78,7 +85,10 @@ export function bindFeedback(
       if (!e.lob) signature(e.playerId, e.kind);
     }
     audio.swell(Math.min(0.5, ++rally * 0.04));
-    if(rally>=7){audio.drums(true);audio.setMusic('tension')}
+    if (rally >= 7) {
+      audio.drums(true);
+      audio.setMusic('tension');
+    }
   });
   m.events.on('serveReady', (e) => {
     const tired = session.bench.ids.findIndex(

@@ -1,5 +1,5 @@
-import {portrait} from '../view/Portrait';
-import type {Look} from '../view/CharacterRig';
+import { portrait } from '../view/Portrait';
+import type { Look } from '../view/CharacterRig';
 import type { Input } from '../core/Input';
 import { BALANCE } from '../data/balance';
 import { instruction } from './Coach';
@@ -31,22 +31,32 @@ export class Hud {
   private gold = h('b');
   private power = h('div', 'power', this.gold, this.powerFill);
   private abilities: { btn: HTMLButtonElement; label: HTMLElement; cd: HTMLElement }[] = [];
-private bannerTimer=0;
- private tag=h('div','control-tag');
- private lastId=-1;
- private nameTime=0;private serves=0;
- private cueTime=0;
- marker(m:Match,pos:{x:number;y:number},dt:number){
- const p=m.player(m.control.playerId);
- if(p.id!==this.lastId){this.nameTime=1;this.lastId=p.id}
- this.nameTime-=dt;
- const icon=m.brains[0].plan.kind==='block'&&!m.guided?'▦':m.touches.side===0&&m.touches.count===2?'✊':m.touches.side===0&&m.touches.count===1?'✋':'🏐';
- this.tag.hidden=!m.control.human||m.phase!=='rally';
- set(this.tag,(this.nameTime>0?p.name+' ▼ ':'')+icon);
- this.tag.style.left=Math.max(60,Math.min(innerWidth-60,pos.x))+'px';
- this.tag.style.top=Math.max(115,Math.min(innerHeight-50,pos.y))+'px';
- }
- 
+  private bannerTimer = 0;
+  private tag = h('div', 'control-tag');
+  private lastId = -1;
+  private nameTime = 0;
+  private serves = 0;
+  private cueTime = 0;
+  marker(m: Match, pos: { x: number; y: number }, dt: number) {
+    const p = m.player(m.control.playerId);
+    if (p.id !== this.lastId) {
+      this.nameTime = 1;
+      this.lastId = p.id;
+    }
+    this.nameTime -= dt;
+    const icon =
+      m.brains[0].plan.kind === 'block' && !m.guided
+        ? '▦'
+        : m.touches.side === 0 && m.touches.count === 2
+          ? '✊'
+          : m.touches.side === 0 && m.touches.count === 1
+            ? '✋'
+            : '🏐';
+    this.tag.hidden = !m.control.human || m.phase !== 'rally';
+    set(this.tag, (this.nameTime > 0 ? p.name + ' ▼ ' : '') + icon);
+    this.tag.style.left = Math.max(60, Math.min(innerWidth - 60, pos.x)) + 'px';
+    this.tag.style.top = Math.max(115, Math.min(innerHeight - 50, pos.y)) + 'px';
+  }
 
   constructor(
     m: Match,
@@ -54,7 +64,10 @@ private bannerTimer=0;
     private input: Input,
     onPause: () => void,
   ) {
-m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.points = [h('strong', '', '0'), h('strong', '', '0')];
+    m.events.on('contact', (e) => {
+      if (!e.team && e.kind === 'serve') this.serves++;
+    });
+    this.points = [h('strong', '', '0'), h('strong', '', '0')];
     this.sets = [h('em'), h('em')];
     this.serveDots = [h('u', '', '●'), h('u', '', '●')];
     const side = (i: 0 | 1): HTMLElement => {
@@ -66,7 +79,18 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
     const bar = h('div', 'abilities');
     for (let slot = 0; slot < 4; slot++) {
       const def = m.abilities.def(0, slot);
-      const label = h('span', '', def?.name.split(' ')[0].slice(0,6) ?? '—');
+      const short: Record<string, string> = {
+        rollingDig: 'Dig',
+        deadSerious: 'Split',
+        thousandPalms: 'Palms',
+        heavenlyAscent: 'Ascent',
+        awakenedSpirit: 'Spirit',
+        guardianAura: 'Aura',
+        absoluteReceive: 'Save',
+        phantomSpike: 'Ghost',
+        thunderServe: 'Bolt',
+      };
+      const label = h('span', '', def ? (short[def.id] ?? def.name.split(' ')[0]) : '—');
       const cd = h('b');
       const btn = h(
         'button',
@@ -77,8 +101,13 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
       );
       btn.type = 'button';
       btn.disabled = !def;
-      if(def){btn.setAttribute('aria-label',def.name);btn.title=def.name;btn.dataset.icon=['⚡','✋','◆','★'][slot];btn.classList.toggle('ultimate',slot===3)}
- if (def) btn.style.setProperty('--c', def.color);
+      if (def) {
+        btn.setAttribute('aria-label', def.name);
+        btn.title = def.name;
+        btn.dataset.icon = ['⚡', '✋', '◆', '★'][slot];
+        btn.classList.toggle('ultimate', slot === 3);
+      }
+      if (def) btn.style.setProperty('--c', def.color);
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -105,19 +134,22 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
     );
     if (!m.control.human) this.root.classList.add('spectate');
     this.spiritBar.append(this.spiritText);
-    this.root.append(this.tag,this.chain, this.velocity, this.bonus);
+    this.root.append(this.tag, this.chain, this.velocity, this.bonus);
   }
 
-  cutIn(look:Look,name:string){
- const panel=h('div','tech-cut',portrait(look,'grin','face'),h('b','',name));
- this.root.querySelector('.tech-cut')?.remove();this.root.append(panel);
- setTimeout(()=>panel.remove(),1000);
- }
- impact(word:string){
- const fx=h('div','hit-word',word);
- this.root.querySelector('.hit-word')?.remove();this.root.append(fx);setTimeout(()=>fx.remove(),360)
- }
- rotation(changed: boolean): void {
+  cutIn(look: Look, name: string) {
+    const panel = h('div', 'tech-cut', portrait(look, 'grin', 'face'), h('b', '', name));
+    this.root.querySelector('.tech-cut')?.remove();
+    this.root.append(panel);
+    setTimeout(() => panel.remove(), 1000);
+  }
+  impact(word: string) {
+    const fx = h('div', 'hit-word', word);
+    this.root.querySelector('.hit-word')?.remove();
+    this.root.append(fx);
+    setTimeout(() => fx.remove(), 360);
+  }
+  rotation(changed: boolean): void {
     this.rotated = changed;
   }
 
@@ -142,7 +174,15 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
       awake ? (flow.awake[0] ? '' : 'RIVAL ') + 'AWAKENING ' + Math.ceil(awake / 60) + 's' : 'SPIRIT',
     );
     const hot = flow.hot(0) ? 'ON FIRE  ' + flow.streak[0] : flow.hot(1) ? 'RIVAL ON FIRE' : '';
-    set(this.chain, [m.rallyContacts>=7?'RALLY ×'+m.rallyContacts:hot, flow.combo[0] >= 2 ? 'PERFECT ×' + flow.combo[0] : ''].filter(Boolean).join(' · '));
+    set(
+      this.chain,
+      [
+        m.rallyContacts >= 7 ? 'RALLY ×' + m.rallyContacts : hot,
+        flow.combo[0] >= 2 ? 'PERFECT ×' + flow.combo[0] : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    );
     const s = m.abilities.state[0];
     this.spirit.style.width = `${flow.awake[0] ? (100 * flow.awake[0]) / BALANCE.momentum.awakeTicks : s.spirit}%`;
     this.spiritBar.classList.toggle('full', s.spirit >= 100);
@@ -150,8 +190,13 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
       const def = m.abilities.def(0, slot);
       if (!def) return;
       const ready = m.abilities.ready(0, slot);
-      a.btn.style.setProperty('--charge',(ready?1:s.cooldown[slot]?Math.max(0,1-s.cooldown[slot]/(def.cd+1)):s.spirit/100)*360+'deg');
- a.btn.classList.toggle('ready', ready);
+      a.btn.style.setProperty(
+        '--charge',
+        (ready ? 1 : s.cooldown[slot] ? Math.max(0, 1 - s.cooldown[slot] / (def.cd + 1)) : s.spirit / 100) *
+          360 +
+          'deg',
+      );
+      a.btn.classList.toggle('ready', ready);
       a.btn.classList.toggle('armed', s.armed[slot]);
       a.btn.classList.toggle('now', ready && usableNow(m, def.trigger));
       set(
@@ -167,9 +212,10 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
     });
     if (m.control.human) {
       const p = m.player(m.control.playerId);
-      this.cueTime-=dt;
- this.role.hidden=m.guided;this.root.classList.toggle('guided',m.guided);
- const cue = instruction(m, this.input);
+      this.cueTime -= dt;
+      this.role.hidden = m.guided;
+      this.root.classList.toggle('guided', m.guided);
+      const cue = instruction(m, this.input);
       this.role.classList.toggle('urgent', cue.endsWith('!'));
       if (m.phase === 'serve') {
         const server = m.player(m.serverId);
@@ -186,15 +232,19 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
               ? 'RIVAL SERVE'
               : 'OUR SERVE';
         set(this.role, (this.rotated ? turn : server.name) + ' · ' + cue + clock);
-      } else if(m.phase==='rally'){if(this.cueTime<=0&&cue&&cue!==this.role.textContent){set(this.role,cue);this.cueTime=1.5}}
-      else set(this.role, `YOU: ${p.name} · ${ROLE_NAMES[p.role]}${isFrontRow(m, p) ? '' : ' · BACK ROW'}`);
+      } else if (m.phase === 'rally') {
+        if (this.cueTime <= 0 && cue && cue !== this.role.textContent) {
+          set(this.role, cue);
+          this.cueTime = 1.5;
+        }
+      } else set(this.role, `YOU: ${p.name} · ${ROLE_NAMES[p.role]}${isFrontRow(m, p) ? '' : ' · BACK ROW'}`);
     }
     const serving =
       m.phase === 'serve' &&
       m.control.human &&
       (m.serverId === m.control.playerId || m.serverId === m.secondId);
-this.power.classList.toggle('on',serving);
- this.power.classList.toggle('learning',this.serves<3);
+    this.power.classList.toggle('on', serving);
+    this.power.classList.toggle('learning', this.serves < 3);
     if (serving) {
       this.powerFill.style.width = `${servePower(m) * 100}%`;
       const width = serveWindow(m);

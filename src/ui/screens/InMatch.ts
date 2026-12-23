@@ -14,19 +14,29 @@ import { settingsPanel } from './Settings';
 
 export function pauseScreen(app: App, session: Session): HTMLElement {
   const training = session.config.kind === 'training';
- const back=()=>app.show(pauseScreen(app,session));
- const options=()=>app.show(screen('Settings',back,null,settingsPanel(app,options)));
- return screen('Paused',null,null,h('div','pause-panel',
- button('Resume',()=>session.resume(),'primary resume'),
- button('Settings',options),
- training||session.bench.ready&&session.config.kind!=='tutorial'?button(training?'Drills & abilities':'Team & tactics',()=>app.show(teamPause(app,session))):null,
- button(training?'Leave training':'Quit match',()=>app.quitMatch(),'danger')));
-}
-function teamPause(app:App,session:Session){
- const training=session.config.kind==='training';
+  const back = () => app.show(pauseScreen(app, session));
+  const options = () => app.show(screen('Settings', back, null, settingsPanel(app, options)));
   return screen(
-    training?'Training':'Team & tactics',
-    ()=>app.show(pauseScreen(app,session)),
+    'Paused',
+    null,
+    null,
+    h(
+      'div',
+      'pause-panel',
+      button('Resume', () => session.resume(), 'primary resume'),
+      button('Settings', options),
+      training || (session.bench.ready && session.config.kind !== 'tutorial')
+        ? button(training ? 'Drills & abilities' : 'Team & tactics', () => app.show(teamPause(app, session)))
+        : null,
+      button(training ? 'Leave training' : 'Quit match', () => app.quitMatch(), 'danger'),
+    ),
+  );
+}
+function teamPause(app: App, session: Session) {
+  const training = session.config.kind === 'training';
+  return screen(
+    training ? 'Training' : 'Team & tactics',
+    () => app.show(pauseScreen(app, session)),
     null,
     h(
       'div',
@@ -72,7 +82,6 @@ function teamPause(app:App,session:Session){
         ? tactics(app, session)
         : null,
     h('p', 'help', MENU_TEXT.InMatch.keys),
-
   );
 }
 
@@ -193,7 +202,7 @@ function tactics(app: App, s: Session): HTMLElement {
       button(
         'Swap',
         () => {
-          if (b.substitute(slot, select.value)) app.show(teamPause(app,s));
+          if (b.substitute(slot, select.value)) app.show(teamPause(app, s));
         },
         'small',
         !choices.length,
@@ -218,7 +227,7 @@ function tactics(app: App, s: Session): HTMLElement {
           ...b.liberoChoices.map((id) =>
             button(nameOf(id), () => {
               b.setLibero(id);
-              app.show(teamPause(app,s));
+              app.show(teamPause(app, s));
             }),
           ),
         ),
