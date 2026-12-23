@@ -39,9 +39,15 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 8, bestOf: 
   });
   const t = TEAMS[c.team];
   return screen(
-    'Quick Match',
+    'Play',
     () => app.go('menu'),
     s.coins,
+    h(
+      'div',
+      'row',
+      button('Training', () => app.startTraining()),
+      button('How to Play', () => app.go('help')),
+    ),
     s.settings.format === 'official'
       ? h('p', '', 'Official · Best of 5 · Sets to 25')
       : options('Points per set', 'points', [8, 15, 25]),

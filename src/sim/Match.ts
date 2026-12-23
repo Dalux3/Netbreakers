@@ -68,6 +68,8 @@ export interface LastShot {
 
 export class Match {
   guided = false;
+  /** Tutorial: Laufziel der laufenden Übung */
+  guideSpot: { x: number; z: number } | null = null;
   plan = 0;
   celebrate = 0;
   beachCall = 0;

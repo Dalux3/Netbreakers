@@ -1,0 +1,236 @@
+/* UX-Runde: lesbare Hinweise, Touch-Tasten, Tutorial */
+.coach-panel {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: 96px;
+  z-index: 4;
+  width: max-content;
+  max-width: min(560px, calc(100% - 24px));
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 3px solid #7afae0;
+  background: #09142d;
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+}
+.coach-panel[hidden] {
+  display: none;
+}
+.coach-panel b {
+  display: block;
+  font: 700 16px/1.3 Arial;
+  color: #7afae0;
+}
+.coach-panel p {
+  margin: 2px 0 0;
+  font: 700 18px/1.3 Arial;
+}
+.coach-panel.card {
+  padding: 16px 24px;
+}
+.coach-panel.card b {
+  font-size: 24px;
+}
+.coach-panel.now {
+  border-color: #ffdc32;
+  background: #ffdc32;
+  color: #160d00;
+}
+.coach-panel.now b {
+  color: #160d00;
+}
+.coach-panel.now p {
+  font-size: 28px;
+}
+.hud.tutorial :is(.scoreboard, .spirit, .chain, .velocity, .bonus, .role, .abilities, .banner, .hint) {
+  display: none !important;
+}
+
+/* Hinweise: mindestens 16 px, dunkler Grund */
+.hud .role,
+.hud .hint.on,
+body.touch .hud .role,
+body.touch .hud .hint.on {
+  font: 700 16px/1.3 Arial;
+  color: #fff;
+  background: #09142deb;
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+.hud .banner.point {
+  white-space: pre-line;
+}
+.serve-label {
+  font: 700 12px Arial;
+  color: #ffde70;
+}
+.serve-label[hidden] {
+  display: none;
+}
+.hud .team u {
+  font-size: 18px;
+}
+
+/* Touch: HIT 96, JUMP 72, Wechsel 56, Fähigkeiten 64 im Bogen darüber */
+body.touch .hud .touch-layer :is(.stick, .touch) {
+  opacity: 0.85;
+}
+body.touch .hud .act {
+  width: 96px;
+  height: 96px;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  background: #ffa53d;
+  color: #160d00;
+  text-shadow: none;
+}
+body.touch .hud .jmp {
+  width: 72px;
+  height: 72px;
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(112px + env(safe-area-inset-bottom));
+  background: #8fd3ff;
+  color: #07121f;
+  text-shadow: none;
+}
+body.touch .hud .swp {
+  width: 56px;
+  height: 56px;
+  right: calc(114px + env(safe-area-inset-right));
+  bottom: calc(10px + env(safe-area-inset-bottom));
+}
+body.touch .hud .abilities {
+  display: block;
+  position: absolute;
+  inset: auto max(0px, env(safe-area-inset-right)) env(safe-area-inset-bottom) auto;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+body.touch .hud .ability {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+}
+body.touch .hud .ability:nth-child(1) {
+  right: 176px;
+  bottom: 74px;
+}
+body.touch .hud .ability:nth-child(2) {
+  right: 112px;
+  bottom: 122px;
+}
+body.touch .hud .ability:nth-child(3) {
+  right: 82px;
+  bottom: 196px;
+}
+body.touch .hud .ability:nth-child(4) {
+  right: 8px;
+  bottom: 196px;
+}
+.stick-zone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 34%;
+  height: 45%;
+  pointer-events: auto;
+  touch-action: none;
+}
+/* Linkshänder: ganze Bedienebene spiegeln, Beschriftungen zurückspiegeln */
+body.lefty.touch .hud .touch-layer,
+body.lefty.touch .hud .touch-layer :is(.stick, .touch) {
+  scale: -1 1;
+}
+body.lefty.touch .hud .abilities {
+  right: auto;
+  left: env(safe-area-inset-left);
+}
+body.lefty.touch .hud .ability {
+  right: auto;
+}
+body.lefty.touch .hud .ability:nth-child(1) {
+  left: 176px;
+}
+body.lefty.touch .hud .ability:nth-child(2) {
+  left: 112px;
+}
+body.lefty.touch .hud .ability:nth-child(3) {
+  left: 82px;
+}
+body.lefty.touch .hud .ability:nth-child(4) {
+  left: 8px;
+}
+
+/* Handy: Hinweise oben, unten würden sie Spieler und Zielring verdecken */
+.hud.tutorial .coach-panel {
+  top: 64px;
+}
+@media (orientation: portrait) {
+  body.touch .hud .power {
+    top: auto;
+    bottom: calc(140px + env(safe-area-inset-bottom));
+    left: 8px;
+    translate: none;
+    width: calc(100% - 270px);
+  }
+}
+@media (max-height: 520px) {
+  body.touch .hud .power {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    width: calc(100% - 420px);
+  }
+}
+
+/* Textgrösse und Meldungen */
+body.bigtext .screen .content {
+  zoom: 1.15;
+}
+body.bigtext .coach-panel p,
+body.bigtext .hud .role,
+body.bigtext .hud .hint.on {
+  font-size: 20px;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  z-index: 50;
+  padding: 8px 18px;
+  border-radius: 10px;
+  background: #12603f;
+  color: #fff;
+  font: 700 16px Arial;
+  pointer-events: none;
+}
+.first-match {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(440px, 100%);
+  margin: 0 auto;
+  text-align: center;
+}
+.first-match .choice small {
+  display: block;
+  font: 600 14px Arial;
+}
+.reserve details.more summary {
+  min-height: 48px;
+  line-height: 48px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* Höchstens zwei Zeilen: die Fähigkeiten liegen unten, oben ist die volle Breite frei */
+@media (orientation: portrait) {
+  body.touch .hud .role,
+  body.touch .hud .hint.on {
+    width: max-content;
+    max-width: calc(100% - 16px);
+  }
+}

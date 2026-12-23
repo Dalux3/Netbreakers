@@ -26,7 +26,7 @@ import {
   trainingSlots,
 } from '../../game/Roster';
 import type { SaveData } from '../../save/SaveManager';
-import { button, h } from '../dom';
+import { button, h, toast } from '../dom';
 
 type Act = (ok: boolean) => void;
 
@@ -66,6 +66,12 @@ function playerBio(id: string, log: Record<string, number>) {
 export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElement {
   const court = lineup(s);
   const active = availableSix(s);
+  const swap = (id: string): void => {
+    const out = court[pick];
+    const ok = swapIn(s, pick, id);
+    act(ok);
+    if (ok) toast(`✓ Swapped ${nameOf(out)} ↔ ${nameOf(id)}`);
+  };
   const starters = court.map((id, slot) => {
     const st = statsForSlot(s, id, slot);
     const selected = slot === pick;
@@ -99,7 +105,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
       'div',
       'slot-wrap',
       tile,
-      selected ? h('span', 'picked', 'Selected') : button('⇄ Swap', () => act(swapIn(s, pick, id)), 'small'),
+      selected ? h('span', 'picked', 'Selected') : button('⇄ Swap', () => swap(id), 'small'),
     );
   });
   const used = trainees(s).length;
@@ -156,10 +162,10 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
         h('span', 'overall', `OVR ${overall(statsOf(s, id))}`),
         statGrid(statsOf(s, id)),
         condition(s, id, redraw),
-        select,
+        h('details', 'more', h('summary', '', 'More · bench training'), select),
         button(
           court[pick] === HERO ? 'Select a teammate' : `Play for ${nameOf(court[pick])}`,
-          () => act(swapIn(s, pick, id)),
+          () => swap(id),
           'small primary',
           court[pick] === HERO || !!unavailable(s, id),
         ),

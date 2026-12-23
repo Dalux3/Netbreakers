@@ -44,10 +44,9 @@ try {
   await p.waitForSelector('.menu');
   const focused = () => p.evaluate(() => document.activeElement?.textContent);
   await p.keyboard.press('ArrowDown');
+  assert.equal(await focused(), 'Play');
+  await p.keyboard.press('ArrowRight');
   assert.equal(await focused(), 'Career');
-  await p.keyboard.press('ArrowDown');
-  assert.equal(await focused(), 'Quick Match');
-  await p.keyboard.press('ArrowUp');
   await p.keyboard.press('Enter');
   await p.locator('.team-card').first().waitFor();
   await p.keyboard.press('Escape');
@@ -70,6 +69,7 @@ try {
       await frame();
     }, key);
   await pressPad(13);
+  await pressPad(15);
   assert.equal(await focused(), 'Career');
   await pressPad(0);
   await p.locator('.team-card').first().waitFor();

@@ -66,8 +66,10 @@ export class CameraDirector {
     this.shot = 'none';
   }
 
+  /** Einstellung «Camera shake» */
+  still = false;
   shake(amount: number): void {
-    if (this.calm) return;
+    if (this.calm || this.still) return;
     this.shakeAmount = Math.min(0.6, Math.max(this.shakeAmount, amount));
   }
 

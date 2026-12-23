@@ -25,6 +25,8 @@ export class Input {
   pad = new Pad();
 
   attach(target: HTMLElement, playing: () => boolean = () => true): void {
+    // Handys zeigen schon vor der ersten Berührung HIT/JUMP statt Tastennamen
+    this.touch = matchMedia('(pointer: coarse)').matches;
     window.addEventListener('keydown', (e) => {
       const code = translate(this.bindings, e.code);
       // In Menüs bleiben Tab, Pfeiltasten und Leertaste beim Browser.

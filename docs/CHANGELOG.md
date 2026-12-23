@@ -1,5 +1,14 @@
 # Changelog – SPIKE AWAKENING
 
+## 23.12.2026 · Einsteigerfreundlichkeit (UX-Runde)
+
+- Tutorial neu: drei geführte Übungen in Zeitlupe. Ein Schritt zählt nur mit richtiger Aktion zur richtigen Zeit; der Angriff muss in der Goldzone landen. Nach fünf Fehlern eine Vorführung, danach Hilfe beim Laufen. Karten zwischen den Schritten, kein Punktestand, Fortschritt wird gespeichert, Abschlussbildschirm mit Schwierigkeitswahl.
+- Handy: HIT 96 px, JUMP 72 px, Fähigkeiten im Bogen darüber, schwebender Joystick, Linkshänder-Anordnung, Vibration, HIT/JUMP-Texte schon vor der ersten Berührung.
+- Match: Hinweise ab 16 px, Aufschlag-Zeichen mit «SERVE», Taste über der Figur, Punktpause 1,2 s mit Stand und Aufschlagrecht, Tipp nach drei verlorenen Ballwechseln, Pause beim Tab-Wechsel.
+- Menü: vier grosse Knöpfe (Play, Career, Team, Settings). Training und How to Play liegen unter Play. Kader: Bestätigung beim Tausch, Bank-Training unter «More».
+- Settings: Publikum-Lautstärke, Kamerawackeln, Textgrösse, Linkshänder, Vibration, «Replay tutorial», «Saved ✓».
+- Neuer Erstsitzungs-Test `npm run ux`, Bericht in `smoke/ux-report.md`.
+
 ## Kader und Spielervergleich
 
 - Nahaufnahmen in Aufstellung, Reserve und Shop. Gesamtwerte mit einer Nachkommastelle.

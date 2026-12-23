@@ -12,6 +12,11 @@ export interface Settings {
   keys: Record<string, string>;
   music: number;
   sfx: number;
+  crowd: number;
+  shake: boolean;
+  bigText: boolean;
+  lefty: boolean;
+  haptics: boolean;
   quality: 'auto' | 'high' | 'medium' | 'low';
   camera: 'broadcast' | 'side';
   switchMode: SwitchMode;
@@ -142,6 +147,11 @@ export const defaultSave = (): SaveData => ({
     keys: {},
     music: 0.6,
     sfx: 0.8,
+    crowd: 1,
+    shake: true,
+    bigText: false,
+    lefty: false,
+    haptics: true,
     quality: 'auto',
     camera: 'broadcast',
     switchMode: 'both',

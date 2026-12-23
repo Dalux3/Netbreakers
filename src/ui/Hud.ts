@@ -1,4 +1,5 @@
 import { portrait } from '../view/Portrait';
+import type { TutorialView } from '../game/Tutorial';
 import type { Look } from '../view/CharacterRig';
 import type { Input } from '../core/Input';
 import { BALANCE } from '../data/balance';
@@ -37,6 +38,22 @@ export class Hud {
   private nameTime = 0;
   private serves = 0;
   private cueTime = 0;
+  private coachTitle = h('b');
+  private coachText = h('p');
+  private coach = h('div', 'coach-panel', this.coachTitle, this.coachText);
+  private serveLabel = h('em', 'serve-label', 'SERVE');
+  private serving = -1;
+  private serveTime = 0;
+  tutorial(view: TutorialView | null): void {
+    this.root.classList.toggle('tutorial', !!view);
+    this.coach.hidden = !view;
+    if (!view) return;
+    set(this.coachTitle, view.title);
+    set(this.coachText, view.text);
+    this.coach.classList.toggle('card', view.card);
+    this.coach.classList.toggle('now', !!view.prompt);
+    this.root.dataset.prompt = view.prompt ?? '';
+  }
   marker(m: Match, pos: { x: number; y: number }, dt: number) {
     const p = m.player(m.control.playerId);
     if (p.id !== this.lastId) {
@@ -53,7 +70,10 @@ export class Hud {
             ? '✋'
             : '🏐';
     this.tag.hidden = !m.control.human || m.phase !== 'rally';
-    set(this.tag, (this.nameTime > 0 ? p.name + ' ▼ ' : '') + icon);
+    const code = icon === '▦' ? 'ShiftLeft' : 'Space';
+    const key =
+      this.input.touch || this.input.pad.active ? '' : ' ' + keyName(this.input.bindings[code] ?? code);
+    set(this.tag, (this.nameTime > 0 ? p.name + ' ▼ ' : '') + icon + key);
     this.tag.style.left = Math.max(60, Math.min(innerWidth - 60, pos.x)) + 'px';
     this.tag.style.top = Math.max(115, Math.min(innerHeight - 50, pos.y)) + 'px';
   }
@@ -69,7 +89,7 @@ export class Hud {
     });
     this.points = [h('strong', '', '0'), h('strong', '', '0')];
     this.sets = [h('em'), h('em')];
-    this.serveDots = [h('u', '', '●'), h('u', '', '●')];
+    this.serveDots = [h('u', '', '🏐'), h('u', '', '🏐')];
     const side = (i: 0 | 1): HTMLElement => {
       const name = h('span', '', m.teams[i].name);
       const el = h('div', 'team', name, this.sets[i], this.serveDots[i], this.points[i]);
@@ -131,7 +151,10 @@ export class Hud {
       this.power,
       bar,
       touchControls(input),
+      this.coach,
     );
+    this.coach.hidden = true;
+    this.coach.setAttribute('role', 'status');
     if (!m.control.human) this.root.classList.add('spectate');
     this.spiritBar.append(this.spiritText);
     this.root.append(this.tag, this.chain, this.velocity, this.bonus);
@@ -164,6 +187,12 @@ export class Hud {
       );
       this.serveDots[i].style.visibility = m.rules.serving === i ? 'visible' : 'hidden';
     }
+    if (this.serving !== m.rules.serving) {
+      this.serving = m.rules.serving;
+      this.serveTime = 1;
+      this.serveDots[this.serving].after(this.serveLabel);
+    }
+    this.serveLabel.hidden = (this.serveTime -= dt) <= 0;
     const flow = m.momentum;
     const awake = Math.max(...flow.awake);
     this.root.classList.toggle('fire', flow.hot(0));
@@ -295,7 +324,7 @@ export class Hud {
     this.bannerEl.className = `banner ${cls}`;
     void this.bannerEl.offsetWidth;
     this.bannerEl.classList.add('on');
-    this.bannerTimer = ['tip', 'replay', 'rival'].includes(cls) ? seconds : Math.min(seconds, 0.6);
+    this.bannerTimer = ['tip', 'replay', 'rival', 'point'].includes(cls) ? seconds : Math.min(seconds, 0.6);
   }
 }
 

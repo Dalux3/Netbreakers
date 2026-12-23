@@ -115,6 +115,15 @@ Datum, Entscheidung, Grund.
 - Ein wiederverwendetes 3D-Studio rendert Karten und MVP-Posen in einen begrenzten Bildcache. Die Spielansicht teilt Geometrie zwischen Kader, Bank und Offiziellen. Vereinfachte Gelenkspiegelungen brauchen einen zusätzlichen Zeichenaufruf.
 - Für Earthsplitter öffnet sich eine gezackte Fuge mit animierten Platten, Licht und Wolken. So bleibt das Feld für die Ballphysik intakt. Dragon Spike führt einen beweglichen Kiefer bei der Freigabe am Ball entlang.
 
+## 23.12.2026 · UX-Runde: Abweichungen vom Auftrag
+
+- Keine deutsche Sprache. `CLAUDE.md` legt englische Spieltexte fest; eine Übersetzung aller Menüs ist ein eigener Auftrag.
+- Hinweise stehen auch auf dem Handy oben. Unten verdeckten sie im Hochformat die gesteuerte Figur und den Zielring.
+- Keine Änderung an der Team-KI für den Mindestabstand. Die Überlappung entstand in der Tutorial-Aufstellung und ist dort behoben; im Match hält die Absicherung bereits mindestens 1,95 m Abstand. Die Balance bleibt unverändert.
+- Keine eigene Perfect/Late-Anzeige für die ersten drei Matches: die bestehenden Timing-Popups (PERFECT, GOOD, OK, EARLY, LATE) und die km/h-Anzeige erfüllen das dauerhaft.
+- Die Automatik-Hilfe nach fünf Fehlern hilft beim Laufen, drückt aber nie selbst. So besteht auch dann kein wahlloses Drücken.
+- Ein Sammel-Commit statt eines Commits je Paket, weil die Pakete dieselben Dateien ändern.
+
 ## 21.12.2026 · Übersicht vor neuen Funktionen
 
 - Der Menüpunkt «Shop» entfällt, weil er nur den Team-Reiter «Shop» öffnete. Zwei Namen für einen Ort verwirrten mehr, als die Abkürzung half. Die Karriere-Karte behält ihren Knopf «Shop» für das Münzziel.

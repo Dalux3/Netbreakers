@@ -2,15 +2,16 @@ import { MENU_TEXT } from '../../data/texts';
 import { keys, bind, keyName } from '../../core/Bindings';
 import type { Settings } from '../../save/SaveManager';
 import type { App } from '../../game/App';
-import { button, h, screen } from '../dom';
+import { button, h, screen, toast } from '../dom';
 
 export function settingsPanel(app: App, redraw: () => void): HTMLElement {
   const s = app.save.data.settings;
   const apply = (): void => {
     app.save.save();
     app.applySettings();
+    toast('Saved ✓');
   };
-  const slider = (label: string, key: 'music' | 'sfx'): HTMLElement => {
+  const slider = (label: string, key: 'music' | 'sfx' | 'crowd'): HTMLElement => {
     const input = h('input');
     Object.assign(input, { type: 'range', min: '0', max: '1', step: '0.05', value: String(s[key]) });
     input.addEventListener('input', () => {
@@ -50,10 +51,11 @@ export function settingsPanel(app: App, redraw: () => void): HTMLElement {
     h('p', 'help', MENU_TEXT.Settings.menu),
     slider('Music', 'music'),
     slider('Effects', 'sfx'),
+    slider('Crowd', 'crowd'),
     choice('Difficulty · next match', 'difficulty', [
-      ['easy', 'Easy'],
+      ['easy', 'Rookie'],
       ['normal', 'Normal'],
-      ['hard', 'Hard'],
+      ['hard', 'Pro'],
     ]),
     choice('Quality', 'quality', [
       ['auto', 'Auto'],
@@ -80,11 +82,27 @@ export function settingsPanel(app: App, redraw: () => void): HTMLElement {
       [true, 'On'],
       [false, 'Off'],
     ]),
+    choice('Camera shake', 'shake', [
+      [true, 'On'],
+      [false, 'Off'],
+    ]),
+    choice('Text size', 'bigText', [
+      [false, 'Normal'],
+      [true, 'Large'],
+    ]),
+    choice('Left-handed touch controls', 'lefty', [
+      [false, 'Off'],
+      [true, 'On'],
+    ]),
+    choice('Haptics', 'haptics', [
+      [true, 'On'],
+      [false, 'Off'],
+    ]),
     choice('High contrast teams · next match', 'contrast', [
       [true, 'On'],
       [false, 'Off'],
     ]),
-    choice('Aim assist', 'aimAssist', [
+    choice('Assist timing & aim', 'aimAssist', [
       [true, 'On'],
       [false, 'Off'],
     ]),
@@ -154,6 +172,7 @@ export function settingsScreen(app: App): HTMLElement {
     () => app.go('menu'),
     null,
     settingsPanel(app, () => app.show(settingsScreen(app))),
+    button('Replay tutorial', () => app.startTutorial()),
     reset,
   );
 }

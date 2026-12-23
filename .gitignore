@@ -11,3 +11,4 @@ smoke/*.log
 .polish-build/
 smoke/polish/
 store/preview-*.mp4
+smoke/ux/**/*.png

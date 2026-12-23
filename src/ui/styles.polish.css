@@ -218,18 +218,6 @@ body.calm .ability:after {
 .screen.menu nav .primary svg {
   color: white;
 }
-.screen.menu nav .btn:nth-child(n + 5) {
-  width: 52px;
-  min-height: 48px;
-  height: 48px;
-  justify-content: center;
-}
-.screen.menu nav .btn:nth-child(5) {
-  justify-self: end;
-}
-.screen.menu nav .btn:nth-child(n + 5) svg {
-  width: 28px;
-}
 @media (orientation: portrait) {
   .screen.menu {
     padding: 4vh 4vw 3vh;

@@ -11,6 +11,7 @@ import { TEAMS } from '../data/teams';
 import { PlatformSDK } from '../platform/PlatformSDK';
 import { SaveManager } from '../save/SaveManager';
 import { careerScreen } from '../ui/screens/Career';
+import { tutorialComplete } from '../ui/screens/FirstMatch';
 import { pauseScreen } from '../ui/screens/InMatch';
 import { mainMenu } from '../ui/screens/MainMenu';
 import { advanceTournament } from './Championship';
@@ -144,8 +145,10 @@ export class App {
     const s = this.save.data.settings;
     document.body.classList.toggle('calm', s.calm);
     document.body.classList.toggle('contrast', s.contrast);
+    document.body.classList.toggle('lefty', s.lefty);
+    document.body.classList.toggle('bigtext', s.bigText);
     this.input.bindings = s.keys;
-    audio.setVolumes(s.music, s.sfx);
+    audio.setVolumes(s.music, s.sfx, s.crowd);
     if (s.quality === 'auto' && !this.governor.touched) this.governor.level = detectQuality();
     if (this.renderer.quality !== this.quality() || !this.session) this.renderer.setQuality(this.quality());
     if (this.session) this.session.view.batch.outline.visible = this.quality() !== 'low';
@@ -301,8 +304,10 @@ export class App {
           this.save.save();
           audio.setMusic('menu');
           if (outcome.won) PlatformSDK.happytime();
-          if (config.kind === 'tutorial') this.go('menu');
-          else this.show(resultsScreen(this, original, outcome, reward, history));
+          if (config.kind === 'tutorial') {
+            this.go('menu');
+            this.show(tutorialComplete(this));
+          } else this.show(resultsScreen(this, original, outcome, reward, history));
         },
       },
       { human: !auto, seed },

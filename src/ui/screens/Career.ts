@@ -22,6 +22,7 @@ import { ability } from '../../data/abilities';
 import { ARENAS } from '../../data/arenas';
 import { LEAGUES } from '../../data/leagues';
 import { TEAMS, type TeamDef } from '../../data/teams';
+import { playFirst } from './FirstMatch';
 import { careerConfig, formatFor } from '../../game/Setup';
 import { beaten, nextOpponent, teamUnlocked } from '../../game/Unlocks';
 import type { App } from '../../game/App';
@@ -347,7 +348,7 @@ export function preMatch(app: App, t: TeamDef): HTMLElement {
         'div',
         'row',
         button('Loadout', () => app.go('team')),
-        button('PLAY', () => app.startMatch(careerConfig(t)), 'primary'),
+        button('PLAY', () => playFirst(app, () => void app.startMatch(careerConfig(t))), 'primary'),
       ),
     ),
   );

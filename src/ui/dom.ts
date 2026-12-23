@@ -47,5 +47,14 @@ export function screen(
   );
 }
 
+/** Kurze Bestätigung unten im Bild */
+export function toast(text: string): void {
+  document.querySelector('.toast')?.remove();
+  const el = h('div', 'toast', text);
+  el.setAttribute('role', 'status');
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
 export const stars = (n: number, max = 3): HTMLElement =>
   h('span', 'stars', '★'.repeat(n), h('i', '', '★'.repeat(max - n)));

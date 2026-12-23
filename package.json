@@ -12,6 +12,7 @@
     "build:smoke": "vite build --mode smoke --outDir .smoke-dist",
     "lint":"node tools/lint/node_modules/eslint/bin/eslint.js --config tools/lint/eslint.config.js src tests scripts",
     "format":"node tools/lint/node_modules/prettier/bin/prettier.cjs --write src tests scripts vite.config.ts index.html",
+    "ux": "npm run build:smoke && node scripts/ux.mjs",
     "smoke": "npm run build:smoke && node scripts/smoke.mjs",
     "sim": "tsx scripts/sim.ts",
     "check:season": "node scripts/check-season.mjs",

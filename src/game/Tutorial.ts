@@ -1,58 +1,128 @@
+import { required } from '../core/required';
+import { BALANCE } from '../data/balance';
 import type { TimeScale } from '../core/TimeScale';
 import type { Command } from '../sim/Commands';
+import { windowScale } from '../sim/Contacts';
 import type { Match } from '../sim/Match';
+import { jumpVelocity, steer } from '../sim/Player';
 import { startServe } from '../sim/Serve';
 
-const drills = ['receive', 'set', 'attack', 'match'] as const;
-export type Lesson = (typeof drills)[number];
-const prompts = [
-  'Move into the ring · {action} as the ball drops',
-  '{action} above your head to set for the spiker',
-  '{jump} then {action} · Aim at the glowing zone',
-  'One free point · Play!',
+const STEPS = [
+  { name: 'Receive', icon: '🏐', kind: 'bump', height: 1.15, player: 5, offset: [-1.6, 0] },
+  { name: 'Set', icon: '✋', kind: 'set', height: 2.25, player: 0, offset: [-1.3, 0.4] },
+  { name: 'Spike', icon: '✊', kind: 'spike', height: 3.0, player: 1, offset: [0, 1.5] },
+] as const;
+const TEXT = [
+  '{move} into the mint ring. Press {action} when told.',
+  '{move} under the ball. {action} sets it to your spiker.',
+  '{move} under the set. {jump}, then {action} into the gold zone.',
 ];
+/** Zielzone des Angriffs im Gegnerfeld */
+export const ZONE = { x: -2.4, z: -6, radius: 2.4 };
+const RING = 1.0;
+const MISSES_BEFORE_DEMO = 5;
 
+export interface TutorialView {
+  title: string;
+  text: string;
+  /** Jetzt drücken */
+  prompt: 'hit' | 'jump' | null;
+  card: boolean;
+}
+
+type Phase = 'intro' | 'drill' | 'flight' | 'learned' | 'retry' | 'done';
+
+/** Drei geführte Übungen. Ein Schritt zählt nur mit richtiger Aktion zur richtigen Zeit. */
 export class Tutorial {
-  private index = 0;
-  private attempts = 0;
-  private resetAt = 0;
-  private solved = false;
-  get lesson(): Lesson {
-    return drills[this.index];
-  }
-  get hint() {
-    return (this.index < 3 ? this.index + 1 + '/3 · ' : '') + prompts[this.index];
-  }
+  index: number;
+  misses = 0;
+  phase: Phase = 'intro';
+  prompt: TutorialView['prompt'] = null;
+  private wait = 0;
+  private message = '';
+  private fed = false;
   constructor(
     private m: Match,
     private timeScale: TimeScale,
-    private cheer: (text: string) => void = () => {},
+    start = 0,
+    private progress: (step: number) => void = () => {},
   ) {
-    m.practice = true;
+    this.index = start >= 0 && start < STEPS.length ? Math.floor(start) : 0;
+    m.practice = m.guided = m.control.fixed = true;
     m.assist = 2.2;
     m.guaranteeSpike = true;
     m.teams[1].name = 'Training Crew';
     m.events.on('contact', (e) => {
-      if (!m.guided || e.playerId !== m.control.playerId || this.solved) return;
-      if (e.kind === ['bump', 'set', 'spike'][this.index]) {
-        this.solved = true;
-        this.resetAt = m.tick + 30;
-        this.cheer('WELL DONE!');
-      }
+      if (this.phase !== 'drill' || e.playerId !== m.control.playerId) return;
+      if (e.kind !== STEPS[this.index].kind) return;
+      if (this.demo) return;
+      if (e.kind === 'spike') this.to('flight', 0);
+      else this.learned();
+    });
+    m.events.on('land', (e) => {
+      if (this.phase !== 'flight') return;
+      if (Math.hypot(e.x - ZONE.x, e.z - ZONE.z) <= ZONE.radius) this.learned();
+      else this.miss('Almost! Land it in the gold zone.');
     });
   }
+
+  get lesson() {
+    return this.phase === 'done' ? 'done' : STEPS[this.index].name;
+  }
+  /** Während Karten steht die Simulation still */
+  get hold() {
+    return this.phase !== 'drill' && this.phase !== 'flight';
+  }
+  get done() {
+    return this.phase === 'done';
+  }
+  /** Nach 5 Fehlern zeigt ein Durchlauf, wie es geht */
+  get demo() {
+    return this.misses === MISSES_BEFORE_DEMO;
+  }
+  get assisted() {
+    return this.misses > MISSES_BEFORE_DEMO;
+  }
+
+  get view(): TutorialView {
+    const step = STEPS[this.index];
+    const n = `${this.index + 1}/3 · ${step.icon} ${step.name}`;
+    const card = this.phase === 'intro' || this.phase === 'learned' || this.phase === 'retry';
+    if (this.phase === 'learned')
+      return { title: `✔ ${step.name} learned`, text: step.icon, prompt: null, card };
+    if (this.phase === 'retry') return { title: n, text: this.message, prompt: null, card };
+    let text = TEXT[this.index];
+    if (this.demo) text = 'Watch once. Then it is your turn.';
+    else if (this.prompt) text = this.prompt === 'jump' ? 'TAP {jump} NOW' : 'TAP {action} NOW';
+    return { title: n, text, prompt: this.prompt, card };
+  }
+
+  private to(phase: Phase, wait: number) {
+    this.phase = phase;
+    this.wait = wait;
+    this.prompt = null;
+  }
+  private learned() {
+    this.to('learned', 90);
+    this.misses = 0;
+  }
+  private miss(message: string) {
+    this.misses++;
+    this.message = message;
+    this.to('retry', 75);
+  }
+
   private feed() {
     const m = this.m;
-    m.guided = m.control.fixed = true;
+    const step = STEPS[this.index];
     m.rules.serverIndex = [0, 0];
     startServe(m);
     m.phase = 'rally';
-    const id = [5, 0, 1][this.index];
+    const id = step.player;
     m.control.playerId = id;
     m.events.emit('switch', { playerId: id });
     const z = [5.4, 2, 1.35][this.index],
       x = [-1.6, 0.8, 2.65][this.index];
-    Object.assign(m.player(id), { x: x - (this.index === 0 ? 0.95 : 0), z });
     m.touches.reset(0);
     if (this.index > 0) m.touches.register(0, 5);
     if (this.index > 1) m.touches.register(0, 0);
@@ -65,32 +135,124 @@ export class Tutorial {
     Object.assign(m.ball, { x, y: 4.7, z: this.index === 0 ? -3 : z });
     m.launch(0, 3, this.index === 0 ? 6.7 : 0);
     m.refresh();
+    const spot = m.pred.descendTo(step.height, 1);
+    m.guideSpot = { x: spot?.x ?? x, z: spot?.z ?? z };
+    const me = m.player(id);
+    Object.assign(me, { x: m.guideSpot.x + step.offset[0], z: m.guideSpot.z + step.offset[1] });
+    // Mitspieler räumen die Übungsfläche, damit nie zwei Figuren aufeinander stehen
+    for (const p of m.teamPlayers(0)) {
+      if (p === me) continue;
+      const near = [me, m.guideSpot].some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 1.8);
+      if (near) p.x = m.guideSpot.x > 0 ? m.guideSpot.x - 3.2 : m.guideSpot.x + 3.2;
+    }
   }
-  update(): Command[] {
+
+  private inRing() {
+    const p = this.m.player(this.m.control.playerId),
+      s = required(this.m.guideSpot, 'guideSpot');
+    return Math.hypot(p.x - s.x, p.z - s.z) <= RING;
+  }
+  /** Gleiche Bedingung für den Hinweis und für die Annahme des Tastendrucks */
+  private hitNow() {
     const m = this.m;
-    if (this.lesson === 'match') return [];
-    if (!m.guided) this.feed();
-    if (!this.resetAt && m.phase === 'point') this.resetAt = m.tick + 24;
-    if (this.resetAt && m.tick >= this.resetAt) {
-      if (this.solved || ++this.attempts === 5) {
-        if (!this.solved) this.cheer(['Wait for gold', 'Hit before it drops', 'Jump earlier'][this.index]);
-        this.index++;
-        this.attempts = 0;
+    const p = m.player(m.control.playerId);
+    const w = p.window;
+    if (!w || w.kind !== STEPS[this.index].kind || (this.index < 2 && !this.inRing())) return false;
+    return (Math.abs(w.tick - m.tick) * 1000) / 60 <= BALANCE.timing.good * windowScale(m, p);
+  }
+  private jumpNow() {
+    const m = this.m;
+    const p = m.player(m.control.playerId);
+    if (this.index !== 2 || p.y > 0 || !this.inRing()) return false;
+    const spot = m.pred.descendTo(STEPS[2].height, 1);
+    if (!spot) return false;
+    const apex = (jumpVelocity(p.stats, m.abilities.jumpMul(0)) * 60) / BALANCE.ball.gravity;
+    const left = m.pred.startTick + spot.i - m.tick;
+    return left <= apex + 4 && left >= apex - 10;
+  }
+
+  /** Filtert die Eingaben eines Sim-Schritts. */
+  update(input: Command[] = []): Command[] {
+    const m = this.m;
+    if (this.phase === 'done') return [];
+    if (this.hold) {
+      this.timeScale.remove('tutorial');
+      // Die Anweisung steht, bevor sich der Ball bewegt
+      if (this.phase === 'intro' && !this.fed) {
+        this.feed();
+        this.fed = true;
       }
-      this.solved = false;
-      this.resetAt = 0;
-      if (this.index === 3) {
-        m.control.fixed = m.guided = m.practice = m.guaranteeSpike = false;
-        m.rules.serverIndex = [0, 0];
-        m.rules.serving = 0;
-        m.control.playerId = 0;
-        startServe(m);
-        this.timeScale.remove('tutorial');
+      if (--this.wait > 0) return [];
+      if (this.phase === 'learned') {
+        if (++this.index === STEPS.length) {
+          this.index = STEPS.length - 1;
+          this.to('done', 0);
+          this.progress(STEPS.length);
+          return [];
+        }
+        this.progress(this.index);
+        this.fed = false;
+        this.to('intro', 90);
         return [];
       }
-      this.feed();
+      if (this.phase === 'retry') this.feed();
+      this.to('drill', 0);
+      return [];
     }
-    if (!this.resetAt) this.timeScale.set('tutorial', 0.4, 0.1);
-    return [];
+    if (this.phase === 'flight') {
+      this.timeScale.set('tutorial', 0.5, 0.5);
+      return [];
+    }
+    if (m.phase !== 'rally') {
+      if (this.demo) {
+        this.misses++;
+        this.feed();
+      } else this.miss(this.inRing() ? 'Almost! Press when told.' : 'Almost! Move into the ring first ➜');
+      return [];
+    }
+    const id = m.control.playerId;
+    const p = m.player(id);
+    const hit = this.hitNow(),
+      jump = this.jumpNow();
+    this.prompt = this.demo ? null : hit ? 'hit' : jump ? 'jump' : null;
+    this.timeScale.set('tutorial', this.prompt ? 0.15 : 0.5, 0.5);
+    const out: Command[] = [];
+    let moved = false;
+    for (const c of this.demo ? [] : input) {
+      if (c.type === 'move') {
+        moved = true;
+        out.push(c);
+      } else if (c.type === 'jump' && this.index === 2 && p.y <= 0) {
+        if (!jump) return (this.miss(this.inRing() ? 'Jump later.' : 'Move under the ball first ➜'), []);
+        out.push(c);
+      } else if (c.type === 'action' && c.phase === 'press') {
+        if (p.pending) continue;
+        if (!hit) {
+          this.miss(
+            this.index < 2 && !this.inRing()
+              ? 'Almost! Move into the ring first ➜'
+              : 'Too early. Wait for TAP NOW.',
+          );
+          return [];
+        }
+        // Angriff immer hart und in die Zone: Antippen reicht, Loslassen wird ignoriert
+        out.push(this.index === 2 ? { ...c, aim: ZONE } : c);
+      }
+    }
+    if (this.demo || (this.assisted && !this.inRing()) || (this.assisted && !moved)) {
+      const s = required(m.guideSpot, 'guideSpot');
+      out.push({ type: 'move', playerId: id, ...steer(p, s.x, s.z) });
+    }
+    if (this.demo) {
+      if (jump) out.push({ type: 'jump', playerId: id });
+      if (hit && !p.pending) out.push({ type: 'action', playerId: id, phase: 'press', aim: ZONE });
+      if (p.pending) {
+        // Vorführung beendet: ab jetzt mit Hilfe selbst spielen
+        this.misses++;
+        this.message = 'Your turn. The ring walk is helped.';
+        this.to('retry', 90);
+      }
+    }
+    return out;
   }
 }

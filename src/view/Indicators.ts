@@ -113,14 +113,11 @@ export class Indicators {
     if (rally && !p.pending && (block || plan.primary === p.id) && Math.hypot(tx - p.x, tz - p.z) > 0.85) {
       this.destination.visible = true;
       this.destination.position.set(tx, 0.042, tz);
-      // Ein Laufziel reicht. Den späteren Bodenpunkt nur für freie Bälle zeigen.
-      if (!decoy && !block) this.markers[0].visible = false;
     }
-    if (m.guided) {
+    if (m.guided && m.guideSpot) {
       this.destination.visible = true;
-      this.destination.position.set(m.ball.x, 0.04, m.pred.landZ);
+      this.destination.position.set(m.guideSpot.x, 0.04, m.guideSpot.z);
       this.arrow.scale.setScalar(1.6);
-      this.markers[0].visible = false;
       if (m.touches.count === 2) {
         this.aim.visible = true;
         this.aim.scale.setScalar(3);

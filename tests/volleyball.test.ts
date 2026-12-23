@@ -9,6 +9,8 @@ import { createBall, launchBall, solveVelocity } from '../src/sim/Ball';
 import { Prediction } from '../src/sim/BallPredictor';
 import { checkBlock } from '../src/sim/Block';
 import { sideOf } from '../src/sim/autoMatch';
+import type { Command } from '../src/sim/Commands';
+import { steer } from '../src/sim/Player';
 import { runPending } from '../src/sim/Contacts';
 import { attackersFor, formationSpot, isFrontRow, rotationSpot } from '../src/sim/Formation';
 import { Match, type MatchOptions } from '../src/sim/Match';
@@ -181,16 +183,41 @@ describe('Einsteiger', () => {
     expect(saves).toBeGreaterThan(3);
   });
 
-  it('Tutorial führt durch drei Lektionen in einen echten Satz', () => {
+  const drill = (input: (t: Tutorial, m: Match, i: number) => Command[], steps: number) => {
     const m = match({ human: true });
     const t = new Tutorial(m, new TimeScale());
-    const seen = new Set<string>([t.lesson]);
-    for (let i = 0; i < 60 * 600 && t.lesson !== 'match'; i++) {
-      m.step(t.update());
-      seen.add(t.lesson);
+    for (let i = 0; i < steps && !t.done; i++) {
+      const out = t.update(input(t, m, i));
+      if (!t.hold) m.step(out);
     }
-    expect([...seen]).toEqual(['receive', 'set', 'attack', 'match']);
-    expect(m.practice).toBe(false);
+    return { m, t };
+  };
+
+  it('Tutorial: wahlloses Drücken besteht keine Übung', () => {
+    for (const every of [7, 23, 90]) {
+      const { t } = drill((_, m, i) => {
+        const playerId = m.control.playerId;
+        if (i % every) return [];
+        return [
+          { type: 'jump', playerId },
+          { type: 'action', playerId, phase: 'press' },
+        ];
+      }, 20_000);
+      expect([t.lesson, t.index]).toEqual(['Receive', 0]);
+    }
+  });
+
+  it('Tutorial: hinlaufen und auf Ansage drücken besteht alle drei Übungen', () => {
+    const { m, t } = drill((t, m) => {
+      const playerId = m.control.playerId;
+      const p = m.player(playerId);
+      const out: Command[] = [];
+      if (m.guideSpot) out.push({ type: 'move', playerId, ...steer(p, m.guideSpot.x, m.guideSpot.z) });
+      if (t.view.prompt === 'jump') out.push({ type: 'jump', playerId });
+      if (t.view.prompt === 'hit') out.push({ type: 'action', playerId, phase: 'press' });
+      return out;
+    }, 4000);
+    expect([t.done, t.misses]).toEqual([true, 0]);
     expect(m.rules.points).toEqual([0, 0]);
   });
 });

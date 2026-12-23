@@ -25,13 +25,24 @@ export function touchControls(input: Input): HTMLElement {
     if (e.pointerId !== pointer) return;
     pointer = -1;
     knob.style.transform = '';
+    stick.style.left = stick.style.top = stick.style.bottom = '';
     input.stickX = input.stickY = 0;
   };
-  stick.addEventListener('pointerdown', (e) => {
+  // Schwebender Joystick: er erscheint dort, wo der Daumen aufsetzt
+  const zone = h('div', 'stick-zone');
+  const start = (e: PointerEvent): void => {
     pointer = e.pointerId;
     input.touch = true;
     stick.setPointerCapture(e.pointerId);
     move(e);
+  };
+  stick.addEventListener('pointerdown', start);
+  zone.addEventListener('pointerdown', (e) => {
+    const x = document.body.classList.contains('lefty') ? innerWidth - e.clientX : e.clientX;
+    stick.style.left = `${Math.max(0, x - stick.offsetWidth / 2)}px`;
+    stick.style.top = `${Math.min(innerHeight - stick.offsetHeight, e.clientY - stick.offsetHeight / 2)}px`;
+    stick.style.bottom = 'auto';
+    start(e);
   });
   stick.addEventListener('pointermove', (e) => e.pointerId === pointer && move(e));
   stick.addEventListener('pointerup', end);
@@ -55,6 +66,7 @@ export function touchControls(input: Input): HTMLElement {
   return h(
     'div',
     'touch-layer',
+    zone,
     stick,
     key(
       'HIT',

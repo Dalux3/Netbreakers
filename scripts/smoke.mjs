@@ -204,25 +204,9 @@ async function checkUi(page, name) {
   await page.locator('.warmup').waitFor({ state: 'detached' });
   await shot(page, 'desktop-intro');
   await page.getByText('Skip intro').click();
-  await page.waitForSelector('.hint.on');
+  await page.waitForSelector('.coach-panel:not([hidden])');
   await shot(page, 'desktop-tutorial');
   await checkUi(page, 'tutorial 1920');
-  await page.waitForFunction(() => {
-    const m = window.__debug.app.session.match;
-    const w = m.player(m.control.playerId).window;
-    return w && w.tick - m.tick <= 7;
-  });
-  await page.keyboard.press('Space');
-  await page.waitForFunction(() => document.querySelector('.hint')?.textContent?.startsWith('2/3'));
-  await shot(page, 'desktop-tutorial-set');
-  await page.waitForFunction(() => {
-    const m = window.__debug.app.session.match;
-    const w = m.player(m.control.playerId).window;
-    return w?.kind === 'set' && w.tick - m.tick <= 8;
-  });
-  await page.keyboard.press('Space');
-  await page.waitForFunction(() => document.querySelector('.hint')?.textContent?.startsWith('3/3'));
-  await shot(page, 'desktop-tutorial-spike');
   // Pause und zurück ins Menü
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
@@ -235,8 +219,8 @@ async function checkUi(page, name) {
     ['Career', 'career'],
     ['Team', 'team'],
     [['Team', 'Shop'], 'shop'],
-    ['How to Play', 'howto'],
-    ['Quick Match', 'quick'],
+    [['Play', 'How to Play'], 'howto'],
+    ['Play', 'quick'],
     ['Settings', 'settings'],
   ]) {
     for (const step of [].concat(button)) await page.getByRole('button', { name: step, exact: true }).click();
@@ -295,6 +279,7 @@ async function checkUi(page, name) {
   )
     problems.push('signing');
   await page.getByText('‹ Back').click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('button', { name: 'Training', exact: true }).click();
   await page.waitForTimeout(1200);
   await shot(page, 'desktop-training');
@@ -473,7 +458,7 @@ for (const [name, width, height, mobile] of [
   for (const [button, file] of [
     ['Team', 'roster'],
     [['Team', 'Shop'], 'shop'],
-    ['How to Play', 'howto'],
+    [['Play', 'How to Play'], 'howto'],
   ]) {
     for (const step of [].concat(button)) await page.getByRole('button', { name: step, exact: true }).click();
     await page.waitForTimeout(500);
@@ -489,6 +474,7 @@ for (const [name, width, height, mobile] of [
     await page.getByText('‹ Back').click();
     await page.waitForTimeout(300);
   }
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('button', { name: 'Training', exact: true }).click();
   await page.waitForTimeout(4500);
   await shot(page, `${name}-match`);

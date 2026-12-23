@@ -29,6 +29,7 @@ npm run dev          # Entwicklungsserver, Adresse steht in der Konsole
 | `npm run test` | Vitest (Physik, Regeln, KI, Fähigkeiten, Ökonomie, Speichern) |
 | `npm run build` | Produktions-Build nach `dist/` |
 | `npm run smoke` | Build + Browser-Test mit Playwright, Screenshots in `smoke/` |
+| `npm run ux` | Erstsitzung auf Handy und Desktop: Tutorial mit Fehlern, erstes Match, Bericht in `smoke/ux-report.md` |
 | `npm run sim` | 24 Spiele je Paarung, gleiche Seeds mit Seitenwechsel und 12 Proben pro Fähigkeit |
 | `npm run sim -- 24 --boss` | Zusatzlauf mit 96 Spielen pro Endboss-Paarung in `smoke/sim-boss.md`. Die Gesamtdurchschnitte gewichten den Endboss entsprechend stärker. |
 | `node scripts/store.mjs` | Nach dem Browserlauf Titelbilder und PNG-Icon ausserhalb des Spiel-ZIPs ablegen |

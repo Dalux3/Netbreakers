@@ -54,6 +54,7 @@ export function bindFeedback(
     bonus = value;
   };
   let deficit = 0;
+  let lost = 0;
   let side = m.rules.courtSide;
   let closeup = false;
   let previousServer = m.rules.serving;
@@ -103,6 +104,11 @@ export function bindFeedback(
     session.hud?.rotation(e.team !== previousServer && !!m.rules.points.some(Boolean));
     previousServer = e.team;
     if (m.practice || !live) return;
+    if (lost >= 3) {
+      lost = 0;
+      session.hud?.banner('Tip: wait for the ball to drop into the ring', 'tip', 2.5);
+      return;
+    }
     if (side !== r.courtSide) {
       side = r.courtSide;
       session.hud?.banner('CHANGE ENDS', 'good', 1);
@@ -143,7 +149,14 @@ export function bindFeedback(
         e.team === 0 ? 'block won' : 'block lost',
         0.6,
       );
-    else session.hud?.banner(e.detail ?? label, e.team === 0 ? 'good' : 'bad', 1.2);
+    else if (m.practice) session.hud?.banner(e.detail ?? label, e.team === 0 ? 'good' : 'bad', 1.2);
+    else
+      session.hud?.banner(
+        `${e.detail ?? label}\nPoint ${m.teams[e.team].name} · ${m.rules.points.join('–')} · ${e.team ? 'they serve' : 'we serve'}`,
+        `point ${e.team === 0 ? 'good' : 'bad'}`,
+        1.1,
+      );
+    lost = e.team ? lost + 1 : 0;
   });
   m.events.on('setEnd', () => {
     deficit = 0;

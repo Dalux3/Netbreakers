@@ -16,6 +16,7 @@ import { cosmetic } from '../data/cosmetics';
 import { TEXTS } from '../data/texts';
 import type { SaveData } from '../save/SaveManager';
 import { Match } from '../sim/Match';
+import type { Command } from '../sim/Commands';
 import type { TeamId } from '../sim/Rules';
 import { Hud } from '../ui/Hud';
 import { GameView } from '../view/GameView';
@@ -187,13 +188,19 @@ export class Session {
       crowd: deps.crowd,
     });
     this.view.director.calm = this.view.screen.calm = s.settings.calm;
+    this.view.director.still = !s.settings.shake;
     this.view.cinematics.mode = s.settings.calm || config.kind === 'tutorial' ? 'off' : s.settings.cinematics;
     this.view.cinematics.teamAura = cosmetic(s.cosmetics.aura).a;
     this.colors = [kits[0].primary, kits[1].primary];
     this.hud = hooks ? new Hud(m, this.colors, deps.input, () => this.pause()) : null;
     this.view.setCamera(mode === 'Local Duel' ? 'side' : hooks ? s.settings.camera : 'menu');
-    if (config.kind === 'tutorial')
-      this.tutorial = new Tutorial(m, deps.timeScale, (text) => this.hud?.banner(text, 'good', 1.2));
+    if (config.kind === 'tutorial' && hooks) {
+      const saved = s.tutorialDone ? 0 : (s.club.records.tutorialStep ?? 0);
+      this.tutorial = new Tutorial(m, deps.timeScale, saved, (step) => {
+        s.club.records.tutorialStep = step;
+        hooks.onProgress?.();
+      });
+    }
     if (hooks) {
       audio.setMusic('match');
       if (m.beach && m.breeze)
@@ -232,7 +239,9 @@ export class Session {
       this.view.changePlayer(kits, e.playerId);
       this.hud?.banner(m.player(e.playerId).name + ' IN', 'good');
     });
-    if (this.tutorial && this.hud && !s.tutorialDone) {
+    if (this.tutorial && this.hud && !s.tutorialDone && !s.club.seen.includes('intro')) {
+      s.club.seen.push('intro');
+      hooks?.onProgress?.();
       this.view.intro = 0.001;
       const skip = () => {
         this.view.intro = 0;
@@ -248,15 +257,32 @@ export class Session {
 
   private listen(): void {
     const m = this.match;
+    const { signal } = this.listeners;
+    // Tab gewechselt: Match anhalten
+    const away = () => {
+      if (m.control.human) this.pause();
+    };
+    window.addEventListener('blur', away, { signal });
+    document.addEventListener('visibilitychange', () => document.hidden && away(), { signal });
     m.events.on('contact', (e) => {
-      if (!e.team && !e.lob && m.combo[0] === 3) this.hud?.banner('PERFECT COMBO · +10%', 'good', 1);
+      if (!this.deps.save.settings.haptics || !m.isHuman(m.player(e.playerId))) return;
+      try {
+        navigator.vibrate?.(e.kind === 'spike' ? 35 : 15);
+      } catch {
+        /* Gerät ohne Vibration */
+      }
+    });
+    m.events.on('contact', (e) => {
+      if (!this.tutorial && !e.team && !e.lob && m.combo[0] === 3)
+        this.hud?.banner('PERFECT COMBO · +10%', 'good', 1);
     });
     observeMatch(m, this.analysis, !!this.duel || !!this.tutorial);
     m.events.on('serveReady', () => {
       this.replayIn = -1;
       if (!this.config.draft) this.bench.replaceExhausted();
     });
-    bindFeedback(this, this.deps.save, !!this.hooks);
+    // Im Tutorial gibt es weder Punkte noch «ACE!», «FAULT» oder Rivalen-Einblendungen
+    if (!this.tutorial) bindFeedback(this, this.deps.save, !!this.hooks);
     m.events.on('point', (e) => {
       this.deadTime = 0;
       this.bestRally = Math.max(this.bestRally, e.contacts);
@@ -303,7 +329,7 @@ export class Session {
         this.hud?.root.querySelector<HTMLButtonElement>('.intro button')?.click();
       return;
     }
-    let commands = this.tutorial?.update() ?? [];
+    let commands: Command[] = [];
     if (this.hooks) {
       const f = this.deps.input.poll();
       if (f.actionPressed) this.nextPoint();
@@ -331,6 +357,11 @@ export class Session {
       commands = commands.concat(commandsFrom(m, this.view, this.deps.input, f, this.deps.save.settings));
     }
     if (this.duel) commands.push(...this.duel.commands(m));
+    if (this.tutorial) {
+      commands = this.tutorial.update(commands);
+      if (this.tutorial.done && this.finishIn < 0) this.finishIn = 0.01;
+      if (this.tutorial.hold) return;
+    }
     m.step(commands);
     this.view.capture();
   }
@@ -342,7 +373,7 @@ export class Session {
     if (
       !this.paused &&
       (this.match.phase === 'point' || this.match.phase === 'setEnd') &&
-      (this.deadTime += dt) >= 2.39
+      (this.deadTime += dt) >= (this.replayIn > 0 || this.view.replaying ? 2.39 : 1.2)
     )
       this.nextPoint();
     if (this.view.replaying) {
@@ -362,21 +393,22 @@ export class Session {
       if (this.tutorial) return;
     }
     this.hud?.update(this.match, dt);
+    this.hud?.tutorial(this.tutorialView());
     this.hud?.hint(
-      this.tutorial && (this.tutorial.lesson !== 'match' || this.match.phase === 'serve')
-        ? this.tutorialHint()
-        : this.lesson && this.match.phase !== 'rally'
-          ? this.lesson
-          : this.match.practice && this.drillSide === 0 && this.match.phase === 'serve'
-            ? 'Charge · jump halfway · release in gold'
-            : '',
+      this.lesson && this.match.phase !== 'rally'
+        ? this.lesson
+        : this.match.practice && this.drillSide === 0 && this.match.phase === 'serve'
+          ? 'Charge · jump halfway · release in gold'
+          : '',
     );
     this.view.render(this.paused ? 0 : dt, this.paused ? 1 : alpha);
     const p = this.match.player(this.match.control.playerId);
     this.hud?.marker(this.match, this.view.projectFloor(p.x, p.z, p.y + 2.75), dt);
   }
 
-  private tutorialHint(): string {
+  private tutorialView() {
+    const view = this.tutorial?.view;
+    if (!view || this.tutorial?.done) return null;
     const input = this.deps.input;
     const label = (code: string) => keyName(input.bindings[code] ?? code);
     const keys = input.touch
@@ -388,8 +420,7 @@ export class Session {
             jump: label('ShiftLeft'),
             move: ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(label).join(' '),
           };
-    if (!this.tutorial) return '';
-    return this.tutorial.hint.replace(/\{(\w+)\}/g, (_, k: keyof typeof keys) => keys[k]);
+    return { ...view, text: view.text.replace(/\{(\w+)\}/g, (_, k: keyof typeof keys) => keys[k]) };
   }
 
   pause(): void {
@@ -404,6 +435,7 @@ export class Session {
     const settings = this.deps.save.settings;
     if (settings.calm) this.view.cinematics.reset();
     this.view.director.calm = this.view.screen.calm = settings.calm;
+    this.view.director.still = !settings.shake;
     this.view.cinematics.mode = settings.calm || this.tutorial ? 'off' : settings.cinematics;
     this.view.setCamera(this.config.challenge === 'Local Duel' ? 'side' : this.deps.save.settings.camera);
     this.match.control.mode = this.deps.save.settings.switchMode;
@@ -450,7 +482,7 @@ export class Session {
     const history = m.rules.history;
     const sum = (i: 0 | 1): number => history.reduce((a, s) => a + s[i], 0);
     const outcome: Outcome = {
-      won: m.rules.winner === 0,
+      won: m.rules.winner === 0 || !!this.tutorial?.done,
       sets: [...m.rules.sets],
       points: [sum(0), sum(1)],
       stats: m.teams[0].record,

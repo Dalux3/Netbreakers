@@ -11,7 +11,7 @@ export class AudioManager {
   private music: Music | null = null;
   private crowd: GainNode | null = null;
   private files = new Map<string, AudioBuffer>();
-  private volumes = { music: 0.6, sfx: 0.8 };
+  private volumes = { music: 0.6, sfx: 0.8, crowd: 1 };
   private wanted: MusicMode = 'off';
 
   constructor() {
@@ -49,7 +49,7 @@ export class AudioManager {
     this.synth = new Synth(this.ctx, this.sfx);
     this.crowd = this.synth.bed(750);
     this.music = new Music(this.synth, this.musicBus);
-    this.setVolumes(this.volumes.music, this.volumes.sfx);
+    this.setVolumes(this.volumes.music, this.volumes.sfx, this.volumes.crowd);
     this.swell(0);
     this.music.play(this.wanted);
     void this.loadFiles();
@@ -68,8 +68,9 @@ export class AudioManager {
     }
   }
 
-  setVolumes(music: number, sfx: number): void {
-    this.volumes = { music, sfx };
+  setVolumes(music: number, sfx: number, crowd = this.volumes.crowd): void {
+    this.volumes = { music, sfx, crowd };
+    this.swell(0);
     if (!this.ctx) return;
     if (this.musicBus) this.musicBus.gain.setTargetAtTime(music * 0.42, this.ctx.currentTime, 0.02);
     if (this.sfx) this.sfx.gain.setTargetAtTime(sfx * 0.85, this.ctx.currentTime, 0.02);
@@ -121,7 +122,8 @@ export class AudioManager {
   /** Publikum schwillt in langen Ballwechseln an (§11) */
   swell(extra: number): void {
     const level = this.crowdBase && this.crowdBase + extra;
-    if (this.ctx) this.crowd?.gain.setTargetAtTime(level * 0.12, this.ctx.currentTime, 0.4);
+    if (this.ctx)
+      this.crowd?.gain.setTargetAtTime(level * 0.12 * this.volumes.crowd, this.ctx.currentTime, 0.4);
   }
 
   /** Ultimate: Musik und Publikum kurz ganz still */
