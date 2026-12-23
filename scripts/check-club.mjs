@@ -136,7 +136,7 @@ try {
   assert.equal(await p.locator('.six').innerText(), before);
   await p.locator('.squad-layout').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await shot('comparison');
-  assert.equal(await p.locator('.club-sections button').count(), 3);
+  assert.equal(await p.locator('.club-sections button').count(), 2);
   assert.equal(await p.locator('.club-pages button').count(), 2);
   await p
     .getByRole('button', { name: /^Sell ·/ })
@@ -159,6 +159,7 @@ try {
   await shot('gym');
   assert.equal(await p.locator('.exercise-grid .stat').count(), 8);
   assert.equal(await p.locator('.gym-head select').count(), 1);
+  await p.evaluate(()=>{window.__debug.app.save.data.totals.wins=3;window.__debug.app.go('team')});
   await click('Collection');
   await click('Awards');
   await shot('badges');

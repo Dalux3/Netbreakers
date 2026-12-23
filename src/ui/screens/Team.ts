@@ -47,7 +47,8 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
     { title: 'Training', items: ['training', 'abilities'] },
     { title: 'Collection', items: ['style', 'awards'] },
   ];
-  const active = groups.find((g) => g.items.includes(tab)) ?? groups[0];
+  if(s.totals.wins<3)groups.pop();
+ const active = groups.find((g) => g.items.includes(tab)) ?? groups[0];
   const link = (title: string, t: TeamTab, selected: boolean) => {
     const b = button(
       title,

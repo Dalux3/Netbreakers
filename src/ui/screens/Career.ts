@@ -103,6 +103,7 @@ function atlas(app: App) {
         !teamUnlocked(s, i),
       );
       node.append(
+ h('div','opponent-emblem',logo(team),team.boss?portrait(captainLook(team),'determined','face'):null),
         h(
           'small',
           '',
@@ -114,7 +115,7 @@ function atlas(app: App) {
                 ? 'BOSS'
                 : 'STAGE ' + (i + 1),
         ),
-        h('b', '', team.name),
+        h('b', '', team.name),stars(s.stars[team.id]??0),
       );
       return [node];
     });

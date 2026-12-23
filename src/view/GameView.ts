@@ -285,13 +285,15 @@ if(this.intro>0){
         gravity: -3,
       });
     }
+    this.ball.group.visible=d.mode!=='menu';
     this.ball.update(
+
       frame.ball,
       scaled,
       this.replay || m.phase !== 'rally' ? [] : (decoy?.ghosts ?? []),
       progress,
     );
-    this.indicators.group.visible = !d.spotlight && !this.replay && !this.cinematics.busy;
+    this.indicators.group.visible = live && !d.spotlight && !this.replay && !this.cinematics.busy;
     this.indicators.update(m, frame, this.time);
     this.board(this.renderer.camera.aspect, this.renderer.canvas.clientHeight);
     this.entrance = Math.max(0, this.entrance - dt);

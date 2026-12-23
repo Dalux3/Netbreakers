@@ -60,7 +60,7 @@ export class App {
     this.governor = new QualityGovernor(this);
     this.loop = new Loop(
       () => {
-        if (this.loading) return;
+        if (this.loading || !this.inMatch) return;
         this.accTime = 0;
         for (let i = 0; i < this.turbo; i++) this.session?.step();
       },

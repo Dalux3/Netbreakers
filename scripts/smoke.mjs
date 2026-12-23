@@ -220,6 +220,9 @@ async function checkUi(page, name) {
     }
     if (file === 'career') {
       await shot(page, 'desktop-career');
+ await page.getByText('Tour map',{exact:true}).click();
+ await shot(page,'desktop-atlas');
+ await page.getByText('‹ Back').click();
       await page.locator('.team-card').first().click();
       await page.waitForTimeout(300);
       await shot(page, 'desktop-prematch');
@@ -274,6 +277,7 @@ async function checkUi(page, name) {
   await page.evaluate(() => window.__debug.app.go('quick'));
   await page.locator('.wide').first().click();
   await page.evaluate(() => window.__debug.app.session.pause());
+  await page.getByText('Team & tactics').click();
   await page.locator('.swap-line button:enabled').first().click();
   if (!(await page.getByText(/5 changes left/i).count())) problems.push('substitution');
   await page.getByRole('button', { name: 'Resume', exact: true }).click();

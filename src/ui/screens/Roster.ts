@@ -201,7 +201,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
       h(
         'div',
         'row',
-        button(
+        s.totals.wins>=3&&button(
           'Save six',
           () => {
             s.club.presets.unshift([...court]);
@@ -210,7 +210,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
           },
           'small',
         ),
-        ...s.club.presets.map((ids, i) =>
+        ...(s.totals.wins>=3?s.club.presets:[]).map((ids, i) =>
           button(
             'Six ' + (i + 1),
             () => {
@@ -221,7 +221,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
             'small',
           ),
         ),
-        button(
+        s.totals.wins>=3&&button(
           s.club.captain === court[pick] ? 'Captain ✓' : 'Make captain',
           () => {
             s.club.captain = court[pick];
@@ -229,7 +229,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
           },
           'small',
         ),
-        button(
+        s.totals.wins>=3&&button(
           s.club.partner === court[pick] ? 'Beach partner ✓' : 'Beach partner',
           () => {
             s.club.partner = court[pick];

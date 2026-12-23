@@ -137,10 +137,11 @@ export class CameraDirector {
       }
       if (aspect < 1) fov = Math.min(80, fov / Math.max(0.6, aspect * 1.25));
     } else if (this.mode === 'menu') {
-      const a = Math.sin(this.time * 0.09) * 0.9 + 0.5;
-      p.set(Math.sin(a) * 11, 4, 3.5 + Math.cos(a) * 9);
-      l.set(0, 1.4, 3.5);
-      fov = aspect < 1 ? 62 : 40;
+      const tight=aspect<1;
+ const slide=this.calm?0:Math.sin(this.time*.22)*.46;
+ p.set(slide,1.36, tight?10.7:10.3);
+ l.set(tight?0:-1.25,tight?.98:1.2,5.35);
+ fov=tight?65:37;
     } else if (this.spotlight && !this.calm) {
       const a = this.spotlight;
       p.set(a.x + Math.sin(this.orbit) * 3.25, a.y + 1.45, a.z + Math.cos(this.orbit) * 3.25);
