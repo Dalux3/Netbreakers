@@ -49,3 +49,7 @@ body.calm .ability:after{animation:none!important}
 .atlas-chain .atlas-node.here{border:2px solid gold}
 .screen h1,.screen h2{font-style:italic}
 @media(max-width:850px){.screen :is(small,p,.help,.btn,.fixture,.stars){font-size:14px}}
+
+.hud .banner.tip.on{top:auto;bottom:24%;font:700 clamp(14px,1.2vw,18px)/1.3 var(--body);letter-spacing:0;background:#12152edb;width:fit-content;max-width:82%;padding:6px 12px;margin:auto;animation:none}
+.hud .banner:not(.tip){font-size:clamp(20px,6vw,76px);overflow-wrap:anywhere}
+.screen :is(button,small,p,h1,h2,b){overflow-wrap:anywhere}

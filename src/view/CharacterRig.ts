@@ -136,10 +136,10 @@ export class Rig {
       n.scale.set(size[0] * 0.78, size[1] * 0.73, size[2] * 0.86);
       n.rotation.set(h[7] ?? 0, h[0] * 0.65, (h[6] ?? 0) - h[0] * 0.19);
     }
-    if (look.hair !== 'crop')
+    if (['spikes','flame','mohawk','ponytail'].includes(look.hair))
       for (let i = -5; i <= 5; i++) {
         const strand = part(neck, 'tip', hair);
-        strand.position.set(i * 0.032, 0.38 - 0.003 * i * i, 0.065 + (i % 2) * 0.036);
+        strand.position.set(i * (look.hair==="mohawk"?.01:.032), look.hair==="ponytail"?.31:.38 - 0.003 * i * i, 0.065 + (i % 2) * 0.036);
         strand.rotation.z = -i * 0.18 - 0.2;
         strand.scale.set(0.068, 0.105 + 0.018 * Math.cos(i * 4), 0.08);
         this.strands.push(strand);
@@ -165,12 +165,7 @@ export class Rig {
       const fingers = part(fore, 'fist', look.skin);
       fingers.scale.set(0.58, 0.54, 0.69);
       fingers.position.set(0, -0.218, 0);
-      for (let digit = 0; digit < 4; digit++) {
-        const finger = part(fore, 'fist', look.skin);
-        finger.scale.set(0.155, 0.49 - 0.03 * Math.abs(digit - 1), 0.17);
-        finger.position.set((digit - 1.5) * 0.017, -0.302, 0);
-        finger.rotation.z = (digit - 1.5) * 0.068;
-      }
+      fingers.scale.set(.84,.65,.64); fingers.position.y=-.19;
       const leg = joint(`leg${side}`, body, s * 0.125, -0.05);
       part(leg, 'thigh', look.skin, bulk);
       part(leg, 'shortsLeg', look.shorts, bulk);

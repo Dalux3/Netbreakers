@@ -295,7 +295,7 @@ if(this.intro>0){
     );
     this.indicators.group.visible = live && !d.spotlight && !this.replay && !this.cinematics.busy;
     this.indicators.update(m, frame, this.time);
-    this.board(this.renderer.camera.aspect, this.renderer.canvas.clientHeight);
+
     this.entrance = Math.max(0, this.entrance - dt);
     this.arena.update(
       dt,
@@ -321,7 +321,7 @@ if(this.intro>0){
     required(this.arena.group.getObjectByName('net'), "this.arena.group.getObjectByName('net')").visible =
       (!this.replay || this.replay.landing) && !nearNet && !this.cinematics.frontal && !d.spotlight;
     this.popups.update(dt, this.renderer.camera);
-    this.renderer.render();
+    this.renderer.camera.updateMatrixWorld();this.board(this.renderer.camera.aspect,this.renderer.canvas.clientHeight,this.renderer.camera);this.renderer.render();
   }
 
   projectFloor(x: number, z: number,y=0.2) {

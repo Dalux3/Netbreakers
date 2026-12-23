@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Rng } from '../core/Rng';
 import { SKIN_COLORS, HAIR_COLORS } from '../data/characters';
-import { toon } from './ToonMaterials';
+import { canvasTexture, toon } from './ToonMaterials';
 
 const SHIRTS = ['#e8505b', '#f9d56e', '#14b1ab', '#7952b3', '#f3f3f3', '#3a86ff', '#ff9f1c', '#43aa8b'];
 const FLASHES = 70;
@@ -30,7 +30,8 @@ export class Crowd {
   private flashes: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
   private root = new THREE.Matrix4();
   private part = new THREE.Matrix4();
-  private cheer = 0;
+  private signs:THREE.Mesh[]=[];
+ private cheer = 0;
   private idleT = 0;
 
   /** rows Reihen an den Seiten und hinter der gegnerischen Grundlinie */
@@ -47,7 +48,28 @@ export class Crowd {
         keen: rng.chance(0.18) ? 1 : 0,
       });
     };
-    for (let r = 0; r < rows; r++) {
+    if(rows>3){
+ const map=canvasTexture(1024,256,g=>{
+ for(let row=0;row<4;row++)for(let j=0;j<34;j++){
+ const x=j*31+12+rng.range(-4,4),y=22+row*65+rng.range(-6,6);
+ g.fillStyle='#221e31';g.beginPath();g.arc(x,y,11,0,7);g.fill();
+ g.fillStyle=rng.pick(['#25324b','#1b1832','#3e283d','#222238']);
+ g.beginPath();g.ellipse(x,y+32,15,26,0,0,7);g.fill();
+ }
+ });
+ for(const side of [-1,0,1]){
+ const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(side?22:19,(rows-3)*.55+.45),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
+ backdrop.position.set(side*12.2,2.12+(rows-3)*.275,side?-2.5:-17.1);backdrop.rotation.y=-side*Math.PI/2;this.group.add(backdrop);
+ }
+ }
+ if(rows)for(const side of [-1,1]){
+ for(const flag of [true,false]){
+ const map=canvasTexture(256,128,g=>{g.fillStyle=teams?.[side>0?1:0]??'#1661ac';g.fillRect(0,0,256,128);g.fillStyle='white';g.font='italic 900 64px Arial';g.textAlign='center';g.fillText(flag?'★':'GO!',128,87)});
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.64),new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide}));
+ sign.position.set(side*(flag?6:3.4),2,-14.05);sign.userData.flag=flag;this.signs.push(sign);this.group.add(sign)
+ }
+ }
+ for (let r = 0; r < Math.min(rows,3); r++) {
       const y = 0.5 + r * 0.55;
       for (let z = -13; z <= 8; z += 0.66 / density) {
         seat(-9.3 - r * 0.85, y, z, Math.PI / 2);
@@ -128,18 +150,20 @@ export class Crowd {
 
   private place(time: number): void {
     const mood = Math.min(1, this.cheer);
-    this.fans.forEach((f, i) => {
+    this.signs.forEach((s,i)=>{s.rotation.z=Math.sin(time*3+i)*(s.userData.flag?.35:.07);s.position.y=1.95+mood*.48+.08*Math.sin(time*4+i)});
+ this.fans.forEach((f, i) => {
+ const type=i%6, motion=i%4;
       const wave = Math.max(0, Math.sin(time * 9 + (f.x + f.z) * 0.55 + f.phase * 0.2));
-      const sway = Math.sin(time * 1.6 + f.phase) * 0.035;
-      this.root.makeRotationY(f.ry).setPosition(f.x + sway, f.y + wave * mood * 0.34, f.z);
+      const sway = Math.sin(time * (motion===1?3:1.6) + f.phase) * (motion===1?.09:.035);
+      this.root.makeRotationY(f.ry).setPosition(f.x + sway, f.y + wave * mood * (motion===2?.52:.22)+.03*Math.sin(time*(motion+1)+f.phase), f.z);
       this.root.multiply(this.part.makeScale(f.size, f.size, f.size));
-      this.body.setMatrixAt(i, this.root);
+      this.body.setMatrixAt(i,this.part.makeScale(.79+.09*type,1+(type%3)*.06,1).premultiply(this.root));
       this.head.setMatrixAt(i, this.root);
-      this.hair.setMatrixAt(i, this.root);
+      this.hair.setMatrixAt(i,this.part.makeScale(.94+(type%3)*.1,1+type*.08,1).setPosition(0,-.035*type,0).premultiply(this.root));
       // Arme: im Schoss klein, beim Jubel ganz nach oben
       const raise = Math.max(
         f.keen * (0.6 + 0.4 * Math.sin(time * 5 + f.phase)),
-        mood * (0.55 + 0.45 * wave),
+        mood * (motion===3?.6+.4*Math.cos(time*13):.55+.45*wave),
       );
       this.part.makeScale(0.55 + raise * 0.45, 0.12 + raise * 0.95, 1).setPosition(0, 0.16, 0.03);
       this.arms.setMatrixAt(i, this.part.premultiply(this.root));

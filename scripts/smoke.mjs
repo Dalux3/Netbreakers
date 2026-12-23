@@ -137,8 +137,13 @@ async function checkUi(page, name) {
           if (a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2)
             out.push(`überlappt ${rects[i].e.className} / ${rects[j].e.className}`);
         }
-    return out;
-  });
+    for(const el of document.querySelectorAll('#ui .screen :is(button,p,h1,h2,small),#ui .hud :is(.hint.on,.role,.team,.ability,.banner.on)')){
+ const box=el.getBoundingClientRect();
+ if(!box.width||box.bottom<0||box.top>=innerHeight||getComputedStyle(el).visibility==='hidden')continue;
+ if(el.scrollWidth>el.clientWidth+3&&el.clientWidth>0||box.left< -2||box.right>innerWidth+2||inHud&&(box.top< -2||box.bottom>innerHeight+2))out.push('Text overflow '+el.className+' '+el.textContent.slice(0,25));
+ }
+ return out;
+ });
   for (const f of new Set(found)) problems.push(`${name}: ${f}`);
 }
 
