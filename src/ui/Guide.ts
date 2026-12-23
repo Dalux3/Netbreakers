@@ -8,6 +8,8 @@ import { keyName } from '../core/Bindings';
 export function guide(app: App, id: string, title: string, steps: string[]) {
   const s = app.save.data;
   const el = h('aside', 'coach');
+  el.setAttribute('aria-label', title);
+  el.setAttribute('aria-live', 'polite');
   let page = 0;
   const draw = () => {
     if (page === steps.length) {

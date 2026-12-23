@@ -1,3 +1,4 @@
+import { MENU_TEXT } from '../../data/texts';
 import { reps, learnedJump } from '../../game/Academy';
 import { maxTier } from '../../game/Unlocks';
 import { ROLE_NAMES, ROSTER } from '../../data/characters';
@@ -19,7 +20,7 @@ export function pauseScreen(app: App, session: Session): HTMLElement {
     h(
       'div',
       'row',
-      button('Resume', () => session.resume(), 'primary'),
+      button('Resume', () => session.resume(), 'primary resume'),
       button(training ? 'Leave training' : 'Quit match', () => app.quitMatch(), 'danger'),
     ),
     session.contestResult ? h('h2', '', session.contestResult) : null,
@@ -28,11 +29,7 @@ export function pauseScreen(app: App, session: Session): HTMLElement {
       : !session.config.draft && ['quick', 'career'].includes(session.config.kind)
         ? tactics(app, session)
         : null,
-    h(
-      'p',
-      'help',
-      'PC: WASD move · SPACE / left click action · SHIFT / right click jump · mouse aims · 1–4 abilities · Q switch',
-    ),
+    h('p', 'help', MENU_TEXT.InMatch.keys),
     settingsPanel(app, () => app.show(pauseScreen(app, session))),
   );
 }
@@ -68,11 +65,7 @@ function trainingPanel(app: App, session: Session): HTMLElement {
       'Drills · Jump serve ' +
         (learnedJump(app.save.data) ? '✓' : (app.save.data.practice.jumpServe ?? 0) + '/3'),
     ),
-    h(
-      'p',
-      'help',
-      'Land 3 jump serves to learn the jump serve. Arm a skill and use it in practice to learn it within your career tier. Serve skills must land in.',
-    ),
+    h('p', 'help', MENU_TEXT.InMatch.practice),
     button('Gym & skill training', () => {
       app.quitMatch();
       app.show(teamScreen(app, 'training'));
@@ -91,7 +84,7 @@ function trainingPanel(app: App, session: Session): HTMLElement {
 
 function tactics(app: App, s: Session): HTMLElement {
   const b = s.bench;
-  if (!b.ready) return h('p', 'help', 'Pause before serving to make substitutions or call a timeout.');
+  if (!b.ready) return h('p', 'help', MENU_TEXT.InMatch.subs);
   const timeout = button(
     'Timeout · ' + b.breaks,
     () => {
@@ -168,12 +161,7 @@ function tactics(app: App, s: Session): HTMLElement {
   return h(
     'div',
     'list',
-    h(
-      'div',
-      'row',
-      timeout,
-      h('small', '', b.changes + ' changes left · Timeout restores energy · ✓ role match'),
-    ),
+    h('div', 'row', timeout, h('small', '', b.changes + MENU_TEXT.InMatch.remaining)),
     ...rows,
   );
 }

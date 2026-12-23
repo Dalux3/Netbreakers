@@ -200,7 +200,7 @@ async function checkUi(page, name) {
     if (file === 'team') {
       await shot(page, 'desktop-roster');
       await checkUi(page, 'roster');
-      await page.getByRole('button', { name: 'Gym', exact: true }).click();
+      await page.getByRole('button', { name: 'Training', exact: true }).click();
       await shot(page, 'desktop-gym');
       await checkUi(page, 'gym');
       const beforeGym = await page.evaluate(() => window.__debug.app.save.data.training.power);

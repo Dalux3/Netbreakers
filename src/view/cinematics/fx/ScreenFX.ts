@@ -54,11 +54,11 @@ export class ScreenFX {
     });
   }
 
-  /** Kurzer Doppelschlag aus Inversion und hartem Schwarz-Weiss (einmalig, kein Stroboskop) */
+  /** Kurzer Farbimpuls, damit Ball und Trikots während des Treffers erkennbar bleiben. */
   impactFrame(kind: 'invert' | 'mono', seconds = 0.09): void {
-    const invert = 'invert(1) saturate(2) contrast(1.5)';
-    const mono = 'grayscale(1) contrast(4) brightness(1.15)';
-    this.impact = kind === 'invert' ? [invert, mono] : [mono, mono];
+    const accent = 'saturate(1.25) contrast(1.08) brightness(1.12)';
+    const muted = 'grayscale(.28) contrast(1.08) brightness(1.06)';
+    this.impact = kind === 'invert' ? [accent, muted] : [muted, muted];
     if (this.calm) return;
     this.filterLeft = this.filterTime = seconds;
   }

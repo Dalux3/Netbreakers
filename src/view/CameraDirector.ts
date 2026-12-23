@@ -155,7 +155,7 @@ export class CameraDirector {
       const depth = THREE.MathUtils.smoothstep(ball.z, 1, 8);
       const high = THREE.MathUtils.smoothstep(ball.y, 3, 7);
       const retreat = Math.max(depth, high);
-      p.set(ball.x * 0.31, 5.12 + 1.36 * retreat, 12.15 + 4.25 * retreat);
+      p.set(ball.x * 0.31, 5.12 + 1.36 * retreat, 12.65 + 4.25 * retreat);
       l.set(ball.x * 0.44, 0.58 + Math.min(2.2, ball.y * 0.15), 1.55 + depth * 2.75);
 
       fov = Math.max(39, fovFor(aspect, 6.2, 18.5) - 1 + 2 * retreat);
@@ -167,9 +167,11 @@ export class CameraDirector {
       const player = this.controlled;
       if (player && aspect >= 0.8) {
         const back = THREE.MathUtils.smoothstep(player.z, 5, 9);
-        p.z = Math.max(p.z, player.z + 7.15);
+        p.z = Math.max(p.z, player.z + 7.6);
         l.z = Math.max(l.z, 1.55 + back * 3.15);
-        l.x += back * (player.x - l.x) * 0.32;
+        l.x += back * (player.x - l.x) * 0.48;
+        const lateral = Math.abs(player.x - l.x);
+        fov = Math.max(fov, fovFor(aspect, lateral + 1.25, Math.max(5, p.z - player.z)));
       }
       // Oberhalb des Balls Platz für den Spielstand lassen.
       const angle = Math.atan2(l.y - p.y, p.z - l.z);

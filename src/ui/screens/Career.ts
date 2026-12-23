@@ -1,3 +1,4 @@
+import { MENU_TEXT } from '../../data/texts';
 import { GUIDES } from '../../data/guides';
 import { required } from '../../core/required';
 import { guide, skillText } from '../Guide';
@@ -12,7 +13,7 @@ import {
   cupRounds,
   qualified,
 } from '../../game/Championship';
-import type { SaveData } from '../../save/SaveManager';
+
 import { PLAYERS } from '../../data/players';
 import { squad } from '../../game/Roster';
 import { ability } from '../../data/abilities';
@@ -53,10 +54,10 @@ function bracket(app: App, league: number): HTMLElement {
       ' to ' +
       match.target
     : world
-      ? 'Win all 25 league matches and collect the five cups.'
+      ? MENU_TEXT.Career.qualify
       : won === rounds.length
         ? 'Cup won · Trophy added'
-        : 'Beat the first team in this league to enter.';
+        : MENU_TEXT.Career.opener;
   return h(
     'section',
     'bracket' + (world ? ' world' : ''),
@@ -119,7 +120,18 @@ function atlas(app: App) {
     return h(
       'section',
       'continent',
-      h('div', 'row', h('h2', '', l.name), h('small', '', ARENAS[l.arena].name)),
+      h(
+        'div',
+        'row',
+        h('h2', '', l.name),
+        h('small', '', ARENAS[l.arena].name),
+        button(
+          'View league ' + l.id,
+          () => app.show(careerScreen(app, l.id)),
+          'small',
+          !teamUnlocked(s, (l.id - 1) * 5),
+        ),
+      ),
       h('div', 'atlas-chain', ...games),
       h(
         'div',
@@ -141,39 +153,24 @@ function atlas(app: App) {
     'Tour map',
     () => app.go('career'),
     s.coins,
-    h('p', 'help', 'Follow the gold stage or play an open cup. Replay green stages for stars.'),
-    ...rows,
-    bracket(app, 0),
-  );
-}
-
-function route(s: SaveData, current: number, show: (id: number) => void) {
-  const wins = TEAMS.filter((_, i) => beaten(s, i)).length;
-  const nodes = LEAGUES.map((l) => {
-    const count = TEAMS.filter((t, i) => t.league === l.id && beaten(s, i)).length;
-    const node = button(
-      null,
-      () => show(l.id),
-      'milestone' + (l.id === current ? ' active' : '') + (count === 5 ? ' done' : ''),
-      !teamUnlocked(s, (l.id - 1) * 5),
-    );
-    node.append(
-      h('span', '', cupWins(s, l.id) === 3 ? '★' : '0' + l.id),
-      h('b', '', l.name),
-      h('small', '', count + '/5 wins'),
-    );
-    return node;
-  });
-  return h(
-    'section',
-    'tour',
     h(
       'div',
-      'row',
-      h('h2', '', 'ROAD TO THE WORLD TITLE'),
-      h('span', '', wins + '/25 wins   ·   ' + cupsWon(s) + '/5 cups   ·   ' + s.tour.titles + ' titles'),
+      'tour-title',
+      h('h2', '', 'Road to the World Title'),
+      h(
+        'b',
+        '',
+        TEAMS.filter((_, i) => beaten(s, i)).length +
+          '/25 wins · ' +
+          cupsWon(s) +
+          '/5 cups · ' +
+          s.tour.titles +
+          ' titles',
+      ),
     ),
-    h('div', 'tour-track', ...nodes),
+    h('p', 'help', MENU_TEXT.Career.atlas),
+    ...rows,
+    qualified(s) ? bracket(app, 0) : null,
   );
 }
 
@@ -191,6 +188,7 @@ export function careerScreen(app: App, league?: number): HTMLElement {
   const next = !beaten(s, nextOpponent(s)) ? TEAMS[nextOpponent(s)] : null;
   const cup = tournamentMatch(s, qualified(s) ? 0 : destination);
   const progressBar = h('progress', 'journey');
+  progressBar.setAttribute('aria-label', 'Progress to world title');
   progressBar.max = 45;
   progressBar.value = rounds;
   const marker = h(
@@ -216,7 +214,7 @@ export function careerScreen(app: App, league?: number): HTMLElement {
           : (qualified(s) ? 'World · ' : LEAGUES[destination - 1].name + ' · ') + cup?.tournament?.name,
       ),
       progressBar,
-      h('small', '', rounds + '/45 stages · Win all five cups and leagues to reach the world finals'),
+      h('small', '', rounds + MENU_TEXT.Career.stages),
     ),
     h(
       'div',
@@ -280,7 +278,7 @@ export function careerScreen(app: App, league?: number): HTMLElement {
     h('h2', '', `${def.name} · ${ARENAS[def.arena].name} · Best of ${def.bestOf}`),
     h('div', 'grid path', ...cards),
     guide(app, 'map', GUIDES.map.title, GUIDES.map.steps),
-    route(s, current, (id) => app.show(careerScreen(app, id))),
+
     // Die Weltmeisterschaft erscheint erst nach der Qualifikation, davor steht der Weg schon in der Kopfzeile
     qualified(s) ? bracket(app, 0) : null,
     bracket(app, current),
@@ -292,11 +290,7 @@ export function preMatch(app: App, t: TeamDef): HTMLElement {
   const config = formatFor(careerConfig(t), app.save.data.settings.format);
   const record = app.save.data.club.rivals[t.id] ?? [0, 0];
   const memory =
-    record[0] > record[1]
-      ? 'I remember that loss. Try the same shot twice and see what happens.'
-      : record[1] > 0
-        ? 'Back for another match? Show me what you learned.'
-        : '';
+    record[0] > record[1] ? MENU_TEXT.Career.rivalLoss : record[1] > 0 ? MENU_TEXT.Career.rivalAgain : '';
   const moves = t.loadout.slots.flatMap((id, i) =>
     id ? [`${ability(id).name} Lv ${t.loadout.levels[i]}`] : [],
   );
@@ -329,7 +323,7 @@ export function preMatch(app: App, t: TeamDef): HTMLElement {
             ? [
                 guide(app, 'skill/' + id, ability(id).name, [
                   skillText(app.save.data, id),
-                  'When the matching button lights up, arm the move. Its counter shows rallies until reuse.',
+                  MENU_TEXT.Career.activation,
                 ]),
               ]
             : [],

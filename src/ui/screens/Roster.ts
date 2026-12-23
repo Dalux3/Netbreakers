@@ -1,3 +1,4 @@
+import { MENU_TEXT } from '../../data/texts';
 import { required } from '../../core/required';
 import { condition } from '../Guide';
 import { sell, offer, availableSix } from '../../game/Roster';
@@ -113,13 +114,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
           'dialog',
           'gym-modal',
           h('h2', '', 'Sell ' + nameOf(id) + '?'),
-          h(
-            'p',
-            '',
-            'Receive ' +
-              offer(s, id) +
-              ' coins. This removes this player, their XP, gains and saved lineups using them.',
-          ),
+          h('p', '', 'Receive ' + offer(s, id) + MENU_TEXT.Roster.sale),
           h(
             'div',
             'row',
@@ -173,7 +168,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
     h(
       'section',
       'list',
-      h('p', 'help', '✓ = trained role. Off-role players tire faster and lose skill.'),
+      h('p', 'help', MENU_TEXT.Roster.role),
       h(
         'div',
         'lineup-board',
@@ -187,13 +182,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
         h('div', 'player selected-stats', statGrid(statsOf(s, court[pick]))),
       ),
       condition(s, court[pick], redraw),
-      h(
-        'small',
-        'help',
-        'Chemistry ' +
-          chemistry(s, court[pick], court) +
-          '% · Shared matches save up to 10% energy · ★ Captain saves 6%.',
-      ),
+      h('small', 'help', 'Chemistry ' + chemistry(s, court[pick], court) + MENU_TEXT.Roster.chemistry),
       h(
         'div',
         'row',
@@ -240,7 +229,7 @@ export function rosterTab(s: SaveData, act: Act, redraw: () => void): HTMLElemen
       'section',
       'list',
       h('h2', '', `Bench — training ${used}/${slots}`),
-      h('p', 'help', 'One bench drill per match: +1 skill, +15 XP, +32 load.'),
+      h('p', 'help', MENU_TEXT.Roster.bench),
       h('div', 'reserve-list', ...reserves),
     ),
   );

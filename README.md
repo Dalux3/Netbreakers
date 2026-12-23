@@ -1,5 +1,9 @@
 # SPIKE AWAKENING (Arbeitstitel)
 
+[Spielanleitung](docs/CLUB_GUIDE.md) · [Spieltest](docs/PLAYTEST.md) · [GitHub Actions](https://github.com/Dalux3/Netbreakers/actions)
+
+In den Menüs mit Pfeiltasten und Enter oder mit Steuerkreuz und A navigieren. Zurück mit Esc oder B. Die Mannschaft findest du unter Team → Squad, Übungen und Fähigkeiten unter Team → Training.
+
 Anime-Volleyball (6 gegen 6) für den Browser, Einzelspieler gegen KI-Teams. Vite, TypeScript, Three.js.
 Alle Figuren, Hallen, Effekte und Sounds entstehen im Code.
 

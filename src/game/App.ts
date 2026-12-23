@@ -1,3 +1,4 @@
+import { MenuNavigation } from '../ui/MenuNavigation';
 import { required } from '../core/required';
 import { audio } from '../audio/AudioManager';
 import { Input } from '../core/Input';
@@ -39,6 +40,7 @@ export class App {
   session: Session | null = null;
   private ui = required(document.getElementById('ui'), "document.getElementById('ui')");
   private inMatch = false;
+  private readonly menus = new MenuNavigation();
   private governor: QualityGovernor;
   errors = 0;
   /** Sim-Schritte je Takt (nur Smoke-Test) */
@@ -119,6 +121,9 @@ export class App {
   }
 
   private frame(dt: number): void {
+    this.menus.poll(
+      !this.loading && (!this.inMatch || !!this.session?.paused || this.session?.match.phase === 'over'),
+    );
     if (this.loading) return;
     // Anteil seit dem letzten Sim-Schritt für flüssige Interpolation
     this.accTime += dt * this.timeScale.value;

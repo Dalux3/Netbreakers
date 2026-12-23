@@ -1,5 +1,11 @@
 # Changelog – SPIKE AWAKENING
 
+## 23.12.2026 · Spieltest
+
+- Team in Squad, Training und Collection gegliedert. Die Tour zeigt Fortschritt und Gegner auf einer Karte. Im Gym stehen die Übungen vor dem Sprungaufschlag.
+- Pfeiltasten und Standard-Gamepad für Menüs. Club-Test mit simuliertem Controller erweitert.
+- Ausweichtrikots, hellerer Dachplatz, mehr Kameraplatz am Rand. Ligastufen angepasst. Neuer Abwehrvergleich mit `npm run defense`.
+
 ## 2026-12-21 – Übersicht (Phase 11c, Stufe 1)
 
 - Hauptmenü hat 6 statt 7 Punkte. «Shop» war eine Abkürzung zum Team-Reiter «Shop» und entfällt. Eine Zeile unter dem Titel nennt das nächste Karrierespiel.

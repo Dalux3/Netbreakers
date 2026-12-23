@@ -1,5 +1,9 @@
 # Entscheidungen
 
+## 23.12.2026 · Bedienung und Messung
+
+Die Menügruppen behalten die bisherigen Speicherstände und Unterseiten. Die Navigation nutzt die tatsächlich sichtbaren Bedienelemente. Für Abwehrvergleiche spielen beide Seiten dieselben Seeds. Die kleine Stichprobe im Standardbericht reicht für einzelne Fähigkeiten nicht aus. Deshalb zeigt erst der separate [Vergleich](../smoke/defense.md) die Punktdifferenzen mit Unsicherheitsbereich.
+
 ## 2026-12-21
 
 - Dauerhafte Vereinsdaten ergänzen den bisherigen Stand über die Standardwerte des SaveManagers. Erholung läuft anhand gespeicherter Zeitstempel auch offline weiter. Ein Ausfall dauert drei Minuten. Ohne passende Reserve übernimmt ein anderer gesunder Spieler, bei Personalmangel hilft ein Junior aus. Die gespeicherte Startaufstellung bleibt erhalten.

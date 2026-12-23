@@ -1,3 +1,4 @@
+import { MENU_TEXT } from '../../data/texts';
 import type { App } from '../../game/App';
 import { contract, signContract } from '../../game/ClubGoals';
 import { cupWins } from '../../game/Championship';
@@ -48,16 +49,7 @@ export function clubScreen(app: App): HTMLElement {
       ? h(
           'section',
           'coach',
-          h(
-            'div',
-            '',
-            h('b', '', 'Sponsor offer · ' + deal.chapter),
-            h(
-              'p',
-              '',
-              'Choose cash or a rest camp for the whole squad. A camp lowers load and keeps existing injury timers.',
-            ),
-          ),
+          h('div', '', h('b', '', 'Sponsor offer · ' + deal.chapter), h('p', '', MENU_TEXT.Club.camp)),
           h(
             'div',
             'row',
@@ -79,7 +71,7 @@ export function clubScreen(app: App): HTMLElement {
             ),
           ),
         )
-      : h('p', 'help', 'A new sponsor offer arrives every five tour stars.'),
+      : h('p', 'help', MENU_TEXT.Club.sponsor),
     h('h2', '', 'Club grounds'),
     h(
       'div',

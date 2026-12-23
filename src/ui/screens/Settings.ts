@@ -1,3 +1,4 @@
+import { MENU_TEXT } from '../../data/texts';
 import { keys, bind, keyName } from '../../core/Bindings';
 import type { Settings } from '../../save/SaveManager';
 import type { App } from '../../game/App';
@@ -46,6 +47,7 @@ export function settingsPanel(app: App, redraw: () => void): HTMLElement {
   return h(
     'div',
     'list',
+    h('p', 'help', MENU_TEXT.Settings.menu),
     slider('Music', 'music'),
     slider('Effects', 'sfx'),
     choice('Difficulty · next match', 'difficulty', [
@@ -73,11 +75,7 @@ export function settingsPanel(app: App, redraw: () => void): HTMLElement {
       ['short', 'Short'],
       ['off', 'Off'],
     ]),
-    h(
-      'p',
-      'help',
-      'Photosensitivity warning · Impact frames and flashes may affect sensitive players. Turn on reduced effects and disable cinematics before playing.',
-    ),
+    h('p', 'help', MENU_TEXT.Settings.light),
     choice('Reduce flashes & shake', 'calm', [
       [true, 'On'],
       [false, 'Off'],
@@ -94,11 +92,7 @@ export function settingsPanel(app: App, redraw: () => void): HTMLElement {
       ['short', 'Short (8 / 15)'],
       ['official', 'Official (25, best of 5)'],
     ]),
-    h(
-      'p',
-      'help',
-      'Gamepad · Left stick move · Right stick aim · A hit · B jump · X switch · LB / RB / LT / RT abilities · Start pause',
-    ),
+    h('p', 'help', MENU_TEXT.Settings.controller),
     h('h2', '', 'Keyboard'),
     h(
       'div',

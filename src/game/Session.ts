@@ -1,8 +1,8 @@
 import { observeMatch } from './MatchAnalysis';
 import { startContest, servingDrill, type ContestMode } from './Contest';
 import { Duel } from './Duel';
-import { learnedJump, practice, reps } from './Academy';
-import { ability } from '../data/abilities';
+import { learnedJump } from './Academy';
+import { bindPractice } from './PracticeSession';
 import { bindFeedback } from './MatchFeedback';
 import { captainLook } from '../view/Portrait';
 import { audio } from '../audio/AudioManager';
@@ -130,39 +130,7 @@ export class Session {
     m.assist = config.daily
       ? 1.5
       : factor * BALANCE.ease.assist[config.opponent.league - 1] * (s.settings.aimAssist ? 1.25 : 1);
-    if (training) {
-      m.practice = true;
-      m.abilities.free = true;
-      const credit = (id: string) => {
-        if (!practice(s, id)) return;
-        this.hooks?.onProgress?.();
-        const name = id === 'jumpServe' ? 'Jump Serve' : ability(id).name;
-        const unlocked = s.practice[id] === reps(id);
-        this.hud?.banner(name + (unlocked ? ' UNLOCKED' : ' · ' + s.practice[id] + '/' + reps(id)), 'tip', 2);
-        if (unlocked)
-          this.lesson =
-            name +
-            ' learned · ' +
-            (id === 'jumpServe'
-              ? 'Jump at half charge'
-              : 'Loadout → Equip · Use before ' + ability(id).trigger);
-      };
-      let serveSkill = '';
-      m.events.on('serveReady', () => {
-        serveSkill = '';
-      });
-      m.events.on('ability', (e) => {
-        if (e.team) return;
-        if (ability(e.id).trigger === 'serve') serveSkill = e.id;
-        else credit(e.id);
-      });
-      m.events.on('contact', (e) => {
-        if (e.team || e.kind !== 'serve' || !m.isHuman(m.player(e.playerId))) return;
-        if (!m.pred.landsIn || m.pred.landZ >= 0) return;
-        if (m.player(e.playerId).y > 0.15) credit('jumpServe');
-        if (serveSkill) credit(serveSkill);
-      });
-    }
+    if (training) bindPractice(this, s, () => this.hooks?.onProgress?.());
     const kits = kitsFor(s, config);
     const ball = cosmetic(s.cosmetics.ball);
     this.view = new GameView(deps.renderer, m, deps.timeScale, {
@@ -261,7 +229,7 @@ export class Session {
         m.phase === 'serve' &&
         m.rules.serving === 0
       )
-        this.hud?.banner('Learn Jump Serve in Team → Gym', 'tip', 2);
+        this.hud?.banner('Learn Jump Serve in Team → Training → Gym', 'tip', 2);
       if (this.view.entrance) {
         if (f.actionPressed) this.view.entrance = 0;
         return;

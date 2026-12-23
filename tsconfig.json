@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "scripts/sim.ts", "scripts/suite.ts", "scripts/career.ts", "scripts/spacing.ts"]
+  "include": ["src", "tests", "scripts/defense.ts", "scripts/sim.ts", "scripts/suite.ts", "scripts/career.ts", "scripts/spacing.ts"]
 }

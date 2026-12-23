@@ -32,7 +32,7 @@ export const GUIDES = {
     title: 'Road to Glory',
     steps: [
       'Continue starts your next unfinished stage. Win to open the next opponent. Losses never erase progress.',
-      'Select a league below to revisit it. Win its first match for a cup invitation. Some semi-finals move to the beach.',
+      'Open Tour map to revisit a league. Win its first match for a cup invitation. Some semi-finals move to the beach.',
       'Collect all five cups and beat all 25 teams to enter the world finals. My club tracks trophies and weekly rewards.',
     ],
   },

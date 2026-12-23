@@ -40,12 +40,36 @@ export interface TeamDef {
 
 const LEAGUE_DIFF: Difficulty[] = [
   { reactionMs: 540, perfect: 0.1, good: 0.4, spread: 2.8, posError: 1.5, blockError: 0.55, abilityIq: 0 },
-  { reactionMs: 400, perfect: 0.21, good: 0.45, spread: 2.1, posError: 1.0, blockError: 0.35, abilityIq: 0 },
-  { reactionMs: 280, perfect: 0.35, good: 0.45, spread: 1.4, posError: 0.6, blockError: 0.2, abilityIq: 1 },
-  { reactionMs: 215, perfect: 0.47, good: 0.41, spread: 1.0, posError: 0.4, blockError: 0.14, abilityIq: 1 },
-  { reactionMs: 155, perfect: 0.6, good: 0.35, spread: 0.6, posError: 0.22, blockError: 0.08, abilityIq: 2 },
+  {
+    reactionMs: 446,
+    perfect: 0.175,
+    good: 0.43,
+    spread: 2.35,
+    posError: 1.17,
+    blockError: 0.42,
+    abilityIq: 0,
+  },
+  {
+    reactionMs: 358,
+    perfect: 0.26,
+    good: 0.45,
+    spread: 1.86,
+    posError: 0.84,
+    blockError: 0.29,
+    abilityIq: 1,
+  },
+  {
+    reactionMs: 302,
+    perfect: 0.33,
+    good: 0.44,
+    spread: 1.56,
+    posError: 0.66,
+    blockError: 0.225,
+    abilityIq: 1,
+  },
+  { reactionMs: 252, perfect: 0.41, good: 0.42, spread: 1.21, posError: 0.5, blockError: 0.17, abilityIq: 2 },
 ];
-const LEAGUE_STAT = [2.5, 6, 9.5, 13.5, 17.5];
+const LEAGUE_STAT = [2.5, 5, 7.5, 9.7, 12.2];
 
 /** t: 0..1 Position innerhalb der Liga; der Boss liegt deutlich darüber. */
 export function leagueDifficulty(
@@ -53,6 +77,7 @@ export function leagueDifficulty(
   t = 0.5,
   boss = false,
 ): { difficulty: Difficulty; stats: Stats } {
+  // Die Staffelung reduziert vor allem die Sprünge bei der Reaktionszeit.
   const base = LEAGUE_DIFF[league - 1];
   const entry = !boss && league > 1 && league <= 3 && t < 0.5;
   const next = LEAGUE_DIFF[entry ? league - 2 : Math.min(4, league)];
@@ -70,12 +95,12 @@ export function leagueDifficulty(
   };
   if (boss && league === 5)
     Object.assign(difficulty, {
-      reactionMs: 135,
-      perfect: 0.7,
-      good: 0.28,
-      spread: 0.45,
-      posError: 0.14,
-      blockError: 0.05,
+      reactionMs: 209,
+      perfect: 0.48,
+      good: 0.4,
+      spread: 0.97,
+      posError: 0.38,
+      blockError: 0.13,
     });
   const v = Math.min(20, Math.max(1, LEAGUE_STAT[league - 1] + (boss ? 2.2 : (t - 0.5) * (entry ? 3 : 1.2))));
   return { difficulty, stats: { power: v, serve: v, jump: v, speed: v, reception: v, setting: v } };

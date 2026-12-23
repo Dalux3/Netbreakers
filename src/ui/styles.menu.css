@@ -1,0 +1,85 @@
+.screen.menu {
+  background: linear-gradient(90deg, rgba(20, 14, 40, 0.9), rgba(20, 14, 40, 0.35) 55%, transparent);
+  justify-content: safe center;
+  align-items: flex-start;
+  gap: clamp(10px, 3vh, 34px);
+  padding: 16px clamp(16px, 7vw, 120px);
+  overflow-y: auto;
+}
+.title h1 {
+  font: clamp(44px, min(10vw, 13vh), 108px)/0.95 var(--title);
+  transform: skew(-8deg);
+  text-shadow: 5px 5px 0 #000;
+  letter-spacing: 3px;
+}
+.title h1.accent {
+  color: var(--accent);
+}
+.title p {
+  margin-top: 8px;
+}
+.title p.next-up {
+  margin-top: 4px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.menu nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(320px, 100%);
+}
+.menu nav .btn {
+  font-size: 26px;
+  text-align: left;
+  padding-left: 30px;
+}
+
+.prematch,
+.results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.prematch .logo {
+  width: 128px;
+  height: 128px;
+}
+blockquote {
+  background: #fff;
+  color: var(--ink);
+  padding: 14px 20px;
+  max-width: 520px;
+  font-size: 18px;
+  transform: skew(-3deg);
+}
+cite {
+  display: block;
+  font-size: 13px;
+  opacity: 0.7;
+  margin-top: 6px;
+}
+.results.won h2 {
+  font-size: 36px;
+  color: #4dffb0;
+}
+.results.lost h2 {
+  font-size: 36px;
+  color: #ff7a8a;
+}
+.results .grid {
+  width: min(640px, 100%);
+}
+.big .stars {
+  font-size: 56px;
+}
+.reward {
+  font: 36px var(--title);
+}
+.unlock {
+  background: #1f7a5c;
+  padding: 8px 18px;
+  animation: pop 0.4s ease-out;
+}

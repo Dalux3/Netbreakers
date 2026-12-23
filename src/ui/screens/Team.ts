@@ -1,3 +1,4 @@
+import { MENU_TEXT } from '../../data/texts';
 import { GUIDES } from '../../data/guides';
 import { badgeBook, claimBadges } from '../../game/ClubGoals';
 import { guide, skillText } from '../Guide';
@@ -41,29 +42,46 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
     app.save.save();
     redraw();
   };
-  const tabs = h(
-    'div',
-    'tabs',
-    ...(['roster', 'market', 'training', 'abilities', 'style', 'awards'] as const).map((t) =>
-      button(
-        {
-          roster: 'Roster',
-          market: 'Shop',
-          training: 'Gym',
-          abilities: 'Loadout',
-          style: 'Style',
-          awards: 'Awards',
-        }[t],
-        () => app.show(teamScreen(app, t, slot)),
-        t === tab ? 'primary' : '',
-      ),
-    ),
-  );
+  const groups: { title: string; items: TeamTab[] }[] = [
+    { title: 'Squad', items: ['roster', 'market'] },
+    { title: 'Training', items: ['training', 'abilities'] },
+    { title: 'Collection', items: ['style', 'awards'] },
+  ];
+  const active = groups.find((g) => g.items.includes(tab)) ?? groups[0];
+  const link = (title: string, t: TeamTab, selected: boolean) => {
+    const b = button(
+      title,
+      () => {
+        app.show(teamScreen(app, t, slot));
+        document
+          .querySelector<HTMLElement>(
+            selected || active.items.includes(t) ? '.club-pages .active' : '.club-sections .active',
+          )
+          ?.focus({ preventScroll: true });
+      },
+      selected ? 'active' : '',
+    );
+    b.setAttribute('aria-pressed', String(selected));
+    return b;
+  };
+  const sections = h('nav', 'club-sections', ...groups.map((g) => link(g.title, g.items[0], g === active)));
+  sections.setAttribute('aria-label', 'Team sections');
+  const labels = {
+    roster: 'Roster',
+    market: 'Shop',
+    training: 'Gym',
+    abilities: 'Loadout',
+    style: 'Style',
+    awards: 'Awards',
+  };
+  const pages = h('nav', 'club-pages', ...active.items.map((t) => link(labels[t], t, t === tab)));
+  pages.setAttribute('aria-label', active.title);
+  const tabs = h('div', 'club-nav', sections, pages);
   let body: HTMLElement;
   if (tab === 'roster') body = rosterTab(s, act, redraw);
   else if (tab === 'market') body = marketTab(s, act, redraw);
   else if (tab === 'training') {
-    body = gym(app, act);
+    body = gym(app, act, redraw);
   } else if (tab === 'abilities') {
     const slots = h(
       'div',
@@ -172,7 +190,7 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
         'section',
         'card',
         h('b', '', 'Tour badges · ' + totalStars(s) + '/75'),
-        h('p', 'help', 'Each star gives a badge. Earn 10, 20 or 30 coins for each new star.'),
+        h('p', 'help', MENU_TEXT.Team.badge),
         button(
           'Claim badges',
           () => act(claimBadges(s)),
@@ -222,10 +240,7 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
     s.coins,
     tabs,
     fresh
-      ? guide(app, 'skill/' + fresh.id, fresh.name, [
-          skillText(s, fresh.id),
-          'Try the move in training. When ready, equip it in Loadout.',
-        ])
+      ? guide(app, 'skill/' + fresh.id, fresh.name, [skillText(s, fresh.id), MENU_TEXT.Team.practice])
       : intro,
     body,
   );

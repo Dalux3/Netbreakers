@@ -96,3 +96,74 @@ export const TEXTS = {
   ],
   slots: ['Attack', 'Setup', 'Defense', 'Ultimate'],
 } as const;
+
+export const MENU_TEXT = {
+  Career: {
+    qualify: 'Win all 25 league matches and collect the five cups.',
+    opener: 'Beat the first team in this league to enter.',
+    atlas: 'Follow the gold stage or play an open cup. Replay green stages for stars.',
+    stages: '/45 stages · Win all five cups and leagues to reach the world finals',
+    rivalLoss: 'I remember that loss. Try the same shot twice and see what happens.',
+    rivalAgain: 'Back for another match? Show me what you learned.',
+    activation: 'When the matching button lights up, arm the move. Its counter shows rallies until reuse.',
+  },
+  Club: {
+    camp: 'Choose cash or a rest camp for the whole squad. A camp lowers load and keeps existing injury timers.',
+    sponsor: 'A new sponsor offer arrives every five tour stars.',
+  },
+  Gym: {
+    recovery: 'Extra recovery during timeouts and set breaks',
+    injury: 'Next individual drill risks a 3-minute injury. Change player or rest.',
+    load: 'Individual drill · +1 skill / +15 XP / +32 load. Stamina and energy benefit everyone.',
+    serve:
+      'Charge, jump halfway and release in gold. Land three jump serves. Find float serves, feints and smashes in Loadout.',
+  },
+  HowTo: {
+    movement: 'You have a gold arrow. Cyan marks the next player. Hit when the two rings meet.',
+    block:
+      'Aim at the gold edge and hold hit to deflect off the block. On defense, move left or right at takeoff to reach that way.',
+    serve:
+      'Release in gold. Too early hits the net, too late goes long. Your teammates cannot rescue a serve.',
+    squad:
+      'S sets, OP attacks opposite the setter, OH hits outside, MB blocks in the middle. Pause before serving to swap tired players.',
+    training:
+      'Team → Training → Gym for strength and jump serves. Open Loadout to practise moves. Arm the skill and trigger it repeatedly. Win league finals to access higher tiers.',
+    beach:
+      'Quick Match → Play beach. Both players can attack and block. Cover more ground by starting early on sand.',
+  },
+  InMatch: {
+    keys: 'WASD move · Space hit · Shift jump · Mouse aim · 1–4 abilities · Q switch',
+    practice:
+      'Land 3 jump serves to learn the jump serve. Arm a skill and use it in practice to learn it within your career tier. Serve skills must land in.',
+    subs: 'Pause before serving to make substitutions or call a timeout.',
+    remaining: ' changes left · Timeout restores energy · ✓ role match',
+  },
+  QuickMatch: {
+    beach: ' · First to 11, win by two. Sand slows your steps and jumps. A block counts as a touch.',
+    scoring: 'Win +100 · Ace +25 · Block +15 · Perfect +10 · Point +5',
+    drills:
+      'Serve into the named third, chase speed, count perfect sets or keep the ball alive. Records save after ten rallies.',
+    arcade: 'Arcade · first clear +60 except Coach and Local Duel',
+  },
+  Results: {
+    attack: 'Your attacks favour one lane. Aim for the other side next time.',
+    tip: 'Try a short tap when the back row sits deep.',
+  },
+  Roster: {
+    sale: ' coins. This removes this player, their XP, gains and saved lineups using them.',
+    role: '✓ = trained role. Off-role players tire faster and lose skill.',
+    chemistry: '% · Shared matches save up to 10% energy · ★ Captain saves 6%.',
+    bench: 'One bench drill per match: +1 skill, +15 XP, +32 load.',
+  },
+  Settings: {
+    menu: 'Menus · Arrows / D-pad to move · Enter / A to select · Esc / B to go back · Left / right to change values',
+    light:
+      'Photosensitivity warning · Impact frames and flashes may affect sensitive players. Turn on reduced effects and disable cinematics before playing.',
+    controller:
+      'Gamepad · Left stick move · Right stick aim · A hit · B jump · X switch · LB / RB / LT / RT abilities · Start pause',
+  },
+  Team: {
+    badge: 'Each star gives a badge. Earn 10, 20 or 30 coins for each new star.',
+    practice: 'Try the move in training. When ready, equip it in Loadout.',
+  },
+} as const;

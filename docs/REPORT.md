@@ -1,3 +1,20 @@
+# SPIKE AWAKENING · Spieltest vom 23.12.2026
+
+## Was jetzt zu prüfen ist
+
+Im [Spieltest](PLAYTEST.md) besonders auf den Einstieg, den Weg zu den Reserven und das Timing am Feldrand achten. Die Menüs akzeptieren Pfeiltasten und Standard-Gamepads. Für die automatische Prüfung wird ein Gamepad simuliert. Hörprobe, echte Mobilhardware und physischer Controller bleiben offen.
+
+## Lokale Messungen
+
+- Die 159 bisherigen Tests und zwei neue Tests für Trikotwechsel und Controller-Eingaben liefen in getrennten Läufen erfolgreich. Typecheck, ESLint und Prettier bestanden.
+- [Standardserie](../smoke/sim.md) mit 1 164 Spielen und [Boss-Serie](../smoke/sim-boss.md) mit 1 452 Spielen erfüllen jeweils alle 13 Vorgaben. Die Serien teilen sich Seeds. Keine Hänger. Die stärkere Liga gewinnt 90,6 / 81,3 / 90,6 / 91,7 Prozent der Vergleiche. Drei Übergänge liegen leicht über dem angestrebten Korridor. Der Endboss gewinnt im erweiterten Lauf 71,9 Prozent gegen Liga 5.
+- [Abwehrvergleich](../smoke/defense.md) mit 96 Spielen pro Variante. Wall Up erzielt 365 statt 289 Blocks. Der geschätzte Vorsprung von 0,14 Punkten pro Spiel ist nicht belastbar.
+- Die erste Browserprüfung meldete zu kleine Schaltflächen. Unterseiten und Trainingsaktionen haben jetzt mindestens 48 Pixel Höhe. Die Trefferblende erhält die Teamfarben.
+
+[CI-Verlauf auf GitHub](https://github.com/Dalux3/Netbreakers/actions)
+
+---
+
 # SPIKE AWAKENING · Stabilisierung vom 21.12.2026
 
 ## Freigabestand

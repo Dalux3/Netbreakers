@@ -1,3 +1,4 @@
+import { ARENAS } from '../data/arenas';
 import { cosmetic } from '../data/cosmetics';
 import { LEAGUES } from '../data/leagues';
 import type { TeamDef } from '../data/teams';
@@ -101,9 +102,28 @@ export function kitsFor(s: SaveData, c: MatchConfig): [Kit, Kit] {
       { primary: '#ffb000', secondary: '#171325' },
     ];
   const jersey = cosmetic(s.cosmetics.jersey);
+  const home = c.arena === 'rooftop' && s.cosmetics.jersey === 'jersey:dawn' ? '#39c5ff' : jersey.a;
+  const color = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const distance = (a: string, b: string) => Math.hypot(...color(a).map((n, i) => n - color(b)[i]));
+  const floor = ARENAS[c.arena]?.court ?? '#d9a25f';
+  const blue = (tone: string) => {
+    const [r, g, b] = color(tone);
+    return b > r + 35 && b >= g + 15;
+  };
+  const different = (tone: string) =>
+    !(blue(home) && blue(tone)) && distance(tone, home) > 130 && distance(tone, floor) > 110;
+  const away =
+    [c.opponent.primary, c.opponent.secondary, '#fff6ce', '#351442', '#e43b56'].find(different) ?? '#fdfcff';
   return [
-    { primary: jersey.a, secondary: jersey.b, hair: s.cosmetics.hair.split(':')[1] },
-    { primary: c.opponent.primary, secondary: c.opponent.boss ? '#ffcf54' : c.opponent.secondary },
+    { primary: home, secondary: jersey.b, hair: s.cosmetics.hair.split(':')[1] },
+    {
+      primary: away,
+      secondary: c.opponent.boss
+        ? '#ffcf54'
+        : away === c.opponent.primary
+          ? c.opponent.secondary
+          : c.opponent.primary,
+    },
   ];
 }
 

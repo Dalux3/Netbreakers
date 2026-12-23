@@ -41,6 +41,44 @@ try {
     console.log(id);
   };
   const go = (name) => p.evaluate((n) => window.__debug.app.go(n), name);
+  await p.waitForSelector('.menu');
+  const focused = () => p.evaluate(() => document.activeElement?.textContent);
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await focused(), 'Career');
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await focused(), 'Quick Match');
+  await p.keyboard.press('ArrowUp');
+  await p.keyboard.press('Enter');
+  await p.locator('.team-card').first().waitFor();
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('.menu');
+  await p.evaluate(() => {
+    const buttons = Array.from({ length: 17 }, () => ({ pressed: false }));
+    Object.defineProperty(navigator, 'getGamepads', {
+      configurable: true,
+      value: () => [{ mapping: 'standard', buttons, axes: [0, 0] }],
+    });
+  });
+  const pressPad = async (key) =>
+    p.evaluate(async (k) => {
+      const buttons = navigator.getGamepads()[0].buttons;
+      const frame = () =>
+        new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      buttons[k].pressed = true;
+      await frame();
+      buttons[k].pressed = false;
+      await frame();
+    }, key);
+  await pressPad(13);
+  assert.equal(await focused(), 'Career');
+  await pressPad(0);
+  await p.locator('.team-card').first().waitFor();
+  await pressPad(1);
+  await p.waitForSelector('.menu');
+  await p.evaluate(() => {
+    delete navigator.getGamepads;
+  });
+  console.log('Keyboard and emulated gamepad OK');
   await click('Career');
   await shot('map');
   assert.ok(
@@ -51,11 +89,14 @@ try {
           cards.length === 5 && cards.every((card) => card.getBoundingClientRect().bottom < innerHeight),
       ),
   );
+  await p.locator('.coach.closed .explain').click();
   await click('Next');
   await click('Next');
   await click('Got it');
   await click('Tour map');
   await shot('atlas');
+  assert.equal(await p.locator('.atlas-node').count(), 25);
+  assert.equal(await p.locator('.bracket.world').count(), 0);
   await p.getByRole('button', { name: /Back/ }).click();
   await click('My club');
   await shot('grounds');
@@ -66,6 +107,8 @@ try {
   await p.reload();
   await click('Team');
   await shot('team');
+  assert.equal(await p.locator('.club-sections button').count(), 3);
+  assert.equal(await p.locator('.club-pages button').count(), 2);
   await p
     .getByRole('button', { name: /^Sell ·/ })
     .first()
@@ -83,10 +126,14 @@ try {
     .getByRole('button', { name: 'Play for Ren' })
     .click();
   assert.equal(await p.evaluate(() => window.__debug.app.save.data.roster.lineup[0]), 'mira');
-  await click('Gym');
+  await click('Training');
   await shot('gym');
+  assert.equal(await p.locator('.exercise-grid .stat').count(), 8);
+  assert.equal(await p.locator('.gym-head select').count(), 1);
+  await click('Collection');
   await click('Awards');
   await shot('badges');
+  await click('Training');
   await click('Loadout');
   await shot('lessons');
   await p.setViewportSize({ width: 390, height: 844 });

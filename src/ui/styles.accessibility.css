@@ -1,3 +1,4 @@
+body.using-pad :focus,
 :focus-visible {
   outline: 3px solid #ffdf61;
   outline-offset: -4px;

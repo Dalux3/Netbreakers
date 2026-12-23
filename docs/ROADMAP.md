@@ -3,15 +3,15 @@
 Arbeitsweise siehe `CLAUDE.md`: jeder Meilenstein → typecheck/test/build/smoke grün → abhaken → committen.
 **Durchgehend bis M11.4 arbeiten, ohne anzuhalten.** Phase 12 erst auf Anweisung von Samuel.
 
-## Stand auf einen Blick (21.12.2026)
+## Stand auf einen Blick (23.12.2026)
 | Bereich | Stand |
 |---|---|
 | Phasen 0–11 (Spiel, Karriere, Release-Kandidat) | fertig |
-| Phase 11b Stabilisierung | fertig bis auf zwei offene Punkte (Remote, Spieltests) |
-| Phase 11c Übersicht | Stufe 1 fertig, Stufe 2 steht als Vorschläge B1–B5 |
+| Phase 11b Stabilisierung | GitHub eingerichtet, Spieltests offen |
+| Phase 11c Übersicht | Team, Karriere, Navigation und Gym überarbeitet. Längere Hilfetexte zentralisiert. |
 | Phase 12 Werbung und SDK | **nicht begonnen**, nur auf Anweisung |
-| Prüfwerte | 159 Tests, Simulation 13/13 Ziele, Smoke 57–60 FPS, 0 Konsolenfehler, Ladezeit ca. 1,5 s |
-| Offen vor jeder neuen Funktion | [drei Spieltests](PLAYTEST.md), CI auf einem Remote, Hörprobe, echtes Handy |
+| Prüfwerte | Aktuelle Ergebnisse siehe [Prüfbericht](REPORT.md) |
+| Offen vor jeder neuen Funktion | [drei Spieltests](PLAYTEST.md), Hörprobe, echtes Handy |
 
 **Regel bis zur Spieltest-Auswertung: Feature-Stopp.** Erlaubt sind Fehlerbehebung, Übersicht, Balancing und Dokumentation. Neue Spielmodi, Währungen oder Systeme stehen nur unter «Vorschläge» und werden erst nach den Spieltests gewählt.
 
@@ -84,7 +84,7 @@ Arbeitsweise siehe `CLAUDE.md`: jeder Meilenstein → typecheck/test/build/smoke
 - [x] **Release-Sicherheit**: Debug-Zugriff nur im Smoke-Build, Scout-Pack durch Direktkauf ersetzt (Rückerstattung per Migration).
 - [x] **Darstellung und Start**: Hochformat ohne Balken, Shader-Warm-up, Hänger beim Hallenstart von 450 auf höchstens 233 ms.
 - [x] **Werkzeuge**: ESLint ohne `!`, Prettier, CI-Datei, LICENSE, Manifest, Icon, Zoom, Fokus, reduzierte Bewegung.
-- [ ] **Remote anlegen**, damit die CI erstmals läuft und grün sein kann. Ohne Remote ist sie nur eine Datei.
+- [x] **Remote** für Dalux3/Netbreakers eingerichtet. [CI-Läufe](https://github.com/Dalux3/Netbreakers/actions)
 - [ ] **Drei Spieltests** nach [PLAYTEST.md](PLAYTEST.md) durchführen und auswerten.
 
 ## Phase 11c – Übersicht
@@ -93,7 +93,9 @@ Ziel: Wer das Spiel öffnet, sieht in 5 Sekunden, was er als Nächstes tun soll.
 - [x] **Hilfe-Banner** erscheinen nur beim ersten Besuch einer Seite. Danach bleibt ein ⓘ zum Nachlesen. Vorher klebte «Next / Skip» bei jedem Besuch.
 - [x] **Doppelte Hilfetexte** im Kader entfernt (Text stand im Banner und im Fliesstext).
 - [x] **Karriere**: Der Weltmeisterschafts-Block erscheint erst nach der Qualifikation. Vorher wiederholte er nur den Satz aus der Kopfzeile.
-- [ ] Weitere Schritte stehen als Vorschläge B1–B5.
+- [x] B1, B2, B3 und B5 umgesetzt. B4 teilweise umgesetzt. Ein Teil der kurzen und dynamischen Texte bleibt in den Ansichten.
+- [x] C1, C2, C4 und C6 umgesetzt. Für C3 wurden die Ligastufen angepasst. C5 begonnen mit Figuren, Animation und Training. Die 300-Zeilen-Regel bleibt bestehen.
+- [ ] Beim Spieltest Lesbarkeit am Rand, Bedienung und Schwierigkeit prüfen. Die Tabellen unten dokumentieren die ursprünglichen Vorschläge.
 
 ## Vorschläge
 Nach Nutzen sortiert. «Bedingung» sagt, wann ein Punkt starten darf. Samuel wählt, ich setze um.

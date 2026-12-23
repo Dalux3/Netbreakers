@@ -6,7 +6,7 @@ export interface Report {
   matches: number;
   rows: string[][];
   checks: { name: string; value: string; target: string; ok: boolean }[];
-  abilities: Record<string, { used: number; points: number; marginDelta: number }>;
+  abilities: Record<string, { used: number; points: number; marginDelta: number; trials: number }>;
 }
 
 const pct = (v: number): string => `${(v * 100).toFixed(1)} %`;
@@ -96,7 +96,7 @@ export function runSuite(n: number, focusBoss = false): Report {
   for (const d of ABILITIES) {
     const slots: (string | null)[] = [null, null, null, null];
     slots[d.slot] = d.id;
-    const entry = (abilities[d.id] = { used: 0, points: 0, marginDelta: 0 });
+    const entry = (abilities[d.id] = { used: 0, points: 0, marginDelta: 0, trials });
     for (let i = 0; i < trials; i++) {
       const r = simulate(
         { ...strong, name: 'Probe', loadout: { slots, levels: [3, 3, 3, 3] } },
@@ -134,14 +134,14 @@ export function formatReport(r: Report): string {
     ),
     '\n### Paarungen',
     table(['Paarung', 'Spiele', 'Siegquote'], r.rows),
-    '\n### Fähigkeiten (Δ der gesamten Punktdifferenz gegen leere Slots bei gleichen Seeds, kein Kausalnachweis)',
+    '\n### Fähigkeiten (Δ erst ab 96 Spielen je Fähigkeit, siehe separate Abwehrmessung)',
     table(
       ['Fähigkeit', 'Einsätze', 'Punkte', 'Δ'],
       Object.entries(r.abilities).map(([id, a]) => [
         id,
         String(a.used),
         String(a.points),
-        String(a.marginDelta),
+        a.trials >= 96 ? String(a.marginDelta) : '–',
       ]),
     ),
   ].join('\n');

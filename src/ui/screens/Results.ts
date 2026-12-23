@@ -1,3 +1,4 @@
+import { MENU_TEXT } from '../../data/texts';
 import { required } from '../../core/required';
 import { tournamentMatch } from '../../game/Championship';
 import { audio } from '../../audio/AudioManager';
@@ -31,8 +32,8 @@ export function resultsScreen(
     const shots = analysis.lanes.reduce((a, b) => a + b, 0);
     const tip =
       shots >= 3 && [0, 1, 2].some((i) => analysis.lanes[i] + analysis.lanes[i + 3] >= shots * 0.65)
-        ? 'Your attacks favour one lane. Aim for the other side next time.'
-        : 'Try a short tap when the back row sits deep.';
+        ? MENU_TEXT.Results.attack
+        : MENU_TEXT.Results.tip;
     report.append(
       h(
         'p',

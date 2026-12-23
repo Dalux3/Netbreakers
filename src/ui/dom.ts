@@ -34,7 +34,7 @@ export function screen(
   ...content: Child[]
 ): HTMLElement {
   return h(
-    'div',
+    'main',
     'screen',
     h(
       'header',

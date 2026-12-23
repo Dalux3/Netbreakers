@@ -1,0 +1,127 @@
+.club-nav {
+  display: grid;
+  gap: 6px;
+}
+.club-sections,
+.club-pages {
+  display: grid;
+  gap: 5px;
+}
+.club-sections {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #19152d;
+  padding: 5px;
+  border-radius: 9px;
+}
+.club-sections .btn,
+.club-pages .btn {
+  clip-path: none;
+  border-radius: 5px;
+  letter-spacing: 0.45px;
+  padding: 6px;
+  min-width: 0;
+  font-size: clamp(15px, 3.4vw, 21px);
+}
+.club-sections .btn {
+  background: transparent;
+  color: #c3c2db;
+}
+.club-sections .active {
+  background: #ff862a;
+  color: #1e1231;
+}
+.club-pages {
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-bottom: 1px solid #625486;
+}
+.club-pages .btn {
+  background: transparent;
+  border-radius: 0;
+  color: #b7b3d1;
+  font: 700 15px var(--body);
+  min-height: 48px;
+}
+.club-pages .active {
+  color: #7df7da;
+  box-shadow: inset 0 -3px #62e7c9;
+}
+.club-nav .btn:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -4px;
+}
+.gym-head,
+.tour-title {
+  background: linear-gradient(105deg, #103647, #1f2145);
+  border-left: 4px solid #63e2d3;
+  padding: 14px 18px;
+  border-radius: 4px;
+}
+.gym-head .row,
+.tour-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gym-head label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gym-head p {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.gym-head .warning {
+  color: #ffcf76;
+}
+.exercise-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 10px;
+}
+.exercise-grid .stat {
+  border: 1px solid #56476d;
+  border-radius: 8px;
+  padding: 13px;
+  min-height: 105px;
+}
+.exercise-grid .stat .row {
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 5px;
+}
+.exercise-grid .stat .btn {
+  min-width: 96px;
+  font-size: 16px;
+  min-height: 48px;
+}
+.exercise-grid .meter {
+  margin-top: 7px;
+}
+.exercise-grid small {
+  color: #c9c6dc;
+}
+.tour-title b {
+  color: #83f5db;
+}
+@media (max-width: 540px) {
+  .exercise-grid .stat {
+    flex-direction: row;
+    text-align: left;
+  }
+  .exercise-grid .stat .row {
+    width: auto;
+  }
+  .club-sections .btn {
+    font-size: 16px;
+  }
+  .gym-head {
+    padding: 10px 12px;
+  }
+  .gym-head h2 {
+    font-size: 22px;
+  }
+}

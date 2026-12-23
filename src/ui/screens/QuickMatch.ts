@@ -1,3 +1,4 @@
+import { MENU_TEXT } from '../../data/texts';
 import { contestModes, contestLabels } from '../../game/Contest';
 import { modes, challenge, draftChoices, type Challenge } from '../../game/Challenges';
 import { ROSTER } from '../../data/characters';
@@ -62,12 +63,7 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
       'div',
       'card sand-card',
       h('b', '', 'SUNSET BEACH   /   2 VS 2'),
-      h(
-        'p',
-        '',
-        beachPair(s).map(nameOf).join(' + ') +
-          ' · First to 11, win by two. Sand slows your steps and jumps. A block counts as a touch.',
-      ),
+      h('p', '', beachPair(s).map(nameOf).join(' + ') + MENU_TEXT.QuickMatch.beach),
       button(
         'Play beach vs ' + t.name,
         () =>
@@ -87,7 +83,7 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
       'card',
       h('b', '', 'DAILY CHALLENGE · ' + daily.daily.day + ' UTC'),
       h('p', '', 'First to 7 · Fixed squad · ' + Math.round(daily.daily.pace * 100) + '% speed'),
-      h('small', '', 'Win +100 · Ace +25 · Block +15 · Perfect +10 · Point +5'),
+      h('small', '', MENU_TEXT.QuickMatch.scoring),
       button('Play vs ' + daily.opponent.name, () => app.startMatch(daily), 'primary'),
       h(
         'span',
@@ -99,11 +95,7 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
     ),
     h('div', 'grid', ...cards),
     h('h2', '', 'Training challenges · 10 rallies'),
-    h(
-      'p',
-      'help',
-      'Serve into the named third, chase speed, count perfect sets or keep the ball alive. Records save after ten rallies.',
-    ),
+    h('p', 'help', MENU_TEXT.QuickMatch.drills),
     h(
       'div',
       'row',
@@ -118,7 +110,7 @@ export function quickScreen(app: App, c: Choice = { team: 0, points: 15, bestOf:
         ),
       ),
     ),
-    h('h2', '', 'Arcade · first clear +60 except Coach and Local Duel'),
+    h('h2', '', MENU_TEXT.QuickMatch.arcade),
     h(
       'div',
       'grid',

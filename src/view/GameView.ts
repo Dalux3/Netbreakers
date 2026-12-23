@@ -5,8 +5,8 @@ import type { TimeScale } from '../core/TimeScale';
 import type { Match } from '../sim/Match';
 import { sideline } from './Sideline';
 import { buildArena, type Arena } from './Arena';
-import { poseFor } from './Animations';
-import { applyPose } from './Pose';
+import { PlayerAnimation } from './PlayerAnimation';
+
 import { BallView, type BallSkin } from './BallView';
 import { CameraDirector } from './CameraDirector';
 import { CharacterBatch, Rig } from './CharacterRig';
@@ -64,10 +64,7 @@ export class GameView {
     this.focusTime = duration;
     this.clutch = clutch;
   }
-  private yaw: number[] = [];
-  private wasAir: boolean[] = [];
-  private squash: number[] = [];
-
+  private readonly players: PlayerAnimation;
   constructor(
     readonly renderer: Renderer,
     readonly match: Match,
@@ -114,7 +111,7 @@ export class GameView {
       ball: () => ballPos.set(match.ball.x, match.ball.y, match.ball.z),
     });
     this.history.push(capture(match));
-    this.yaw = match.players.map((p) => (p.team === 0 ? Math.PI : 0));
+    this.players = new PlayerAnimation(this);
     match.events.on('serveReady', () => {
       this.history = [capture(match)];
       this.clip = null;
@@ -230,7 +227,7 @@ export class GameView {
       d.spotlight = { ...a, z: a.z - 6 * (this.entrance / 2) ** 2 };
     }
     d.orbit = this.clutch ? (this.focusTime - 0.25) * 3.4 : 0.24 * Math.sin(this.focusTime * 3);
-    this.updatePlayers(frame, scaled, dt);
+    this.players.update(frame, scaled, dt, this.time, this.replay);
     const decoy = m.decoy;
     const progress = Math.min(1, m.ball.age / 45);
     const b = frame.ball;
@@ -278,118 +275,6 @@ export class GameView {
       (!this.replay || this.replay.landing) && !nearNet && !this.cinematics.frontal && !d.spotlight;
     this.popups.update(dt, this.renderer.camera);
     this.renderer.render();
-  }
-
-  private updatePlayers(frame: Frame, dt: number, realDt: number): void {
-    const m = this.match;
-    const posing = this.cinematics.posing;
-    const solo = this.cinematics.solo;
-    const star = this.director.spotlight ? this.focusId : -1;
-    this.batch.rigs.forEach((rig, i) => {
-      if (i >= m.players.length) return;
-      const a = frame.actors[i];
-      const p = m.players[i];
-      const net = p.team === 0 ? Math.PI : 0;
-      const attacking = frame.attacking === p.team;
-      const posed = posing === i;
-      const { pose, face, snap } = poseFor(a, {
-        time: this.replay ? this.replay.index / 60 : this.time,
-        id: i,
-        blocking: Math.abs(a.z) < 1.4 && !attacking,
-        power: posed ? 1 : 0,
-        style: this.cinematics.pose,
-      });
-      // die Fähigkeiten-Pose schnappt trotz Zeitlupe sofort ein
-      if (this.entrance && p.team === 1) {
-        pose.aRx = Math.sin(this.time * 11 + i);
-        pose.lL = -pose.aRx * 0.65;
-        pose.lR = -pose.lL;
-      }
-      if (p.id === frame.blocker && a.y > 0 && Math.abs(a.z) < 1.4) pose.aLz = pose.aRz = -frame.lean * 0.45;
-      if (!posed && a.y <= 0.05 && this.squash[i] > 0) {
-        const flex = 0.46 * Math.sin((this.squash[i] / 0.18) * Math.PI);
-        pose.y -= 0.24 * flex;
-        pose.sL += flex;
-        pose.sR += flex;
-        pose.lL -= flex * 0.55;
-        pose.lR -= flex * 0.55;
-        pose.spine += flex * 0.28;
-      }
-      // Die Armkorrektur der Nahaufnahme darf nicht in der nächsten Pose bleiben.
-      rig.joints.armR.rotation.y = rig.joints.armL.rotation.y = 0;
-      applyPose(rig, pose, this.replay ? 1 : 1 - Math.exp(-(posed ? realDt : dt) * snap));
-      const awake = m.momentum.awake[p.team] > 0;
-      const fire = m.momentum.hot(p.team);
-      const fallen = star === i && p.team === 1 && m.phase === 'over' && m.rules.sets[0] > m.rules.sets[1];
-      if (fallen) {
-        const slump = Math.min(1, Math.max(0, (1.8 - this.focusTime) * 1.6));
-        rig.joints.spine.rotation.x = 0.12 + 0.45 * slump;
-        rig.joints.neck.rotation.x = 0.18 * slump;
-        rig.joints.armL.rotation.z = 0.13;
-        rig.joints.armR.rotation.z = -0.13;
-        rig.joints.body.position.y = 0.97 - 0.22 * slump;
-        rig.joints.shinL.rotation.x = slump;
-        rig.joints.legL.rotation.x = -slump;
-      }
-      rig.energy = awake ? 2 : fire ? 1 : 0;
-      rig.bounce(a.vy, this.time);
-      if (fire && i % 6 === 0) this.arena.excite(0.03);
-      if (star === i && a.anim === 'cheer') rig.joints.neck.rotation.x = 0;
-      rig.setExpression(
-        fallen
-          ? this.focusTime > 1.4
-            ? 'shocked'
-            : 'blank'
-          : awake
-            ? 'aura'
-            : a.anim === 'spike'
-              ? 'roar'
-              : star === i && p.team === 1
-                ? 'grin'
-                : a.anim === 'block'
-                  ? 'teeth'
-                  : a.anim === 'dive'
-                    ? 'sweat'
-                    : face,
-      );
-      let want = Math.atan2(frame.ball.x - a.x, frame.ball.z - a.z);
-      // grundsätzlich zum Netz ausgerichtet, zum Ball hin leicht gedreht
-      let diff = Math.atan2(Math.sin(want - net), Math.cos(want - net));
-      diff = Math.max(-1.1, Math.min(1.1, diff));
-      if (a.anim === 'run' && Math.hypot(a.vx, a.vz) > 3.2)
-        diff =
-          Math.atan2(Math.sin(Math.atan2(a.vx, a.vz) - net), Math.cos(Math.atan2(a.vx, a.vz) - net)) * 0.65;
-      if (a.anim === 'cheer' && p.team === 0) diff = Math.PI * 0.85;
-      want = star === i ? 0 : net + (solo === i || (this.entrance && p.team) ? 0 : diff);
-      this.yaw[i] +=
-        Math.atan2(Math.sin(want - this.yaw[i]), Math.cos(want - this.yaw[i])) *
-        (this.replay ? 1 : Math.min(1, star === i ? realDt * 21 : dt * 11));
-      const air = a.y > 0.05;
-      if (this.wasAir[i] && !air) this.squash[i] = 0.18;
-      this.wasAir[i] = air;
-      this.squash[i] = Math.max(0, (this.squash[i] ?? 0) - dt);
-      // Squash & Stretch
-      const stretch = air
-        ? 1 + Math.max(-0.03, Math.min(0.04, a.vy * 0.012))
-        : 1 - Math.sin((this.squash[i] / 0.18) * Math.PI) * 0.065;
-      const size = p.scale * 0.96;
-      rig.root.scale.set(
-        (size * (2 - stretch) + size) / 2,
-        size * stretch,
-        (size * (2 - stretch) + size) / 2,
-      );
-      if (solo >= 0 && solo !== i) rig.root.scale.setScalar(0);
-      if (star >= 0 && i !== star && Math.hypot(a.x - frame.actors[star].x, a.z - frame.actors[star].z) < 3.5)
-        rig.root.scale.setScalar(0);
-      rig.root.position.set(a.x, a.y, a.z - (p.team ? 6 * (this.entrance / 2) ** 2 : 0));
-      rig.root.rotation.y = this.yaw[i];
-      if (this.replay) {
-        if (this.replay.impact.playerId === i) this.replay.reach(rig, frame.ball);
-        else if (this.replay.occludes(this.renderer.camera, i, new THREE.Vector3(a.x, a.y + 1.4, a.z)))
-          rig.root.scale.setScalar(0);
-      }
-    });
-    this.batch.update();
   }
 
   projectFloor(x: number, z: number) {
