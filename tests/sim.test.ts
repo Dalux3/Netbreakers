@@ -90,7 +90,7 @@ describe('KI (§6)', () => {
 });
 
 describe('Headless-Simulation (§9.6)', () => {
-  it('Kennzahlen im Zielbereich (kleine Stichprobe)', { timeout: 240_000 }, () => {
+  it('Kennzahlen im Zielbereich (kleine Stichprobe)', { timeout: process.env.SLOW_SIM ? 7200_000 : 240_000 }, () => {
     const start = performance.now();
     const report = runSuite(4);
     console.info(

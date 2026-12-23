@@ -68,3 +68,22 @@ body.touch .hud .banner.tip.on{bottom:auto;top:24%}
  body.touch .hud .abilities{bottom:max(8px,env(safe-area-inset-bottom));right:calc(175px + env(safe-area-inset-right))}
  body.touch .hud .power{bottom:calc(98px + env(safe-area-inset-bottom))}
 }
+
+body.touch .hud .abilities{top:auto;width:auto;left:auto;transform:none;display:flex;pointer-events:none}
+body.touch .hud .ability{pointer-events:auto}
+body.touch .hud .power{top:auto}
+body.touch .hud .touch-layer{inset:0}
+.hud .role{max-width:94%;white-space:normal;text-align:center}
+.hud .control-tag[hidden]{display:none}
+.hud.guided .abilities{visibility:hidden}
+@media(orientation:portrait){
+body.touch .hud .abilities{bottom:auto;top:calc(83px + env(safe-area-inset-top));left:8px;right:8px;display:grid;grid-template-columns:72px 72px;justify-content:space-between}
+body.touch .hud .role,body.touch .hud .hint{max-width:calc(100% - 166px);font-size:14px}
+body.touch .hud .hint.on{max-width:94vw;top:74px}
+body.touch .hud .spirit{top:calc(125px + env(safe-area-inset-top));width:calc(100% - 176px)}
+body.touch .hud .power{bottom:calc(142px + env(safe-area-inset-bottom));width:52vw}
+body.touch .hud .banner.tip.on{bottom:calc(192px + env(safe-area-inset-bottom));top:auto}
+}
+@media(max-width:850px){.hud .role,.hud .team span,.hud .spirit span,.screen .help,.screen .atlas-node small{font-size:14px}.hud .spirit{height:20px}.hud .spirit span{line-height:16px;letter-spacing:0}.hud .team span{line-height:1}.hud .role{top:68px}}
+@media(max-height:520px){body.touch .hud .spirit{top:98px}body.touch .hud .banner.tip.on{top:34%}}
+.screen.menu .btn svg{pointer-events:none}

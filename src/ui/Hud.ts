@@ -168,7 +168,7 @@ m.events.on('contact',e=>{if(!e.team&&e.kind==='serve')this.serves++});this.poin
     if (m.control.human) {
       const p = m.player(m.control.playerId);
       this.cueTime-=dt;
- this.role.hidden=m.guided;
+ this.role.hidden=m.guided;this.root.classList.toggle('guided',m.guided);
  const cue = instruction(m, this.input);
       this.role.classList.toggle('urgent', cue.endsWith('!'));
       if (m.phase === 'serve') {

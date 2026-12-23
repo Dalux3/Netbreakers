@@ -60,7 +60,7 @@ export class GameView {
   private impacts: Impact[] = [];
   private liveFov = 42;
   private time = 0;
-  private board: (aspect: number, height: number) => void;
+  private board: ReturnType<typeof sideline>;
   intro=0;
   entrance = 0;
   faceTime = 0;

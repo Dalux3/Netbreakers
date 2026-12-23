@@ -8,3 +8,6 @@ smoke/run-*.json
 smoke/*.log
 
 .smoke-dist/
+.polish-build/
+smoke/polish/
+store/preview-*.mp4

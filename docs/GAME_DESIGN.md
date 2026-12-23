@@ -31,7 +31,7 @@ Für den aktuellen Stand gelten zusätzlich die [Entscheidungen vom 16.12.](DECI
 | Match-Dauer | 4–10 Minuten |
 
 **Pitch:** Ein unbekanntes Schulteam kämpft sich durch fünf Ligen bis an die Spitze. Mit jedem Sieg schaltest du
-spektakulärere Anime-Moves frei – vom einfachen Power-Spike bis zum «Dead Serious Spike», der die Wolken teilt.
+spektakulärere Anime-Moves frei – vom einfachen Power-Spike bis zum «Earthsplitter Spike», der die Wolken teilt.
 
 **Design-Säulen:**
 1. **Ein Ballkontakt fühlt sich gut an.** Timing, Sound, Effekt – jeder Touch hat Feedback.
@@ -211,7 +211,7 @@ Die KI **sieht nur, was ein Spieler sehen würde** – keine Kenntnis von Eingab
 | 4 | Storm Serve | Angriff | Zickzackt 2×, ×1,8 Tempo | 6 | Sturmwolken über der Halle, Blitzeinschläge |
 | 4 | Time Stop Set | Spielaufbau | Welt grau, Spieler wählt frei Angreifer + Höhe; Gegner-Block reagiert nicht | 6 | Graustufen, Uhrenticken, Farbe kehrt mit Knall zurück |
 | 4 | Absolute Receive | Abwehr | Kuppel in Zeitlupe: jeder Ball im grossen Radius wird angenommen (Tier 4) | 6 | Blaue Zeitlupen-Kuppel, Herzschlag-Sound |
-| 5 | **Dead Serious Spike** | Ultimate | Unblockbar, nur von Tier-5-Abwehr haltbar, ×3 Tempo | 8 + Spirit | Totale Stille, Kamera ganz nah ans Gesicht, ernster Blick, Hintergrund wird zu flachen Farbflächen; ein einziger Schlag – Schockwelle teilt die Wolken über dem Dach, Impact-Frame schwarz-weiss |
+| 5 | **Earthsplitter Spike** | Ultimate | Unblockbar, nur von Tier-5-Abwehr haltbar, ×3 Tempo | 8 + Spirit | Totale Stille, Kamera ganz nah ans Gesicht, ernster Blick, Hintergrund wird zu flachen Farbflächen; ein einziger Schlag – Schockwelle teilt die Wolken über dem Dach, Impact-Frame schwarz-weiss |
 | 5 | Heavenly Ascent | Ultimate | Sprung 3× so hoch, Angriff von oben, kaum zu lesen | 8 + Spirit | Kamera fliegt mit durch Wolken, Lichtstrahl, Schlag von oben wie ein Komet |
 | 5 | Black Hole Serve | Ultimate | Ball zieht alle Annahmespieler 2 m weg vom Landepunkt | 8 + Spirit | Raum krümmt sich, Licht wird eingesaugt, tiefer Bass |
 | 5 | Awakened Spirit | Ultimate | Für 1 Ballwechsel: alle Aktionen des Teams PERFECT, +50 % Kraft | 10 + Spirit | Riesige Geistergestalt des Spielers erscheint hinter ihm, Augen leuchten, Aura in Spielerfarbe |

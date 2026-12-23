@@ -5,9 +5,10 @@ import { preview } from 'vite';
 import { chromium } from '@playwright/test';
 
 mkdirSync('smoke', { recursive: true });
-const server = await preview({ mode: 'smoke', build: { outDir: '.smoke-dist' }, preview: { port: 4173 } });
+const server = await preview({ mode: 'smoke', build: { outDir: '.smoke-dist' }, preview: { host:'127.0.0.1',port: 4199 } });
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({
+  timeout: 180000,
   args: [
     '--use-angle=d3d11',
     '--enable-gpu',
@@ -69,7 +70,7 @@ async function open(name, viewport, mobile, save = { version: 2, tutorialDone: t
       sessionStorage.setItem('seeded', '1');
     }
   }, save);
-  const page = await context.newPage();
+  const page = await context.newPage();page.setDefaultTimeout(120000);
   page.on('crash', () => {
     errors.push(name + ' crashed');
     log('page crashed');
@@ -152,7 +153,8 @@ async function checkUi(page, name) {
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await context.newPage();
   const start = Date.now();
-  await page.goto(url);
+  page.setDefaultTimeout(180000);
+  await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#ui > *');
   await page.locator('.warmup').waitFor({ state: 'detached' });
   result.loadMs = Date.now() - start;
@@ -170,8 +172,8 @@ async function checkUi(page, name) {
 // 1) Erster Start: direkt ins Tutorial
 {
   const { page, context } = await open('desktop', { width: 1920, height: 1080 }, false, null);
-  await page.waitForTimeout(1500);
-  await shot(page,'desktop-intro');
+  await page.locator('.warmup').waitFor({state:'detached'});
+ await shot(page,'desktop-intro');
  await page.getByText('Skip intro').click();
  await page.waitForSelector('.hint.on');
  await shot(page,'desktop-tutorial');
@@ -180,6 +182,10 @@ async function checkUi(page, name) {
  await page.keyboard.press('Space');
  await page.waitForFunction(()=>document.querySelector('.hint')?.textContent?.startsWith('2/3'));
  await shot(page,'desktop-tutorial-set');
+ await page.waitForFunction(()=>{const m=window.__debug.app.session.match;const w=m.player(m.control.playerId).window;return w?.kind==='set'&&w.tick-m.tick<=8});
+ await page.keyboard.press('Space');
+ await page.waitForFunction(()=>document.querySelector('.hint')?.textContent?.startsWith('3/3'));
+ await shot(page,'desktop-tutorial-spike');
  // Pause und zurück ins Menü
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);

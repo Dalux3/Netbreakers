@@ -113,7 +113,7 @@ Datum, Entscheidung, Grund.
 - Für die Erstgewinnkiste dient der vorhandene Sternestand als Beleg. Der Bonus ist schon vor der Animation im lokalen Guthaben, damit ein sofortiges Rematch nichts kostet. XP stammen aus der gespeicherten Bilanz. Bestehende Profile profitieren ohne Migration.
 - Die Seltenheit ordnet bestehende Preisklassen ein. Signaturen würdigen passende PERFECT-Kontakte. So bekommen Transfers einen wiedererkennbaren Moment ohne zusätzliche Stärke neben ihren Werten.
 - Ein wiederverwendetes 3D-Studio rendert Karten und MVP-Posen in einen begrenzten Bildcache. Die Spielansicht teilt Geometrie zwischen Kader, Bank und Offiziellen. Vereinfachte Gelenkspiegelungen brauchen einen zusätzlichen Zeichenaufruf.
-- Für Dead Serious öffnet sich eine gezackte Fuge mit animierten Platten, Licht und Wolken. So bleibt das Feld für die Ballphysik intakt. Dragon Spike führt einen beweglichen Kiefer bei der Freigabe am Ball entlang.
+- Für Earthsplitter öffnet sich eine gezackte Fuge mit animierten Platten, Licht und Wolken. So bleibt das Feld für die Ballphysik intakt. Dragon Spike führt einen beweglichen Kiefer bei der Freigabe am Ball entlang.
 
 ## 21.12.2026 · Übersicht vor neuen Funktionen
 
@@ -128,3 +128,11 @@ Datum, Entscheidung, Grund.
 - Dieselben Seeds mit Seitenwechsel reduzieren den Einfluss des Aufschlagrechts. Die Vergleichsgruppe ohne ausgerüstete Fähigkeit hilft, defensive Effekte zu beurteilen. Der Abstand der Punktdifferenzen ist eine Stichprobe. Einzeltests prüfen die jeweilige Mechanik.
 - Für den regulären Vergleich hat jede Paarung 24 Spiele. Der eigene Endboss-Bericht verwendet 96 je Endboss-Paarung. Dieser Lauf verfehlt die Vorgabe für Kontakte. Er bleibt mit seinen Originalwerten neben der gleich gewichteten Serie dokumentiert.
 - Keine Veröffentlichung oder freie Weiterverwendung ohne Lizenzentscheidung des Rechteinhabers. Die Datei LICENSE räumt keine zusätzlichen Nutzungsrechte ein.
+
+## Einstieg und Darstellung
+
+- Drei reproduzierbare Zuspiele nutzen die echten Kontaktfenster. Die KI wartet bis zum freien Punkt. Ein Durchgang endet nach fünf Fehlversuchen pro Aufgabe. Die normale Rotation bleibt im eigentlichen Match aktiv.
+- Dead Serious Spike heisst im Spiel Earthsplitter Spike. Der Speicher- und Effekt-Schlüssel deadSerious bleibt für alte Käufe erhalten. Kein neues Speicherformat.
+- Die drei Siege zum Öffnen der erweiterten Kaderaktionen zählen aus totals.wins. Bestehende Zuweisungen bleiben erhalten. Taktik, Wechsel und Übungen bleiben in der Pause erreichbar.
+- Kurze Sätze gehen standardmässig bis acht mit zwei Punkten Abstand und Obergrenze 14. Offizielles Format und Karriere bleiben wählbar.
+- Die drei nahen Zuschauerreihen sind instanziert, weiter hinten liegt ein gebackenes Publikum. Lichtreflexe im Parkett sind ebenfalls gebacken.

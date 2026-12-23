@@ -62,7 +62,7 @@ export class Session {
   private replayIn = -1;
   private listeners=new AbortController();private deadTime=0;
  private nextPoint(){
- if(this.match.phase!=='point'&&this.match.phase!=='setEnd')return;
+ if(this.match.guided||this.paused)return;if(this.match.phase!=='point'&&this.match.phase!=='setEnd')return;
  this.replayIn=-1;
  if(this.view.replaying)this.view.endReplay(this.deps.save.settings.camera);
  this.view.cinematics.reset();this.deps.timeScale.clear();
@@ -285,7 +285,7 @@ if(this.tutorial&&this.hud&&!s.tutorialDone){
 
   step(): void {
     const m = this.match;
-    if (this.paused || this.view.replaying || m.phase === 'over') return;
+    if (this.paused || this.view.replaying || m.phase === 'over'||!this.hooks) return;
 if(this.view.intro){const f=this.deps.input.poll();if(f.actionPressed||f.pausePressed)this.hud?.root.querySelector<HTMLButtonElement>('.intro button')?.click();return}
  let commands = this.tutorial?.update() ?? [];
     if (this.hooks) {
@@ -334,10 +334,10 @@ if(this.view.intro && !this.paused && (this.view.intro+=dt)>=8)this.hud?.root.qu
         this.hud?.banner('', '', 0.01);
       });
     }
-    if (this.finishIn > 0 && !this.view.replaying && (this.finishIn -= dt) <= 0) return this.finish();
+    if (this.finishIn > 0 && !this.view.replaying && (this.finishIn -= dt) <= 0){this.finish();if(this.tutorial)return;}
     this.hud?.update(this.match, dt);
     this.hud?.hint(
-      this.tutorial
+      this.tutorial && (this.tutorial.lesson!=='match'||this.match.phase==='serve')
         ? this.tutorialHint()
         : this.lesson && this.match.phase !== 'rally'
           ? this.lesson

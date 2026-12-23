@@ -145,6 +145,10 @@
 
 - Korrekte Zuordnung von Angriff, Block und missglückter gegnerischer Annahme. Neuer Bildausschnitt für Aufschlag, Angriff, Hochformat und Jubel. Die Hallentafel zeigt Namen und Matchball.
 - Vier Trefferstufen, Ballverformung, Leuchtspur, Einschlagspuren, neue Klänge, PERFECT-Serie, ON FIRE und 15 Sekunden Awakening. Unterschiedliche Reaktionen auf gewonnene und verlorene Punkte.
-- Neue Körperproportionen, Hände, Haarbewegung und Mimik. Dunklere Tribüne, Feldlicht und Spiegelungen. Neue Inszenierung für Dragon Spike und Dead Serious.
+- Neue Körperproportionen, Hände, Haarbewegung und Mimik. Dunklere Tribüne, Feldlicht und Spiegelungen. Neue Inszenierung für Dragon Spike und Earthsplitter.
 - Team-MVP, XP, Erstgewinnkiste, Transferporträts, Signaturzüge, Kaufanimation, Sparziel und Boss-Szenen.
 - Neue Regressionstests und zwei lokale Browserprüfungen für inszenierte Spielsituationen und Web-Audio.
+
+## Einstieg, Spielgefühl und Darstellung
+- Intro, drei geführte Übungen, ein freier Ballwechsel, Spielerhinweise und Aufschlaghilfe.
+- Trefferbilder, Fähigkeitsanzeigen, Mannschaftsmenü, Tourkarte, Zuschauer und Touch-Steuerung überarbeitet. Quick Match startet mit acht Punkten.
