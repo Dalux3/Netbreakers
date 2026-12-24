@@ -92,6 +92,11 @@ export class AudioManager {
     if (this.music) this.music.fire = on;
   }
 
+  /** Musik dumpf und nah, solange der Spieler sich konzentriert */
+  focus(on: boolean): void {
+    this.music?.focus(on);
+  }
+
   climax(): void {
     if (!this.ctx || !this.master || !this.synth) return;
     const t = this.ctx.currentTime;

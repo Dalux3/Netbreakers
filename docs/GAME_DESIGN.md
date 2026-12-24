@@ -353,7 +353,7 @@ Publikum in allen Hallen (auch School Gym): instanzierte runde Figuren, die bei 
 ## §14 Audio
 - Web-Audio-Synth (Platzhalter, per Datei überschreibbar): Ballkontakte (Bump/Set/Spike unterschiedlich), Sprung, Landung, Pfiff,
   Publikum (Rauschen + Jubel-Swells), jede Fähigkeit eigener Sound (Aufbau + Knall), Ultimate-Stille + Bass-Drop, UI-Klicks.
-- Musik: generativ – energischer Beat im Match, Spannung steigt bei Satzball, ruhiger Lo-fi im Menü.
+- Musik: komponierte Stücke aus `src/data/songs.ts`, live per Web Audio gespielt. Lo-fi im Menü, zwei treibende Stücke im Match. Satzball und lange Ballwechsel verdichten das Stück, beim Zielen wird es dumpf.
 - Sprechblasen-Rufe statt Sprachaufnahmen (Platzhalter).
 
 ---

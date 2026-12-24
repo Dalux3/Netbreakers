@@ -1,5 +1,13 @@
 # Changelog – SPIKE AWAKENING
 
+## 24.12.2026 · Musik
+
+- Drei neue Stücke mit Akkorden, Melodien und Songaufbau: «Locker Room» (Lo-fi, 84 BPM, Menü), «Locked In» (Drum and Bass, 172 BPM) und «Last Light» (Melodic House, 126 BPM). Die Match-Stücke wechseln sich ab.
+- Neuer Klang: eigenes Schlagzeug, E-Piano, Flächen, Bass, Raumhall und Echo, weiterhin ohne Audiodateien.
+- Satzball und lange Ballwechsel verdichten das laufende Stück auf der nächsten Eins, statt ein anderes zu starten.
+- Beim Zielen, in der Pause und vor dem Satzball-Aufschlag klingt die Musik dumpf und reisst danach auf.
+- `node scripts/check-music.mjs` rendert alle Stücke und prüft Pegel und Übersteuerung, mit `--wav <ordner>` als Hörprobe.
+
 ## 24.12.2026 · Steuerung, Training, Shop, Umgebung
 
 - Steuerung: antippen = Pass, halten = zielen in Zeitlupe, nochmals schlagen = Smash. Maus ist voreingestellt und empfohlen, die Figur läuft dabei selbst. Touch-Tasten erscheinen nur bei echter Berührung.

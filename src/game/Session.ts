@@ -428,6 +428,12 @@ export class Session {
       this.finish();
       if (this.tutorial) return;
     }
+    const r = this.match.rules;
+    audio.focus(
+      this.paused ||
+        this.smash.aiming ||
+        (this.match.phase === 'serve' && !this.match.practice && (r.isSetPoint(0) || r.isSetPoint(1))),
+    );
     this.hud?.update(this.match, dt);
     this.hud?.tutorial(this.tutorialView());
     this.hud?.combo(this.coach?.view ?? null);
@@ -535,5 +541,6 @@ export class Session {
     this.view.dispose();
     this.deps.timeScale.clear();
     audio.setCrowd(0);
+    audio.focus(false);
   }
 }
