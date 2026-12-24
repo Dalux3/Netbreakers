@@ -32,6 +32,40 @@ try {
     if (hasTouch) {
       const act = p.locator('.hud .act');
       await act.tap();
+      // Tippen aufs Feld schlägt genau einmal, Rechtsklick springt auch im Touch-Modus
+      const calls = await p.evaluate(() => {
+        const { input } = window.__debug.app;
+        const press = input.press.bind(input);
+        window.calls = [];
+        input.press = (what) => (window.calls.push(what), press(what));
+        return window.calls;
+      });
+      assert.deepEqual(calls, []);
+      await p.touchscreen.tap(700, 250);
+      await p.waitForTimeout(400);
+      assert.deepEqual(await p.evaluate(() => window.calls), ['action'], 'Tippen schlägt einmal');
+      assert.ok(await touch());
+      await p.evaluate(() => {
+        // Maus, die der Browser als Berührung meldet: links halten, rechts dazu
+        window.calls.length = 0;
+        const game = document.querySelector('#game');
+        const o = { bubbles: true, clientX: 700, clientY: 250 };
+        const as = { ...o, pointerType: 'touch', pointerId: 7 };
+        game.dispatchEvent(new PointerEvent('pointerdown', { ...as, button: 0, buttons: 1 }));
+        game.dispatchEvent(new MouseEvent('mousedown', { ...o, button: 0 }));
+        game.dispatchEvent(new MouseEvent('mousedown', { ...o, button: 2 }));
+        game.dispatchEvent(new PointerEvent('pointerup', { ...as, button: 0 }));
+      });
+      assert.deepEqual(await p.evaluate(() => window.calls), ['action', 'jump'], 'Falsch gemeldete Maus');
+      await p.evaluate(() => {
+        const as = { bubbles: true, pointerType: 'touch', pointerId: 7, movementX: 4 };
+        document.querySelector('#game').dispatchEvent(new PointerEvent('pointermove', as));
+      });
+      assert.ok(!(await touch()), 'Schwebender Zeiger ist eine Maus');
+      await p.reload();
+      await p.locator('.warmup').waitFor({ state: 'detached' });
+      await p.waitForSelector('.coach-panel:not([hidden])');
+      await act.tap();
       assert.ok(await touch(), 'Berührung lässt die Tasten stehen');
       await p.keyboard.press('KeyW');
       assert.ok(!(await touch()), 'Tastatur blendet die Tasten aus');

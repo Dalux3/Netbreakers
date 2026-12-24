@@ -3,6 +3,7 @@
 ## 24.12.2026 · Eingabe-Umschaltung
 
 - Maus oder Tastatur blenden die Handy-Tasten sofort aus und steuern das Spiel, auch wenn das Gerät keine Maus meldet. Eine Berührung blendet sie wieder ein. Laptops mit Touchscreen und Maus starten im Maus-Modus.
+- Links schlägt und rechts springt überall auf dem Spielfeld, in jedem Modus. Auch Tippen aufs Feld schlägt. Eine Maus, die der Browser als Berührung meldet, wird erkannt.
 - Mausklicks auf die Handy-Tasten schalten nicht mehr in den Touch-Modus zurück.
 - Tutorial mit der Maus: Die Figur läuft in allen drei Übungen selbst in den Ring. Beim Schmettern blieb sie bisher stehen. Texte passen zum Gerät.
 - `node scripts/check-input.mjs` spielt das Tutorial mit echter Maus und prüft das Umschalten.

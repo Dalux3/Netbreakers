@@ -43,11 +43,15 @@ export class Input {
     // Handys zeigen schon vor der ersten Berührung HIT/JUMP statt Tastennamen
     this.touch = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
     // Danach zählt nur, was wirklich benutzt wird: Geräteabfragen melden auf manchen Laptops keine Maus
+    // Ein Finger kann nicht schweben: Bewegung ohne Druck verrät eine als «touch» gemeldete Maus
+    let hovers = false;
     const pointer = (e: PointerEvent): void => {
-      if (e.pointerType === 'touch') {
-        if (e.type === 'pointerdown') this.touch = true;
-      } else if (e.pointerType === 'mouse' && (e.type === 'pointerdown' || e.movementX || e.movementY))
+      if (e.type === 'pointermove' && !e.buttons && (e.movementX || e.movementY)) {
+        hovers = e.pointerType === 'touch';
         this.touch = false;
+      } else if (e.pointerType === 'touch' && !hovers) {
+        if (e.type === 'pointerdown') this.touch = true;
+      } else if (e.pointerType === 'mouse' && e.type === 'pointerdown') this.touch = false;
     };
     window.addEventListener('pointerdown', pointer, true);
     window.addEventListener('pointermove', pointer, true);
@@ -79,8 +83,25 @@ export class Input {
     });
     // Bewusst mousedown statt pointerdown: Letzteres meldet eine zweite Maustaste nicht, solange die erste hält
     let held = false;
+    // Finger, Stift und falsch gemeldete Mäuse: Druck irgendwo aufs Spielfeld zählt wie ein Klick
+    let finger = -1;
+    let direct = false;
+    target.addEventListener('pointerdown', (e) => {
+      direct = e.pointerType !== 'mouse';
+      if (!direct || e.button !== 0 || finger >= 0) return;
+      finger = e.pointerId;
+      this.press('action');
+    });
+    const lift = (e: PointerEvent): void => {
+      if (e.pointerId !== finger) return;
+      finger = -1;
+      this.release();
+    };
+    window.addEventListener('pointerup', lift);
+    window.addEventListener('pointercancel', lift);
     target.addEventListener('mousedown', (e) => {
-      if (this.touch) return;
+      // Der Browser schickt nach einer Berührung zusätzlich einen Mausklick, der darf nicht doppelt zählen
+      if (direct && e.button === 0) return;
       if (e.button === 1) {
         e.preventDefault();
         this.press('switch');
