@@ -166,8 +166,22 @@ body.lefty.touch .hud .ability:nth-child(4) {
 }
 
 /* Handy: Hinweise oben, unten würden sie Spieler und Zielring verdecken */
+/* Oben links: Dort fliegt im Tutorial nie der Ball */
 .hud.tutorial .coach-panel {
-  top: 64px;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  translate: none;
+  max-width: min(340px, 34vw);
+  text-align: left;
+}
+@media (orientation: portrait) {
+  /* Hochformat: Der Ball fliegt oben, frei ist der Platz über dem Stick */
+  .hud.tutorial .coach-panel {
+    top: auto;
+    bottom: calc(164px + env(safe-area-inset-bottom));
+    left: 8px;
+    max-width: calc(100% - 132px);
+  }
 }
 @media (orientation: portrait) {
   body.touch .hud .power {

@@ -1,5 +1,11 @@
 # Changelog – SPIKE AWAKENING
 
+## 24.12.2026 · Tutorial als Ballwechsel
+
+- Das Tutorial ist ein durchgehender Ballwechsel mit einem Ball: Der Gegner schlägt auf, du nimmst an, stellst zu und schmetterst. Vorher waren es drei lose Übungen, der Ball tauchte jedes Mal neu in der Luft auf.
+- Nach einem Fehler beginnt der Versuch beim letzten Kontakt, nicht von vorn.
+- Texte stehen oben links neben der Flugbahn, im Hochformat unten über dem Stick. Das Tastenschild steht unter der Figur, erscheint nur im richtigen Moment und zeigt die richtige Taste. Überflüssige Marken sind ausgeblendet.
+
 ## 24.12.2026 · Eingabe-Umschaltung
 
 - Maus oder Tastatur blenden die Handy-Tasten sofort aus und steuern das Spiel, auch wenn das Gerät keine Maus meldet. Eine Berührung blendet sie wieder ein. Laptops mit Touchscreen und Maus starten im Maus-Modus.

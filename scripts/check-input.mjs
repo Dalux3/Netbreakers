@@ -94,9 +94,16 @@ try {
     for (;;) {
       const s = await p.evaluate(() => {
         const t = window.__debug.app.session?.tutorial;
-        return t && { lesson: t.lesson, prompt: t.prompt, misses: t.misses, done: t.done };
+        const { match, view } = window.__debug.app.session;
+        const ball = view.projectFloor(match.ball.x, match.ball.z, match.ball.y);
+        const covered = [...document.querySelectorAll('.coach-panel, .control-tag')].some((e) => {
+          const r = e.getBoundingClientRect();
+          return r.width && ball.x > r.left && ball.x < r.right && ball.y > r.top && ball.y < r.bottom;
+        });
+        return t && { covered, lesson: t.lesson, prompt: t.prompt, misses: t.misses, done: t.done };
       });
       if (!s || s.done) break;
+      assert.ok(!s.covered, 'Text verdeckt den Ball: ' + JSON.stringify(s));
       assert.ok(Date.now() < end, 'Tutorial nicht geschafft: ' + JSON.stringify(s));
       if (s.lesson !== last) {
         // Die Probeklicks oben kommen zu früh und zählen in der ersten Übung als Fehlversuch

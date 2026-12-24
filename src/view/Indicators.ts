@@ -87,7 +87,7 @@ export class Indicators {
     const wobble = m.ball.flutter ? Math.sin(time * 13) * 0.45 * Math.min(1, left) : 0;
     this.markers.forEach((mk, i) => {
       const off = offsets[i];
-      mk.visible = rally && off !== undefined && left > 0.02;
+      mk.visible = rally && !m.guided && off !== undefined && left > 0.02;
       if (!mk.visible) return;
       mk.position.set(
         this.pred.landX + off + wobble,
@@ -101,7 +101,7 @@ export class Indicators {
 
     const human = m.control.human;
     this.control.visible = human;
-    this.arrow.visible = human && (rally || m.rules.serving !== 0);
+    this.arrow.visible = human && !m.guided && (rally || m.rules.serving !== 0);
     this.timing.visible = this.perfect.visible = false;
     this.aim.visible = this.aim.visible && human && (rally || m.phase === 'serve');
     this.destination.visible = false;
@@ -119,7 +119,6 @@ export class Indicators {
     if (m.guided && m.guideSpot) {
       this.destination.visible = true;
       this.destination.position.set(m.guideSpot.x, 0.04, m.guideSpot.z);
-      this.arrow.scale.setScalar(1.6);
       if (m.touches.count === 2) {
         this.aim.visible = true;
         this.aim.scale.setScalar(3);
@@ -127,7 +126,6 @@ export class Indicators {
         this.aim.material.color.set('#ffdc32');
       }
     } else {
-      this.arrow.scale.setScalar(1);
       this.aim.scale.setScalar(this.aiming ? 2.2 + 0.3 * Math.sin(time * 9) : 1);
     }
     const next = m.control.preview(m);

@@ -88,11 +88,22 @@ export class Hud {
           : m.touches.side === 0 && m.touches.count === 1
             ? '✋'
             : '🏐';
-    this.tag.hidden = !m.control.human || m.phase !== 'rally';
     const names = controlNames(this.input);
+    if (m.guided) {
+      // Tutorial: nur im richtigen Moment und mit der richtigen Taste
+      const prompt = this.root.dataset.prompt;
+      this.tag.hidden = !prompt;
+      set(this.tag, prompt === 'jump' ? names.jump : names.action);
+      this.place(pos);
+      return;
+    }
+    this.tag.hidden = !m.control.human || m.phase !== 'rally';
     const key =
       this.input.touch || this.input.pad.active ? '' : ' ' + (icon === '▦' ? names.jump : names.action);
     set(this.tag, (this.nameTime > 0 ? p.name + ' ▼ ' : '') + icon + key);
+    this.place(pos);
+  }
+  private place(pos: { x: number; y: number }) {
     this.tag.style.left = Math.max(60, Math.min(innerWidth - 60, pos.x)) + 'px';
     this.tag.style.top = Math.max(115, Math.min(innerHeight - 50, pos.y)) + 'px';
   }

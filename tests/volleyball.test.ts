@@ -194,7 +194,7 @@ describe('Einsteiger', () => {
   };
 
   it('Tutorial: wahlloses Drücken besteht keine Übung', () => {
-    for (const every of [7, 23, 90]) {
+    for (const every of [7, 23, 41]) {
       const { t } = drill((_, m, i) => {
         const playerId = m.control.playerId;
         if (i % every) return [];

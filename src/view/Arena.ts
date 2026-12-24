@@ -114,7 +114,8 @@ export function buildArena(id: string, density: number, colors?: string[], stage
     b.box('#7c5b39', 6, 0.5, 0.8, -8, 0.25, -13);
     // Stützen, Dachträger mit Streben und Sprossenwände
     for (let x = -12; x <= 12; x += 4) b.box('#a8855a', 0.35, 9, 0.35, x, 4.5, -15.65);
-    for (let z = -15; z <= 15; z += 5) {
+    // Weiter vorn lägen sie im Hochformat vor der Kamera
+    for (let z = -15; z <= 5; z += 5) {
       b.box('#39424e', 25, 0.14, 0.14, 0, 7.9, z);
       for (let x = -11; x <= 11; x += 2)
         b.add(

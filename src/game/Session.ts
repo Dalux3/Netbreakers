@@ -217,13 +217,7 @@ export class Session {
     this.colors = [kits[0].primary, kits[1].primary];
     this.hud = hooks ? new Hud(m, this.colors, deps.input, () => this.pause()) : null;
     this.view.setCamera(mode === 'Local Duel' ? 'side' : hooks ? s.settings.camera : 'menu');
-    if (config.kind === 'tutorial' && hooks) {
-      const saved = s.tutorialDone ? 0 : (s.club.records.tutorialStep ?? 0);
-      this.tutorial = new Tutorial(m, deps.timeScale, saved, (step) => {
-        s.club.records.tutorialStep = step;
-        hooks.onProgress?.();
-      });
-    }
+    if (config.kind === 'tutorial' && hooks) this.tutorial = new Tutorial(m, deps.timeScale);
     if (hooks) {
       audio.setMusic('match');
       if (m.beach && m.breeze)
@@ -389,7 +383,7 @@ export class Session {
       this.tutorial.autoRun = save.settings.controls === 'mouse' && !input.touch && !input.pad.active;
       commands = this.tutorial.update(commands);
       if (this.tutorial.done && this.finishIn < 0) this.finishIn = 0.01;
-      if (this.tutorial.hold) return;
+      if (this.tutorial.hold) return this.view.capture();
     }
     // Im Sprung kurz Zeitlupe, damit Zielen und der zweite Schlag machbar sind
     if (this.smash.aiming && m.player(m.control.playerId).y > 0 && m.secondId < 0)
@@ -454,7 +448,9 @@ export class Session {
     );
     this.view.render(this.paused ? 0 : dt, this.paused ? 1 : alpha);
     const p = this.match.player(this.match.control.playerId);
-    this.hud?.marker(this.match, this.view.projectFloor(p.x, p.z, p.y + 2.75), dt);
+    // Im Tutorial steht das Schild unter den Füssen, über dem Kopf würde es den Ball verdecken
+    const height = this.match.guided ? -0.55 : p.y + 2.75;
+    this.hud?.marker(this.match, this.view.projectFloor(p.x, p.z, height), dt);
   }
 
   private tutorialView() {

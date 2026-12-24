@@ -4,28 +4,66 @@ import type { TimeScale } from '../core/TimeScale';
 import type { Command } from '../sim/Commands';
 import { windowScale } from '../sim/Contacts';
 import type { Match } from '../sim/Match';
-import { jumpVelocity, steer } from '../sim/Player';
+import { solveVelocity } from '../sim/Ball';
+import { jumpVelocity, setAnim, steer } from '../sim/Player';
 import { startServe } from '../sim/Serve';
 
+/**
+ * Ein einziger Ballwechsel: Gegner schlägt auf, annehmen, zustellen, schmettern.
+ * spot = Treffpunkt des Balls, flight = Flugzeit dorthin in Sekunden, offset = Startplatz neben dem Ring.
+ */
 const STEPS = [
-  { name: 'Receive', icon: '🏐', kind: 'bump', height: 1.15, player: 5, offset: [-1.6, 0] },
-  { name: 'Set', icon: '✋', kind: 'set', height: 2.25, player: 0, offset: [-1.3, 0.4] },
-  { name: 'Spike', icon: '✊', kind: 'spike', height: 3.0, player: 1, offset: [0, 1.5] },
+  {
+    name: 'Receive',
+    icon: '🏐',
+    kind: 'bump',
+    player: 5,
+    spot: [-1.6, 1.15, 5.3],
+    flight: 1.75,
+    offset: [-1.5, 0.3],
+  },
+  {
+    name: 'Set',
+    icon: '✋',
+    kind: 'set',
+    player: 0,
+    spot: [0.8, 2.25, 1.6],
+    flight: 1.75,
+    offset: [-1.3, 0.5],
+  },
+  {
+    name: 'Spike',
+    icon: '✊',
+    kind: 'spike',
+    player: 1,
+    spot: [2.65, 3.0, 1.35],
+    flight: 1.6,
+    offset: [0, 1.5],
+  },
+] as const;
+const SERVER = 6;
+/** Übrige Mitspieler stehen neben den Laufwegen und nicht vor der Kamera */
+const OTHERS = [
+  [2, -3.4, 2.2],
+  [3, 3.4, 5.6],
+  [4, -4, 7],
 ] as const;
 const TEXT = [
-  '{move} into the mint ring. Press {action} when told.',
-  '{move} under the ball. {action} sets it to your spiker.',
-  '{move} under the set. {jump}, then {action} into the gold zone.',
+  'The rival serves. {move} into the mint ring, then {action} when told.',
+  'Now you are the setter. {move} under the ball, {action} when told.',
+  'Now you are the spiker. {move} under the ball, {jump}, then {action}.',
 ];
 /** Mit der Maus läuft die Figur selbst, der Spieler achtet nur auf den Moment */
 const TEXT_AUTO = [
-  'Your player runs to the mint ring. {action} when told.',
-  'Your player runs under the ball. {action} sets it to your spiker.',
-  'Your player runs under the set. {jump}, then {action} into the gold zone.',
+  'The rival serves. Your player runs to the ball. {action} when told.',
+  'Now you are the setter. {action} when told.',
+  'Now you are the spiker. {jump}, then {action} when told.',
 ];
 /** Zielzone des Angriffs im Gegnerfeld */
 export const ZONE = { x: -2.4, z: -6, radius: 2.4 };
 const RING = 1.0;
+/** So viele Schritte fliegt der Ball weiter, bevor die nächste Karte ihn anhält */
+const RELAY = 16;
 const MISSES_BEFORE_DEMO = 5;
 
 export interface TutorialView {
@@ -36,11 +74,11 @@ export interface TutorialView {
   card: boolean;
 }
 
-type Phase = 'intro' | 'drill' | 'flight' | 'learned' | 'retry' | 'done';
+type Phase = 'intro' | 'drill' | 'relay' | 'flight' | 'learned' | 'retry' | 'done';
 
-/** Drei geführte Übungen. Ein Schritt zählt nur mit richtiger Aktion zur richtigen Zeit. */
+/** Drei geführte Schritte in einem Ballwechsel. Ein Schritt zählt nur mit richtiger Aktion zur richtigen Zeit. */
 export class Tutorial {
-  index: number;
+  index = 0;
   misses = 0;
   /** Figur läuft ohne Bewegungseingabe selbst in den Ring (Maus) */
   autoRun = false;
@@ -48,14 +86,13 @@ export class Tutorial {
   prompt: TutorialView['prompt'] = null;
   private wait = 0;
   private message = '';
-  private fed = false;
+  /** Ballposition beim letzten Kontakt: Ein neuer Versuch beginnt genau dort */
+  private from = [0, 0, 0];
+  private tossed = false;
   constructor(
     private m: Match,
     private timeScale: TimeScale,
-    start = 0,
-    private progress: (step: number) => void = () => {},
   ) {
-    this.index = start >= 0 && start < STEPS.length ? Math.floor(start) : 0;
     m.practice = m.guided = m.control.fixed = true;
     m.assist = 2.2;
     m.guaranteeSpike = true;
@@ -63,8 +100,12 @@ export class Tutorial {
     m.events.on('contact', (e) => {
       if (this.phase !== 'drill' || e.playerId !== m.control.playerId) return;
       if (e.kind !== STEPS[this.index].kind) return;
-      if (this.demo) return;
-      if (e.kind === 'spike') this.to('flight', 0);
+      if (this.demo) {
+        // Vorführung beendet: ab jetzt mit Hilfe selbst spielen
+        this.misses++;
+        this.message = 'Your turn. The ring walk is helped.';
+        this.to('retry', 90);
+      } else if (e.kind === 'spike') this.to('flight', 0);
       else this.learned();
     });
     m.events.on('land', (e) => {
@@ -72,14 +113,16 @@ export class Tutorial {
       if (Math.hypot(e.x - ZONE.x, e.z - ZONE.z) <= ZONE.radius) this.learned();
       else this.miss('Almost! Land it in the gold zone.');
     });
+    this.place();
+    this.to('intro', 170);
   }
 
   get lesson() {
     return this.phase === 'done' ? 'done' : STEPS[this.index].name;
   }
-  /** Während Karten steht die Simulation still */
+  /** Während Karten steht die Simulation still. Nach Annahme und Zuspiel fliegt der Ball sichtbar weiter. */
   get hold() {
-    return this.phase !== 'drill' && this.phase !== 'flight';
+    return !['drill', 'relay', 'flight'].includes(this.phase);
   }
   get done() {
     return this.phase === 'done';
@@ -95,9 +138,10 @@ export class Tutorial {
   get view(): TutorialView {
     const step = STEPS[this.index];
     const n = `${this.index + 1}/3 · ${step.icon} ${step.name}`;
-    const card = this.phase === 'intro' || this.phase === 'learned' || this.phase === 'retry';
+    const card = this.hold;
     if (this.phase === 'learned')
-      return { title: `✔ ${step.name} learned`, text: step.icon, prompt: null, card };
+      return { title: '✔ Point!', text: 'Receive, set, spike. That is a rally.', prompt: null, card };
+    if (this.phase === 'relay') return { title: this.message, text: 'Nice!', prompt: null, card };
     if (this.phase === 'retry') return { title: n, text: this.message, prompt: null, card };
     let text: string = (this.autoRun ? TEXT_AUTO : TEXT)[this.index];
     if (this.demo) text = 'Watch once. Then it is your turn.';
@@ -111,8 +155,10 @@ export class Tutorial {
     this.prompt = null;
   }
   private learned() {
-    this.to('learned', 90);
     this.misses = 0;
+    if (this.index === STEPS.length - 1) return this.to('learned', 120);
+    this.message = `✔ ${STEPS[this.index].name}`;
+    this.to('relay', RELAY);
   }
   private miss(message: string) {
     this.misses++;
@@ -120,39 +166,79 @@ export class Tutorial {
     this.to('retry', 75);
   }
 
-  private feed() {
+  /** Aufstellung vor dem Aufschlag des Gegners */
+  private place() {
     const m = this.m;
-    const step = STEPS[this.index];
     m.rules.serverIndex = [0, 0];
+    m.rules.serving = 1;
     startServe(m);
     m.phase = 'rally';
-    const id = step.player;
-    m.control.playerId = id;
-    m.events.emit('switch', { playerId: id });
-    const z = [5.4, 2, 1.35][this.index],
-      x = [-1.6, 0.8, 2.65][this.index];
+    for (const { player, spot, offset } of STEPS)
+      Object.assign(m.player(player), { x: spot[0] + offset[0], z: spot[2] + offset[1] });
+    for (const [id, x, z] of OTHERS) Object.assign(m.player(id), { x, z });
+    this.tossed = false;
+    this.select();
+  }
+
+  private select() {
+    const m = this.m;
+    const { player, spot } = STEPS[this.index];
+    const old = m.player(m.control.playerId);
+    old.moveX = old.moveZ = 0;
+    m.control.playerId = player;
+    m.guideSpot = { x: spot[0], z: spot[2] };
+    m.events.emit('switch', { playerId: player });
+  }
+
+  /** Ball fliegt von seiner jetzigen Position zum Treffpunkt des aktuellen Schritts */
+  private send() {
+    const m = this.m;
+    const { spot, flight } = STEPS[this.index];
+    m.phase = 'rally';
     m.touches.reset(0);
     if (this.index > 0) m.touches.register(0, 5);
     if (this.index > 1) m.touches.register(0, 0);
     m.lastShot = {
       kind: this.index === 0 ? 'serve' : this.index === 1 ? 'bump' : 'set',
       team: this.index === 0 ? 1 : 0,
-      playerId: [6, 5, 0][this.index],
+      playerId: [SERVER, 5, 0][this.index],
       incoming: null,
     };
-    Object.assign(m.ball, { x, y: 4.7, z: this.index === 0 ? -3 : z });
-    m.launch(0, 3, this.index === 0 ? 6.7 : 0);
+    const b = m.ball;
+    this.from = [b.x, b.y, b.z];
+    m.launch(...solveVelocity(b.x, b.y, b.z, spot[0], spot[1], spot[2], flight));
     m.refresh();
-    const spot = m.pred.descendTo(step.height, 1);
-    m.guideSpot = { x: spot?.x ?? x, z: spot?.z ?? z };
-    const me = m.player(id);
-    Object.assign(me, { x: m.guideSpot.x + step.offset[0], z: m.guideSpot.z + step.offset[1] });
-    // Mitspieler räumen die Übungsfläche, damit nie zwei Figuren aufeinander stehen
-    for (const p of m.teamPlayers(0)) {
-      if (p === me) continue;
-      const near = [me, m.guideSpot].some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 1.8);
-      if (near) p.x = m.guideSpot.x > 0 ? m.guideSpot.x - 3.2 : m.guideSpot.x + 3.2;
+  }
+
+  /** Neuer Versuch ab dem letzten Kontakt, nicht ab dem Aufschlag */
+  private again() {
+    const m = this.m;
+    if (this.index === 0) return this.place();
+    const { player, spot, offset } = STEPS[this.index];
+    const p = m.player(player);
+    Object.assign(p, { x: spot[0] + offset[0], y: 0, z: spot[2] + offset[1], vx: 0, vy: 0, vz: 0 });
+    Object.assign(p, { moveX: 0, moveZ: 0, stun: 0, whiff: 0, animLock: 0 });
+    setAnim(p, 'idle');
+    Object.assign(m.ball, { x: this.from[0], y: this.from[1], z: this.from[2] });
+    this.send();
+  }
+
+  /** Der Gegner wirft den Ball an und schlägt ihn. Liefert true, solange er noch nicht unterwegs ist. */
+  private serving() {
+    const m = this.m;
+    const server = m.player(SERVER);
+    if (this.index > 0 || m.lastShot) return false;
+    if (!this.tossed) {
+      this.tossed = true;
+      setAnim(server, 'serveHold');
+      m.launch(0, 5.4, 0.3);
+      m.refresh();
+    } else if (m.ball.vy < 0 && m.ball.y < 2.6) {
+      setAnim(server, 'serve', 24);
+      this.send();
+      return false;
     }
+    return true;
   }
 
   private inRing() {
@@ -172,7 +258,7 @@ export class Tutorial {
     const m = this.m;
     const p = m.player(m.control.playerId);
     if (this.index !== 2 || p.y > 0 || !this.inRing()) return false;
-    const spot = m.pred.descendTo(STEPS[2].height, 1);
+    const spot = m.pred.descendTo(STEPS[2].spot[1], 1);
     if (!spot) return false;
     const apex = (jumpVelocity(p.stats, m.abilities.jumpMul(0)) * 60) / BALANCE.ball.gravity;
     const left = m.pred.startTick + spot.i - m.tick;
@@ -185,26 +271,27 @@ export class Tutorial {
     if (this.phase === 'done') return [];
     if (this.hold) {
       this.timeScale.remove('tutorial');
-      // Die Anweisung steht, bevor sich der Ball bewegt
-      if (this.phase === 'intro' && !this.fed) {
-        this.feed();
-        this.fed = true;
-      }
       if (--this.wait > 0) return [];
       if (this.phase === 'learned') {
-        if (++this.index === STEPS.length) {
-          this.index = STEPS.length - 1;
-          this.to('done', 0);
-          this.progress(STEPS.length);
-          return [];
-        }
-        this.progress(this.index);
-        this.fed = false;
-        this.to('intro', 90);
+        this.to('done', 0);
         return [];
       }
-      if (this.phase === 'retry') this.feed();
+      if (this.phase === 'retry') this.again();
       this.to('drill', 0);
+      return [];
+    }
+    if (this.phase === 'relay') {
+      // Derselbe Ball fliegt weiter zum nächsten Spieler, kurz danach erklärt die Karte dessen Aufgabe
+      if (this.wait === RELAY) {
+        this.index++;
+        this.select();
+        this.send();
+      }
+      if (--this.wait <= 0) this.to('intro', 110);
+      return [];
+    }
+    if (this.serving()) {
+      this.timeScale.remove('tutorial');
       return [];
     }
     if (this.phase === 'flight') {
@@ -214,7 +301,7 @@ export class Tutorial {
     if (m.phase !== 'rally') {
       if (this.demo) {
         this.misses++;
-        this.feed();
+        this.again();
       } else this.miss(this.inRing() ? 'Almost! Press when told.' : 'Almost! Move into the ring first ➜');
       return [];
     }
@@ -254,12 +341,6 @@ export class Tutorial {
     if (this.demo) {
       if (jump) out.push({ type: 'jump', playerId: id });
       if (hit && !p.pending) out.push({ type: 'action', playerId: id, phase: 'press', aim: ZONE });
-      if (p.pending) {
-        // Vorführung beendet: ab jetzt mit Hilfe selbst spielen
-        this.misses++;
-        this.message = 'Your turn. The ring walk is helped.';
-        this.to('retry', 90);
-      }
     }
     return out;
   }
