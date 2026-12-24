@@ -3,8 +3,68 @@ import type { Expression } from './Faces';
 import type { PoseStyle } from './cinematics/presets/types';
 import { auraPose, base, both, crouch, legs, type Pose } from './Pose';
 
-/** Schnell raus, kurz überschwingen: lässt Schläge knallen */
-const snapOut = (x: number): number => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2;
+type Key = [t: number, pose: Partial<Pose>];
+
+const SPIKE: Key[] = [
+  [
+    0,
+    {
+      aRx: -3.05,
+      aRz: -0.18,
+      fR: -0.08,
+      aLx: -1.5,
+      aLz: 0.3,
+      fL: -0.9,
+      spine: 0.05,
+      twist: -0.05,
+      head: -0.2,
+    },
+  ],
+  [
+    0.09,
+    { aRx: -1.5, aRz: 0.12, fR: -0.2, aLx: -0.6, aLz: 0.35, fL: -1.5, spine: 0.36, twist: -0.35, head: 0 },
+  ],
+  [
+    0.22,
+    { aRx: -0.35, aRz: 0.38, fR: -0.55, aLx: -0.45, aLz: 0.3, fL: -1.2, spine: 0.45, twist: -0.45, head: 0 },
+  ],
+];
+const SERVE: Key[] = [
+  [0, { aRx: -2.75, aRz: -0.15, fR: -0.08, aLx: -1.2, aLz: 0.25, fL: -0.5, spine: 0, twist: 0, head: -0.2 }],
+  [
+    0.14,
+    {
+      aRx: -1.5,
+      aRz: 0.08,
+      fR: -0.15,
+      aLx: -0.35,
+      aLz: 0.25,
+      fL: -0.8,
+      spine: 0.28,
+      twist: -0.28,
+      head: -0.05,
+    },
+  ],
+  [
+    0.36,
+    { aRx: -0.6, aRz: 0.22, fR: -0.5, aLx: -0.2, aLz: 0.2, fL: -0.5, spine: 0.3, twist: -0.3, head: -0.05 },
+  ],
+];
+
+/** Weich zwischen Schlüsselposen überblenden. strength dämpft den Durchschwung bei Lobs */
+function keyframes(p: Pose, t: number, keys: Key[], strength: number): void {
+  let i = 1;
+  while (i < keys.length - 1 && keys[i][0] < t) i++;
+  const [t0, from] = keys[i - 1];
+  const [t1, to] = keys[i];
+  const u = Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+  const s = u * u * (3 - 2 * u);
+  for (const k of Object.keys(from) as (keyof Pose)[]) {
+    const start = keys[0][1][k] ?? 0;
+    const now = (from[k] ?? 0) + ((to[k] ?? 0) - (from[k] ?? 0)) * s;
+    p[k] = start + (now - start) * (0.45 + 0.55 * strength);
+  }
+}
 
 export interface AnimContext {
   time: number;
@@ -59,20 +119,20 @@ export function poseFor(a: Actor, c: AnimContext): { pose: Pose; face: Expressio
       break;
     }
     case 'jump': {
-      // Bogenspannung: Schlagarm weit hinten, Gegenarm zeigt auf den Ball
+      // Absprung: beide Arme schwingen hoch. Oben: Bogenspannung, Ellbogen hoch, Hand hinter dem Kopf
       face = 'determined';
-      const up = 0.72 + 0.31 * Math.tanh(a.vy + 1.45);
-      p.aRx = -3.05;
-      p.aRz = -0.8 * up;
-      p.fR = -2.05 * up;
-      p.aLx = -2.75;
-      p.aLz = 0.12;
-      p.fL = -0.12;
-      p.spine = -0.45 * up;
-      p.twist = 0.75 * up;
-      p.head = -0.18;
-      legs(p, 0.6 * up, 1.95 * up, 0.3 * up, 1.6 * up);
-      p.lz = 0.1;
+      const k = Math.max(0, Math.min(1, (2.6 - a.vy) / 2.6));
+      p.aRx = -2.3 - 0.5 * k;
+      p.aRz = -0.2 - 0.85 * k;
+      p.fR = -0.4 - 1.7 * k;
+      p.aLx = -2.2 - 0.45 * k;
+      p.aLz = 0.15;
+      p.fL = -0.35 + 0.2 * k;
+      p.spine = -0.08 - 0.28 * k;
+      p.twist = 0.1 + 0.55 * k;
+      p.head = -0.22;
+      legs(p, 0.15 + 0.2 * k, 0.5 + 0.9 * k, 0.05 + 0.1 * k, 0.4 + 0.75 * k);
+      p.lz = 0.09;
       break;
     }
     case 'block':
@@ -84,20 +144,13 @@ export function poseFor(a: Actor, c: AnimContext): { pose: Pose; face: Expressio
       p.lz = 0.12;
       break;
     case 'spike': {
+      // Beginnt im Treffmoment: Arm gestreckt, dann quer zur Gegenhüfte ausschwingen
       face = 'serious';
-      const swing = a.swing ?? 1;
-      const s = snapOut(Math.min(1, t / (0.2 - 0.08 * swing)));
-      p.aRx = -3.1 + s * (1.15 + swing * 1.55);
-      p.aRz = -0.75 + s * 0.95;
-      p.fR = -0.36 * (1 - s) - 0.38 * s * swing;
-      p.aLx = -2.75 + s * 3.35;
-      p.aLz = 0.15 + s * 0.45;
-      p.fL = -0.15 - s * 1.5;
-      p.spine = -0.2 + s * 0.85 * swing;
-      p.twist = 0.32 - s * 0.99 * swing;
-      p.head = -0.2 + s * 0.15;
-      if (a.y > 0) legs(p, 0.6 - s * 1.45, 1.95 - s * 1.35, 0.3 - s * 0.9, 1.6 - s * 1.05);
-      else crouch(p, 0.5, 0.2);
+      keyframes(p, t, SPIKE, a.swing ?? 1);
+      if (a.y > 0) {
+        const s = Math.min(1, t / 0.3);
+        legs(p, 0.35 - s * 0.85, 1.1 - s * 0.7, 0.15 - s * 0.55, 0.9 - s * 0.55);
+      } else crouch(p, 0.45, 0.2);
       break;
     }
     case 'bump':
@@ -141,21 +194,12 @@ export function poseFor(a: Actor, c: AnimContext): { pose: Pose; face: Expressio
       p.spine = 0.2;
       p.head = -0.12;
       break;
-    case 'serve': {
-      const s = snapOut(Math.min(1, t / 0.11));
+    case 'serve':
       face = 'serious';
-      p.aRx = -3.3 + s * 2.9;
-      p.aRz = -0.6 + s * 0.75;
-      p.fR = Math.min(0, -1.8 * (1 - s));
-      p.aLx = -2 + s * 2.4;
-      p.aLz = 0.2 + s * 0.35;
-      p.fL = -s * 1.4;
-      p.twist = 0.7 - s * 1.25;
-      p.spine = -0.38 + s * 0.88;
-      legs(p, -0.55, 0.45, 0.4, 0.75);
+      keyframes(p, t, SERVE, 1);
+      legs(p, -0.45, 0.4, 0.3, 0.55);
       p.lz = 0.1;
       break;
-    }
     case 'cheer': {
       const kind = c.id % 6;
       if (kind >= 3) {

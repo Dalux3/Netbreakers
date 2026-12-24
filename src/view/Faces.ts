@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { FACES, type FaceTraits } from './FaceTraits';
 import { canvasTexture } from './ToonMaterials';
 
 export type Expression =
@@ -55,8 +56,10 @@ export function faceTexture(kind: Expression, variant = 0): THREE.CanvasTexture 
   const key = kind + variant;
   let t = cache.get(key);
   if (t) return t;
+  const who = FACES[variant % FACES.length];
   t = canvasTexture(256, 192, (g) => {
     g.scale(2, 2);
+    beard(g, who);
     // Gesicht leicht vergrössert, damit der Blick auch aus der Distanz sitzt
     g.translate(64, 48);
     g.scale(1, 1.02);
@@ -79,14 +82,14 @@ export function faceTexture(kind: Expression, variant = 0): THREE.CanvasTexture 
         [0, 53],
       ]);
     const [height, tilt] = EYE[kind];
-    const h = height * 0.84,
+    const h = height * 0.84 * who.lid,
       drop = tilt * 0.52;
     g.lineJoin = 'round';
     g.lineCap = 'round';
     for (const s of [-1, 1]) {
-      const x = 64 + s * (24 + (variant % 3));
+      const x = 64 + s * 25;
       /** Spiegelt x: positive Werte zeigen nach aussen */
-      const o = (dx: number): number => x + s * dx;
+      const o = (dx: number): number => x + s * dx * who.wide;
       if (kind === 'joy') {
         line(g, 7, [
           [o(-14), 48],
@@ -120,7 +123,7 @@ export function faceTexture(kind: Expression, variant = 0): THREE.CanvasTexture 
         const small = kind === 'shocked';
         const iw = small ? 3 : 5;
         const mid = top + h / 2 + drop / 4;
-        g.fillStyle = ['#563620', '#334237', '#4b281d', '#20202b', '#70482d', '#403639'][variant];
+        g.fillStyle = who.eye;
         g.beginPath();
         g.arc(x, mid, iw, 0, Math.PI * 2);
         g.fill();
@@ -153,19 +156,11 @@ export function faceTexture(kind: Expression, variant = 0): THREE.CanvasTexture 
         [o(21), by - lift * 0.6 + 1],
         [o(9), by - lift * 0.6 - 3],
         [o(-14), by + lift * 0.5 - 1],
-        [o(-15), by + lift * 0.5 + 3 + (variant % 3)],
+        [o(-15), by + lift * 0.5 - 1 + 5 * who.brow],
         [o(8), by - lift * 0.55 + 2],
       ]);
     }
-    if (variant === 2 || variant === 4) {
-      g.fillStyle = 'rgba(97,48,27,.46)';
-      for (const side of [-1, 1])
-        for (let i = 0; i < 6; i++) {
-          g.beginPath();
-          g.arc(64 + side * (16 + 3.3 * i), 55 + Math.sin(i * 4) * 3, 1, 0, Math.PI * 2);
-          g.fill();
-        }
-    }
+    marks(g, who);
     poly(g, 'rgba(74,24,19,.42)', [
       [64, 49],
       [60, 60],
@@ -279,6 +274,78 @@ export function faceTexture(kind: Expression, variant = 0): THREE.CanvasTexture 
   });
   cache.set(key, t);
   return t;
+}
+
+function beard(g: CanvasRenderingContext2D, who: FaceTraits): void {
+  if (!who.beard) return;
+  const chin: Points = [
+    [34, 66],
+    [50, 70],
+    [64, 68],
+    [78, 70],
+    [94, 66],
+    [84, 92],
+    [64, 96],
+    [44, 92],
+  ];
+  if (who.beard === 'goatee')
+    poly(g, 'rgba(32,18,14,.8)', [
+      [56, 85],
+      [72, 85],
+      [68, 96],
+      [60, 96],
+    ]);
+  else poly(g, who.beard === 'full' ? 'rgba(38,22,16,.78)' : 'rgba(40,24,22,.24)', chin);
+}
+
+/** Wiedererkennungsmerkmale, über den Augen gezeichnet */
+function marks(g: CanvasRenderingContext2D, who: FaceTraits): void {
+  if (who.mark === 'freckles') {
+    g.fillStyle = 'rgba(97,48,27,.55)';
+    for (const side of [-1, 1])
+      for (let i = 0; i < 6; i++) {
+        g.beginPath();
+        g.arc(64 + side * (16 + 3.3 * i), 56 + Math.sin(i * 4) * 3, 1.2, 0, Math.PI * 2);
+        g.fill();
+      }
+  } else if (who.mark === 'scar') {
+    line(g, 2.5, [
+      [92, 17],
+      [86, 33],
+    ]);
+    line(g, 1.5, [
+      [85, 23],
+      [94, 27],
+    ]);
+  } else if (who.mark === 'plaster') {
+    poly(g, '#f3e6c4', [
+      [28, 55],
+      [50, 58],
+      [49, 66],
+      [27, 63],
+    ]);
+  } else if (who.mark === 'paint') {
+    for (const side of [-1, 1])
+      poly(g, '#e8402f', [
+        [64 + side * 18, 55],
+        [64 + side * 44, 53],
+        [64 + side * 42, 58],
+        [64 + side * 20, 60],
+      ]);
+  } else if (who.mark === 'glasses') {
+    for (const side of [-1, 1])
+      line(g, 3, [
+        [64 + side * 8, 32],
+        [64 + side * 44, 30],
+        [64 + side * 41, 53],
+        [64 + side * 12, 54],
+        [64 + side * 8, 32],
+      ]);
+    line(g, 3, [
+      [56, 36],
+      [72, 36],
+    ]);
+  }
 }
 
 export function numberTexture(num: number, color: string, badge?: string): THREE.CanvasTexture {

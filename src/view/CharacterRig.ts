@@ -1,11 +1,12 @@
 import { required } from '../core/required';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { HAIR_STYLES } from '../data/characters';
+import { HAIR_STYLES, NAMES } from '../data/characters';
 import { loft } from './body/loft';
 import {
   bandGeometry,
   capGeometry,
+  facetGeometry,
   muscleGeometry,
   muscleTexture,
   SHAPES,
@@ -14,6 +15,7 @@ import {
   type Muscle,
 } from './body/muscles';
 import { faceTexture, numberTexture, type Expression } from './Faces';
+import { FACES } from './FaceTraits';
 import { rimToon } from './ToonMaterials';
 
 export interface Look {
@@ -78,16 +80,19 @@ export class Rig {
       (n, c) => (n * 31 + c.charCodeAt(0)) >>> 0,
       0,
     );
-    this.faceType = seed % 6;
+    // Namen geben jedem ein eigenes Gesicht; aufeinanderfolgende Namen wiederholen sich nie
+    const named = NAMES.indexOf(look.identity ?? '');
+    this.faceType = (named >= 0 ? named : seed) % FACES.length;
+    const traits = FACES[this.faceType];
     const hair =
       (
         {
-          '#6b2f7d': '#542c25',
-          '#2f4a8f': '#211d1c',
-          '#2f7d5a': '#35291c',
-          '#b8402e': '#843f29',
-          '#dfe3e8': '#84654b',
-          '#f2d36b': '#b38a52',
+          '#6b2f7d': '#6e2a3c',
+          '#2f4a8f': '#1d2a45',
+          '#2f7d5a': '#34463a',
+          '#b8402e': '#a8432a',
+          '#dfe3e8': '#c9c4ba',
+          '#f2d36b': '#d9b45f',
         } as Record<string, string>
       )[look.hairColor] ?? look.hairColor;
     const joint = (name: JointName, parent: THREE.Object3D, x: number, y: number, z = 0): THREE.Object3D => {
@@ -114,16 +119,19 @@ export class Rig {
     const neck = joint('neck', spine, 0, 0.6);
     part(neck, 'neck', look.skin, bulk);
     neck.scale.set(0.87 + 0.026 * (seed % 4), 0.92 + 0.018 * (seed % 3), 0.93);
-    part(neck, 'head', look.skin);
+    const head = part(neck, 'head', look.skin);
+    head.scale.set(traits.width, traits.length, 1);
     for (const sign of [-1, 1]) {
       const ear = part(neck, 'head', look.skin);
       ear.scale.set(0.17, 0.27, 0.18);
       ear.position.set(sign * 0.133, 0.125, -0.008);
       ear.rotation.z = -sign * 0.14;
     }
-    const nose = part(neck, 'head', look.skin);
-    nose.scale.set(0.105, 0.145, 0.095);
-    nose.position.set(0, 0.121, 0.142);
+    // Keil statt Knubbel: kantiger Nasenrücken
+    const nose = part(neck, 'tip', look.skin);
+    nose.scale.set(0.034 * traits.nose, 0.066, 0.042 * traits.nose);
+    nose.position.set(0, 0.138, 0.144 * 1.01);
+    nose.rotation.x = -0.16;
     if (look.hair !== 'mohawk') part(neck, 'cap', hair);
     if (look.hair === 'headband') part(neck, 'band', look.trim);
     for (const h of HAIR_STYLES[look.hair].boxes) {
@@ -189,6 +197,7 @@ export class Rig {
       new THREE.MeshBasicMaterial({ map: faceTexture('neutral', this.faceType), transparent: true }),
     );
     this.face.position.set(0, EYE.y, EYE.z);
+    this.face.scale.set(traits.width, traits.length, 1);
     neck.add(this.face);
     const back = loft(SHAPES.torso, 12, 10, {
       arc: [Math.PI - 0.8, Math.PI + 0.8],
@@ -220,7 +229,8 @@ const gold = new THREE.Color(1, 0.62, 0.06),
   ember = new THREE.Color(2, 0.2, 0.01);
 const HAIR = { cap: capGeometry, band: bandGeometry, tuft: tuftGeometry, tip: tipGeometry };
 const isHair = (k: Kind): k is keyof typeof HAIR => k in HAIR;
-const geometryFor = (k: Kind): THREE.BufferGeometry => (isHair(k) ? HAIR[k] : muscleGeometry(k));
+const geometryFor = (k: Kind): THREE.BufferGeometry => (isHair(k) ? HAIR[k] : facetGeometry(k));
+const hullFor = (k: Kind): THREE.BufferGeometry => (isHair(k) ? HAIR[k] : muscleGeometry(k));
 /** Skalierte Einzelstücke brauchen eine skalierte Kontur */
 const scaled = (k: Kind): boolean => k === 'tuft' || k === 'tip';
 
@@ -254,8 +264,8 @@ export class CharacterBatch {
     const bodyInk = inkMaterial(OUTLINE);
     this.layers = kinds.map((kind) => {
       const parts = rigs.flatMap((r) => r.parts.filter((p) => p.kind === kind));
-      const make = (mat: THREE.Material): THREE.InstancedMesh => {
-        const mesh = new THREE.InstancedMesh(geometryFor(kind), mat, parts.length);
+      const make = (mat: THREE.Material, geo = geometryFor(kind)): THREE.InstancedMesh => {
+        const mesh = new THREE.InstancedMesh(geo, mat, parts.length);
         mesh.frustumCulled = false;
         return mesh;
       };
@@ -265,7 +275,7 @@ export class CharacterBatch {
           ? null
           : muscleTexture(kind);
       const body = make(mat);
-      const hull = make(scaled(kind) ? hairInk : bodyInk);
+      const hull = make(scaled(kind) ? hairInk : bodyInk, hullFor(kind));
       parts.forEach((p, i) => body.setColorAt(i, p.color));
       this.group.add(body);
       this.outline.add(hull);

@@ -54,7 +54,7 @@ try {
     }, reason);
     if (process.argv.includes('--video') && scenario !== 'portrait') {
       await p.waitForTimeout(270);
-      for (let frame = 0; frame < 85; frame++) {
+      for (let frame = 0; frame < 210; frame++) {
         await p.evaluate((frame) => {
           const v = window.__debug.app.session.view;
           if (frame === 0) v.replay.t = 0;
@@ -64,10 +64,10 @@ try {
       }
     }
     for (const [t, name] of [
-      [0.26, 'rise'],
-      [1.2, 'impact'],
-      [1.94, 'flight'],
-      [2.62, 'floor'],
+      [1, 'rise'],
+      [3.2, 'impact'],
+      [5, 'flight'],
+      [6.8, 'floor'],
     ]) {
       await p.evaluate((t) => {
         const s = window.__debug.app.session;

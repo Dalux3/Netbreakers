@@ -35,7 +35,7 @@ export interface ViewOptions {
   boss?: boolean;
 }
 
-const HISTORY = 230;
+const HISTORY = 270;
 
 /** Liest den Sim-Zustand und zeichnet ihn. Verändert die Simulation nie. */
 export class GameView {
@@ -144,7 +144,7 @@ export class GameView {
       const hit = this.impacts[e.team];
       if (!hit || e.reason === 'error' || hit.block !== (e.reason === 'block')) return;
       const flight = match.tick - hit.tick;
-      const frames = this.history.slice(-flight - 39);
+      const frames = this.history.slice(-flight - 91);
       const index = frames.length - flight;
       if (index < 1 || flight < 1) return;
       frames.push(capture(match));

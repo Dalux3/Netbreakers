@@ -34,6 +34,15 @@ export function buildArena(id: string, density: number, colors?: string[], stage
       const h = 0.25 + r * 0.55;
       for (const s of [-1, 1]) b.box(color, 0.85, h, 23, s * (9.3 + r * 0.85), h / 2, -2.5);
       b.box(color, 19, h, 0.85, 0, h / 2, -14.2 - r * 0.85);
+      // Sitzkanten und Treppenaufgänge brechen die glatten Blöcke auf
+      for (const s of [-1, 1]) b.box('#555f6b', 0.1, 0.07, 23, s * (8.9 + r * 0.85), h + 0.02, -2.5);
+      b.box('#555f6b', 19, 0.07, 0.1, 0, h + 0.02, -13.8 - r * 0.85);
+      for (const x of [-4.6, 4.6]) b.box('#555f6b', 0.6, 0.12, 0.85, x, h + 0.02, -14.2 - r * 0.85);
+    }
+    // Geländer vor der ersten Reihe
+    for (const s of [-1, 1]) {
+      b.box('#555f6b', 0.07, 0.07, 23, s * 8.75, 0.82, -2.5);
+      for (let z = -13.5; z <= 8.5; z += 2.2) b.box('#555f6b', 0.07, 0.8, 0.07, s * 8.75, 0.42, z);
     }
   };
 
@@ -118,6 +127,21 @@ export function buildArena(id: string, density: number, colors?: string[], stage
       b.box(c, 2.2, 1.7, 0.08, -4.4 + i * 4.4, 3.4, -15.65),
     );
     b.box('#7c5b39', 6, 0.5, 0.8, -8, 0.25, -13);
+    // Stützen, Dachträger mit Streben und Sprossenwände
+    for (let x = -12; x <= 12; x += 4) b.box('#a8855a', 0.35, 9, 0.35, x, 4.5, -15.65);
+    for (let z = -15; z <= 15; z += 5) {
+      b.box('#39424e', 25, 0.14, 0.14, 0, 7.9, z);
+      for (let x = -11; x <= 11; x += 2)
+        b.add(
+          new THREE.BoxGeometry(0.08, 1.35, 0.08).rotateZ((x / 2) % 2 ? 0.82 : -0.82).translate(x, 8.35, z),
+          '#39424e',
+        );
+    }
+    for (const s of [-1, 1])
+      for (let z = -9.5; z <= 5.5; z += 5) {
+        for (const d of [-0.9, 0.9]) b.box('#8a6f4d', 0.12, 3.2, 0.1, s * 12.2, 1.9, z + d);
+        for (let y = 0.6; y <= 3.4; y += 0.28) b.box('#8a6f4d', 0.08, 0.06, 1.8, s * 12.15, y, z);
+      }
   } else if (def.id === 'city') {
     stands('#3b4759');
     b.box('#273142', 44, 14, 0.5, 0, 7, -19);
@@ -254,6 +278,21 @@ export function buildArena(id: string, density: number, colors?: string[], stage
         s.rotation.y = t * 0.1 + i;
       }),
     );
+  }
+  // Hinterland für Replays und Nahaufnahmen: Seitenwände und Rückwand mit Rängen und Lichtbändern.
+  // Die Spielkamera steht davor und sieht sie nie von aussen. Die Turnhalle hat eigene Wände.
+  if (['city', 'grand', 'finals'].includes(def.id)) {
+    for (const s of [-1, 1]) {
+      b.box('#2a2f45', 0.4, 15, 52, s * 17, 7.5, 6);
+      for (let z = -15; z <= 27; z += 6) {
+        b.box('#454c6b', 0.7, 15, 0.7, s * 16.7, 7.5, z);
+        b.box('#ffd9a0', 0.1, 1.1, 3.6, s * 16.7, 9.5, z + 3, 'basic');
+      }
+      for (const y of [4.6, 6.4, 12]) b.box('#8d99ae', 0.5, 0.22, 52, s * 16.6, y, 6);
+    }
+    b.box('#2a2f45', 34, 15, 0.4, 0, 7.5, 30);
+    for (let r = 0; r < 4; r++) b.box('#454c6b', 30, 0.5, 0.9, 0, 0.6 + r * 0.9, 25 + r * 1.1);
+    for (let x = -13.5; x <= 13.5; x += 4.5) b.box('#ffd9a0', 3, 1.1, 0.1, x, 9.5, 29.7, 'basic');
   }
   if (def.crowd && id !== 'beach') {
     const ribbon = canvasTexture(1024, 64, (g) => {

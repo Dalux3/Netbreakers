@@ -1,5 +1,13 @@
 # Changelog – SPIKE AWAKENING
 
+## 24.12.2026 · Figuren, Schlag, Replay, Hallen
+
+- Figuren: kantige, facettierte Körper, Kopf mit Kiefer, Wangenknochen und Augenhöhlen, Keilnase, glattere Arme.
+- Unterscheidbarkeit: zwölf Gesichter (Form, Augen, Brauen, Bart, Brille, Narbe, Bemalung), deutlichere Haarfarben, keine doppelte Frisur im Team.
+- Schlag und Aufschlag: Ausholen, Streckung im Treffmoment, Durchschwung zur Gegenhüfte.
+- Replay: 7 s statt 2,85 s. Fehler behoben: die Punktpause hat das Replay nach gut einer Sekunde abgeschnitten.
+- Hintergrund: kantiges Publikum, Geländer und Treppen, Dachträger und Sprossenwände, Seiten- und Rückwände in den grossen Hallen.
+
 ## 23.12.2026 · Einsteigerfreundlichkeit (UX-Runde)
 
 - Tutorial neu: drei geführte Übungen in Zeitlupe. Ein Schritt zählt nur mit richtiger Aktion zur richtigen Zeit; der Angriff muss in der Goldzone landen. Nach fünf Fehlern eine Vorführung, danach Hilfe beim Laufen. Karten zwischen den Schritten, kein Punktestand, Fortschritt wird gespeichert, Abschlussbildschirm mit Schwierigkeitswahl.

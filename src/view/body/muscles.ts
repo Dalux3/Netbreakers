@@ -63,6 +63,20 @@ export function muscleTexture(kind: Muscle): THREE.Texture | null {
   return t;
 }
 
+const facets = new Map<Muscle, THREE.BufferGeometry>();
+
+/** Kantige Variante für die sichtbare Fläche. Die Kontur braucht die glatten Normalen */
+export function facetGeometry(kind: Muscle): THREE.BufferGeometry {
+  let g = facets.get(kind);
+  if (!g) {
+    const flat = muscleGeometry(kind).toNonIndexed();
+    flat.computeVertexNormals();
+    g = share(flat);
+    facets.set(kind, g);
+  }
+  return g;
+}
+
 /** Haarschale am Schädel mit gezacktem Haaransatz (vorne hoch, hinten tief) */
 export const capGeometry = share(
   loft(SHAPES.head, 28, 10, {

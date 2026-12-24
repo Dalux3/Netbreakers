@@ -1,3 +1,4 @@
+import { HAIR_IDS } from '../data/characters';
 import type { Match } from '../sim/Match';
 import type { Look } from './CharacterRig';
 
@@ -12,6 +13,14 @@ export interface Kit {
 
 /** Aussehen aller 12 Figuren */
 export function looksFor(m: Match, kits: [Kit, Kit]): Look[] {
+  // Keine zwei Mitspieler mit gleicher Frisur: doppelte bekommen die nächste freie
+  const taken = [new Set<string>(), new Set<string>()];
+  const hairs = m.players.map((p) => {
+    const own = kits[p.team].hair && p.id === m.hero ? (kits[p.team].hair as string) : p.hair;
+    const free = [own, ...HAIR_IDS].find((h) => !taken[p.team].has(h)) ?? own;
+    taken[p.team].add(free);
+    return free;
+  });
   return m.players.map((p) => {
     const kit = kits[p.team];
     return {
@@ -20,7 +29,7 @@ export function looksFor(m: Match, kits: [Kit, Kit]): Look[] {
       shoe: kit.shoe,
       badge: kit.badge,
       skin: p.skin,
-      hair: kit.hair && p.id === m.hero ? kit.hair : p.hair,
+      hair: hairs[p.id],
       hairColor: p.hairColor,
       jersey: p.id === m.libero ? '#f04168' : kit.primary,
       trim: kit.secondary,

@@ -10,18 +10,21 @@ export interface Impact {
   block: boolean;
 }
 
-export const DURATION = 2.85;
-export const CONTACT = 1.2;
-const CUT = 1.58;
+export const DURATION = 7;
+export const CONTACT = 3.2;
+const SLOW = 2;
+const CUT = 4.2;
+const LANDED = 6.2;
 
 /** Die Uhr läuft in Sekunden, der Mitschnitt in 60-Hz-Schritten. */
 export function replayIndex(t: number, hit: number, end: number): number {
-  const before = Math.min(5, hit * 0.25);
-  const after = Math.min(4, (end - hit) * 0.25);
-  if (t < 0.7) return ((hit - before) * Math.max(0, t)) / 0.7;
-  if (t < CONTACT) return hit - (before * (CONTACT - t)) / (CONTACT - 0.7);
+  // Anlauf fast in Echtzeit, die letzten Schritte vor und nach dem Kontakt in Zeitlupe
+  const before = Math.min(12, hit * 0.3);
+  const after = Math.min(8, (end - hit) * 0.35);
+  if (t < SLOW) return ((hit - before) * Math.max(0, t)) / SLOW;
+  if (t < CONTACT) return hit - (before * (CONTACT - t)) / (CONTACT - SLOW);
   if (t < CUT) return hit + (after * (t - CONTACT)) / (CUT - CONTACT);
-  return hit + after + (end - hit - after) * Math.min(1, (t - CUT) / 1.04);
+  return hit + after + (end - hit - after) * Math.min(1, (t - CUT) / (LANDED - CUT));
 }
 
 export interface Clip {

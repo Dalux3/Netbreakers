@@ -1,3 +1,4 @@
+import { DURATION } from '../view/Replay';
 import { button, h } from '../ui/dom';
 import { Report } from './Report';
 import { observeMatch } from './MatchAnalysis';
@@ -373,7 +374,9 @@ export class Session {
     if (
       !this.paused &&
       (this.match.phase === 'point' || this.match.phase === 'setEnd') &&
-      (this.deadTime += dt) >= (this.replayIn > 0 || this.view.replaying ? 2.39 : 1.2)
+      (this.deadTime += dt) >= 1.2 &&
+      this.replayIn <= 0 &&
+      !this.view.replaying
     )
       this.nextPoint();
     if (this.view.replaying) {
@@ -382,7 +385,7 @@ export class Session {
     }
     if (this.replayIn > 0 && !this.view.cinematics.busy && !this.paused && (this.replayIn -= dt) <= 0) {
       this.hud?.root.classList.add('replaying');
-      this.hud?.banner('REPLAY   /   TAP TO SKIP', 'replay', 3);
+      this.hud?.banner('REPLAY   /   TAP TO SKIP', 'replay', DURATION);
       this.view.startReplay(() => {
         this.hud?.root.classList.remove('replaying');
         this.hud?.banner('', '', 0.01);

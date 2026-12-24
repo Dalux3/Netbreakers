@@ -19,6 +19,12 @@ interface Fan {
   keen: number;
 }
 
+const facet = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
+  const flat = g.index ? g.toNonIndexed() : g;
+  flat.computeVertexNormals();
+  return flat;
+};
+
 /** Instanziertes Publikum: Oberkörper, Köpfe, Haare, hochgerissene Arme und Blitzlichter (§11) */
 export class Crowd {
   readonly group = new THREE.Group();
@@ -128,12 +134,20 @@ export class Crowd {
       this.group.add(m);
       return m;
     };
-    this.body = mesh(new THREE.CapsuleGeometry(0.19, 0.24, 2, 6).scale(1.15, 1, 0.8), SHIRTS, 0.65);
-    this.head = mesh(new THREE.SphereGeometry(0.15, 8, 5).translate(0, 0.45, 0), SKIN_COLORS, 0.8);
+    // Trapez-Oberkörper mit breiten Schultern, kantiger Kopf mit Kinn
+    const torso = new THREE.CylinderGeometry(0.24, 0.15, 0.52, 6).scale(1.12, 1, 0.7);
+    this.body = mesh(facet(torso), SHIRTS, 0.65);
+    this.head = mesh(
+      facet(new THREE.IcosahedronGeometry(0.145, 1).scale(0.92, 1.12, 0.95).translate(0, 0.45, 0)),
+      SKIN_COLORS,
+      0.8,
+    );
     this.hair = mesh(
-      new THREE.SphereGeometry(0.163, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.55)
-        .rotateX(-0.45)
-        .translate(0, 0.465, -0.01),
+      facet(
+        new THREE.SphereGeometry(0.16, 7, 3, 0, Math.PI * 2, 0, Math.PI * 0.55)
+          .rotateX(-0.45)
+          .translate(0, 0.49, -0.012),
+      ),
       HAIR_COLORS,
       0.8,
     );
