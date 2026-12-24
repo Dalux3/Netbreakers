@@ -31,6 +31,7 @@ export function touchControls(input: Input): HTMLElement {
   // Schwebender Joystick: er erscheint dort, wo der Daumen aufsetzt
   const zone = h('div', 'stick-zone');
   const start = (e: PointerEvent): void => {
+    if (e.pointerType === 'mouse') return;
     pointer = e.pointerId;
     input.touch = true;
     stick.setPointerCapture(e.pointerId);
@@ -38,6 +39,7 @@ export function touchControls(input: Input): HTMLElement {
   };
   stick.addEventListener('pointerdown', start);
   zone.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
     const x = document.body.classList.contains('lefty') ? innerWidth - e.clientX : e.clientX;
     stick.style.left = `${Math.max(0, x - stick.offsetWidth / 2)}px`;
     stick.style.top = `${Math.min(innerHeight - stick.offsetHeight, e.clientY - stick.offsetHeight / 2)}px`;
@@ -52,6 +54,8 @@ export function touchControls(input: Input): HTMLElement {
     const b = h('button', `touch ${cls}`, label);
     b.type = 'button';
     b.addEventListener('pointerdown', (e) => {
+      // Eine Maus blendet die Tasten aus, der Klick selbst zählt auf dem Spielfeld
+      if (e.pointerType === 'mouse') return;
       e.preventDefault();
       input.touch = true;
       b.setPointerCapture(e.pointerId);

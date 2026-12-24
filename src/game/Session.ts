@@ -385,6 +385,8 @@ export class Session {
     if (this.coach?.hold) return;
     if (this.duel) commands.push(...this.duel.commands(m));
     if (this.tutorial) {
+      const { input, save } = this.deps;
+      this.tutorial.autoRun = save.settings.controls === 'mouse' && !input.touch && !input.pad.active;
       commands = this.tutorial.update(commands);
       if (this.tutorial.done && this.finishIn < 0) this.finishIn = 0.01;
       if (this.tutorial.hold) return;
@@ -458,8 +460,11 @@ export class Session {
   private tutorialView() {
     const view = this.tutorial?.view;
     if (!view || this.tutorial?.done) return null;
-    const keys = controlNames(this.deps.input);
-    return { ...view, text: view.text.replace(/\{(\w+)\}/g, (_, k: keyof typeof keys) => keys[k]) };
+    const { input, save } = this.deps;
+    const keys = controlNames(input);
+    const mouse = save.settings.controls === 'mouse' && !input.touch && !input.pad.active;
+    const call = view.text.replace(/^TAP /, input.touch ? 'TAP ' : mouse ? '' : 'PRESS ');
+    return { ...view, text: call.replace(/\{(\w+)\}/g, (_, k: keyof typeof keys) => keys[k]) };
   }
 
   pause(): void {

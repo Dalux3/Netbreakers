@@ -41,26 +41,25 @@ export class Input {
 
   attach(target: HTMLElement, playing: () => boolean = () => true): void {
     // Handys zeigen schon vor der ersten Berührung HIT/JUMP statt Tastennamen
-    this.touch = matchMedia('(pointer: coarse)').matches;
-    // Geräte ganz ohne Maus bleiben bei den Touch-Tasten
-    const leaveTouch = (): void => {
-      if (matchMedia('(any-pointer: fine)').matches) this.touch = false;
-    };
+    this.touch = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+    // Danach zählt nur, was wirklich benutzt wird: Geräteabfragen melden auf manchen Laptops keine Maus
     const pointer = (e: PointerEvent): void => {
       if (e.pointerType === 'touch') {
         if (e.type === 'pointerdown') this.touch = true;
-      } else if (e.type === 'pointerdown' || e.movementX || e.movementY) leaveTouch();
+      } else if (e.pointerType === 'mouse' && (e.type === 'pointerdown' || e.movementX || e.movementY))
+        this.touch = false;
     };
     window.addEventListener('pointerdown', pointer, true);
     window.addEventListener('pointermove', pointer, true);
     window.addEventListener('keydown', (e) => {
+      // Bildschirmtastaturen melden keinen Tastencode
+      if (e.code) this.touch = false;
       const code = translate(this.bindings, e.code);
       // In Menüs bleiben Tab, Pfeiltasten und Leertaste beim Browser.
       if (!playing() && code !== 'Escape' && code !== 'KeyP') return;
       if (['Space', 'Tab', 'ShiftLeft', 'ShiftRight'].includes(code)) e.preventDefault();
       if (e.repeat) return;
       this.keys.add(code);
-      leaveTouch();
       if (code === 'Space') this.press('action');
       if (code.startsWith('Shift')) this.press('jump');
       if (code === 'KeyQ' || code === 'Tab') this.press('switch');

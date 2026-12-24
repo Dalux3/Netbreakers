@@ -17,6 +17,12 @@ const TEXT = [
   '{move} under the ball. {action} sets it to your spiker.',
   '{move} under the set. {jump}, then {action} into the gold zone.',
 ];
+/** Mit der Maus läuft die Figur selbst, der Spieler achtet nur auf den Moment */
+const TEXT_AUTO = [
+  'Your player runs to the mint ring. {action} when told.',
+  'Your player runs under the ball. {action} sets it to your spiker.',
+  'Your player runs under the set. {jump}, then {action} into the gold zone.',
+];
 /** Zielzone des Angriffs im Gegnerfeld */
 export const ZONE = { x: -2.4, z: -6, radius: 2.4 };
 const RING = 1.0;
@@ -36,6 +42,8 @@ type Phase = 'intro' | 'drill' | 'flight' | 'learned' | 'retry' | 'done';
 export class Tutorial {
   index: number;
   misses = 0;
+  /** Figur läuft ohne Bewegungseingabe selbst in den Ring (Maus) */
+  autoRun = false;
   phase: Phase = 'intro';
   prompt: TutorialView['prompt'] = null;
   private wait = 0;
@@ -91,7 +99,7 @@ export class Tutorial {
     if (this.phase === 'learned')
       return { title: `✔ ${step.name} learned`, text: step.icon, prompt: null, card };
     if (this.phase === 'retry') return { title: n, text: this.message, prompt: null, card };
-    let text = TEXT[this.index];
+    let text: string = (this.autoRun ? TEXT_AUTO : TEXT)[this.index];
     if (this.demo) text = 'Watch once. Then it is your turn.';
     else if (this.prompt) text = this.prompt === 'jump' ? 'TAP {jump} NOW' : 'TAP {action} NOW';
     return { title: n, text, prompt: this.prompt, card };
@@ -220,7 +228,7 @@ export class Tutorial {
     let moved = false;
     for (const c of this.demo ? [] : input) {
       if (c.type === 'move') {
-        moved = true;
+        moved ||= !!(c.dx || c.dz);
         out.push(c);
       } else if (c.type === 'jump' && this.index === 2 && p.y <= 0) {
         if (!jump) return (this.miss(this.inRing() ? 'Jump later.' : 'Move under the ball first ➜'), []);
@@ -231,7 +239,7 @@ export class Tutorial {
           this.miss(
             this.index < 2 && !this.inRing()
               ? 'Almost! Move into the ring first ➜'
-              : 'Too early. Wait for TAP NOW.',
+              : 'Too early. Wait for the signal.',
           );
           return [];
         }
@@ -239,7 +247,7 @@ export class Tutorial {
         out.push(this.index === 2 ? { ...c, aim: ZONE } : c);
       }
     }
-    if (this.demo || (this.assisted && !this.inRing()) || (this.assisted && !moved)) {
+    if (this.demo || (this.assisted && !this.inRing()) || ((this.assisted || this.autoRun) && !moved)) {
       const s = required(m.guideSpot, 'guideSpot');
       out.push({ type: 'move', playerId: id, ...steer(p, s.x, s.z) });
     }

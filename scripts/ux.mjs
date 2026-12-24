@@ -40,13 +40,14 @@ for (const [device, viewport, mobile] of [
   const context = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile });
   const page = await context.newPage();
   page.setDefaultTimeout(120000);
+  const touchOrClick = (target) => (mobile ? target.tap() : target.click());
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(server.resolvedUrls.local[0]);
   await page.locator('.warmup').waitFor({ state: 'detached' });
   const started = Date.now();
-  await page.getByRole('button', { name: 'Skip intro' }).click();
+  await touchOrClick(page.getByRole('button', { name: 'Skip intro' }));
   await page.waitForSelector('.coach-panel:not([hidden])');
   const state = () =>
     page.evaluate(() => ({
@@ -64,10 +65,15 @@ for (const [device, viewport, mobile] of [
   );
   await page.screenshot({ path: `smoke/ux/${device}-1-receive.png` });
 
+  // Handy: Tasten der Anzeige direkt bedienen, eine echte Tastatur würde sie ausblenden
+  const press = (jump) =>
+    mobile
+      ? page.evaluate((what) => window.__debug.app.input.press(what), jump ? 'jump' : 'action')
+      : page.keyboard.press(jump ? 'ShiftLeft' : 'Space');
   // Wahllos drücken: darf keine Übung bestehen
   const until = Date.now() + 20000;
   while (Date.now() < until) {
-    await page.keyboard.press(Math.random() < 0.7 ? 'Space' : 'ShiftLeft');
+    await press(Math.random() >= 0.7);
     await page.waitForTimeout(250 + Math.random() * 300);
   }
   const after = await state();
@@ -99,21 +105,29 @@ for (const [device, viewport, mobile] of [
       };
     });
     if (!s) break;
-    await hold('KeyD', s.dx > 0.25);
-    await hold('KeyA', s.dx < -0.25);
-    await hold('KeyS', s.dz > 0.25);
-    await hold('KeyW', s.dz < -0.25);
+    if (mobile)
+      await page.evaluate(
+        ([x, y]) => Object.assign(window.__debug.app.input, { stickX: x, stickY: y }),
+        [s.dx, -s.dz].map((d) => (Math.abs(d) > 0.25 ? Math.sign(d) : 0)),
+      );
+    else {
+      await hold('KeyD', s.dx > 0.25);
+      await hold('KeyA', s.dx < -0.25);
+      await hold('KeyS', s.dz > 0.25);
+      await hold('KeyW', s.dz < -0.25);
+    }
     if (s.prompt && s.prompt !== pressed) {
       if (!shots.has(s.prompt)) {
         shots.add(s.prompt);
         await page.screenshot({ path: `smoke/ux/${device}-3-prompt-${s.prompt}.png` });
       }
-      await page.keyboard.press(s.prompt === 'jump' ? 'ShiftLeft' : 'Space');
+      await press(s.prompt === 'jump');
     }
     pressed = s.prompt;
     await page.waitForTimeout(40);
   }
   for (const k of keys) await page.keyboard.up(k);
+  if (mobile) await page.evaluate(() => Object.assign(window.__debug.app.input, { stickX: 0, stickY: 0 }));
   const complete = await page.getByText('Tutorial complete!').isVisible();
   const seconds = Math.round((Date.now() - started) / 1000);
   check(device, 'Tutorial abgeschlossen', complete);
@@ -121,8 +135,8 @@ for (const [device, viewport, mobile] of [
   await page.screenshot({ path: `smoke/ux/${device}-4-complete.png` });
 
   // Erstes Match bis 5 Punkte
-  await page.getByRole('button', { name: 'Play first match' }).click();
-  await page.getByRole('button', { name: /^Normal/ }).click();
+  await touchOrClick(page.getByRole('button', { name: 'Play first match' }));
+  await touchOrClick(page.getByRole('button', { name: /^Normal/ }));
   await page.locator('.warmup').waitFor({ state: 'detached' });
   if (mobile) await page.locator('.hud .act').tap();
   await page.waitForTimeout(2500);

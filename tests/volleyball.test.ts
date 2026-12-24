@@ -220,6 +220,20 @@ describe('Einsteiger', () => {
     expect([t.done, t.misses]).toEqual([true, 0]);
     expect(m.rules.points).toEqual([0, 0]);
   });
+
+  it('Tutorial: mit der Maus läuft die Figur selbst, ohne sie nicht', () => {
+    for (const autoRun of [true, false]) {
+      const { t } = drill((t, m) => {
+        t.autoRun = autoRun;
+        const playerId = m.control.playerId;
+        const out: Command[] = [{ type: 'move', playerId, dx: 0, dz: 0 }];
+        if (t.view.prompt === 'jump') out.push({ type: 'jump', playerId });
+        if (t.view.prompt === 'hit') out.push({ type: 'action', playerId, phase: 'press' });
+        return out;
+      }, 700);
+      expect([t.index > 0 || t.done, t.misses > 0]).toEqual([autoRun, !autoRun]);
+    }
+  });
 });
 
 describe('Formation', () => {
