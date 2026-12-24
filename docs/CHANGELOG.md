@@ -1,5 +1,19 @@
 # Changelog – SPIKE AWAKENING
 
+## 24.12.2026 · Steuerung, Training, Shop, Umgebung
+
+- Steuerung: antippen = Pass, halten = zielen in Zeitlupe, nochmals schlagen = Smash. Maus ist voreingestellt und empfohlen, die Figur läuft dabei selbst. Touch-Tasten erscheinen nur bei echter Berührung.
+- Aufschlag: Haltedauer bestimmt Härte und Weite. Zu kurz geht ins Netz, zu lang ins Aus. Beide Zonen stehen auf der Kraftleiste.
+- Techniken: Aimed Smash, Soft Tip, Power Smash, Jump Serve und Float Serve als Tastenkombination, mit Vorführung und drei geführten Versuchen.
+- Kader: zwei Gesichter antippen tauscht, mit Undo. Auch die Auswechslung in der Pause läuft über Gesichter.
+- Gym: Spieler per Gesicht wählen. Aktive Übungen (Heben, Reagieren, Aufladen) geben +1 oder +2, der bezahlte Trainer +1 nach dem nächsten Match.
+- Shop im Hauptmenü: Spieler direkt kaufen, Kisten mit Laufband-Animation und sichtbaren Chancen, 3D-Vorschau für Spieler, Trikots, Frisuren, Auren und Bälle vor dem Kauf.
+- Rundgänge zeigen beim ersten Besuch auf die echten Knöpfe, später über «Show me how».
+- Replay: 5 s, Grossaufnahme mit Aura und Fokuslinien vor Schlag und Block, Netz sichtbar.
+- Umgebung: Strand mit Wellen, Booten, Inseln, Bar, Rettungsturm, Schirmen und Publikum. Requisiten und Rückseiten für alle Hallen.
+- `check-replay` sucht in mehreren Matches nach einem Blockpunkt und scheitert nicht mehr zufällig.
+- Behoben: Glatzen bei breiten Köpfen, Oberschenkel in der Hose, umbrechender Punktestand im Punkt-Banner.
+
 ## 24.12.2026 · Figuren, Schlag, Replay, Hallen
 
 - Figuren: kantige, facettierte Körper, Kopf mit Kiefer, Wangenknochen und Augenhöhlen, Keilnase, glattere Arme.

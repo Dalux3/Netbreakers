@@ -20,8 +20,9 @@ import { quickScreen } from '../ui/screens/QuickMatch';
 import { resultsScreen } from '../ui/screens/Results';
 import { settingsScreen } from '../ui/screens/Settings';
 import { teamScreen } from '../ui/screens/Team';
+import { technique } from '../data/techniques';
 import { howToScreen } from '../ui/screens/HowTo';
-import { detectQuality, isTouchDevice, Renderer, type Quality } from '../view/Renderer';
+import { detectQuality, Renderer, type Quality } from '../view/Renderer';
 import { finishDaily } from './Daily';
 import { matchGrowth } from './Roster';
 import { applyResult, finishTutorial } from './Career';
@@ -52,12 +53,9 @@ export class App {
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new Renderer(canvas);
     this.input.attach(canvas, () => this.inMatch && !this.session?.paused && !this.loading);
-    this.input.touch = isTouchDevice();
-    document.body.classList.toggle('touch', isTouchDevice());
-    window.addEventListener(
-      'pointerdown',
-      (e) => e.pointerType === 'touch' && document.body.classList.add('touch'),
-    );
+    // Handy-Tasten nur, solange wirklich mit Touch gespielt wird
+    this.input.onTouch = (on) => document.body.classList.toggle('touch', on);
+    document.body.classList.toggle('touch', this.input.touch);
     this.governor = new QualityGovernor(this);
     this.loop = new Loop(
       () => {
@@ -148,6 +146,7 @@ export class App {
     document.body.classList.toggle('lefty', s.lefty);
     document.body.classList.toggle('bigtext', s.bigText);
     this.input.bindings = s.keys;
+    this.input.scheme = s.controls;
     audio.setVolumes(s.music, s.sfx, s.crowd);
     if (s.quality === 'auto' && !this.governor.touched) this.governor.level = detectQuality();
     if (this.renderer.quality !== this.quality() || !this.session) this.renderer.setQuality(this.quality());
@@ -219,6 +218,10 @@ export class App {
       config,
       {
         onProgress: () => this.save.save(),
+        onLearned: () => {
+          this.go('team');
+          this.show(teamScreen(this, 'techniques'));
+        },
         onPause: () => this.show(pauseScreen(this, session)),
         onFinish: (outcome, bestRally, history) => {
           // automatische Testmatches verändern keinen Spielstand
@@ -262,7 +265,6 @@ export class App {
                   config.kind === 'career' ? config.opponent.id : null,
                   outcome,
                   bestRally,
-                  session.bench.played,
                 );
           if (settled && config.fixture && config.fixture.round === 4) {
             const bonus = this.save.data.club.records['bonus/' + config.fixture.n] || 0;
@@ -343,17 +345,14 @@ export class App {
     const slots = ['powerSpike', 'quickSet', 'rollingDig', 'deadSerious'];
     slots.forEach((id, i) => session.setAbility(i, session.match.teams[0].loadout.slots[i] ?? id));
     if (session.hud) this.ui.replaceChildren(session.hud.root);
-    if (skill) {
-      const d = skill === 'jumpServe' ? null : ability(skill);
-      if (d) session.setAbility(d.slot, skill);
-      const serve = !d || d.trigger === 'serve';
-      session.drill(serve ? 0 : 1);
-      if (d) session.lesson = 'Tap ' + d.name + ' before ' + d.trigger + ' · ' + d.desc;
-      session.hud?.banner(
-        d ? 'Arm ' + d.name + ' · ' + d.trigger : 'Charge · jump halfway · release in gold',
-        'tip',
-        4,
-      );
+    const tech = technique(skill ?? '');
+    if (tech) session.learn(tech);
+    else if (skill) {
+      const d = ability(skill);
+      session.setAbility(d.slot, skill);
+      session.drill(d.trigger === 'serve' ? 0 : 1);
+      session.lesson = 'Tap ' + d.name + ' before ' + d.trigger + ' · ' + d.desc;
+      session.hud?.banner('Arm ' + d.name + ' · ' + d.trigger, 'tip', 4);
     } else session.hud?.banner('Pause for drills and abilities', 'tip', 3.5);
   }
 

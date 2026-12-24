@@ -30,7 +30,7 @@ it('verhindert eine zweite Aufschlagberührung und wertet den Netzfehler sofort'
 
 it('schnellere Leiste und kleineres Goldfenster nach dem Tutorial, Sprung gesperrt bis gelernt', () => {
   const m = game();
-  m.serveCharge = 39;
+  m.serveCharge = 48;
   const early = serveWindow(m);
   expect(servePower(m)).toBeLessThan(0.75);
   m.serveChallenge = true;

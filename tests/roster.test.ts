@@ -8,12 +8,15 @@ import {
   bench,
   buyPlayer,
   lineup,
-  setDrill,
+  startCoaching,
   squad,
   statsOf,
   swapIn,
+  trainMember,
   trainingSlots,
 } from '../src/game/Roster';
+import { strain } from '../src/game/Development';
+import { coachingCost } from '../src/game/Economy';
 import { playerSide } from '../src/game/Setup';
 import { defaultSave, SaveManager } from '../src/save/SaveManager';
 import { sideOf } from '../src/sim/autoMatch';
@@ -57,22 +60,31 @@ describe('Aufstellung und Training', () => {
     expect(swapIn(s, 0, HERO)).toBe(true);
     expect(lineup(s)[me]).toBe('kenji');
   });
-  it('nur Bankspieler trainieren, nur auf freien Plätzen, +1 je Match', () => {
+  it('Trainer kostet Münzen, belegt Plätze und gibt nach dem Match +1', () => {
     const s = defaultSave();
+    expect(startCoaching(s, 'ren', 'jump')).toBe(false);
     s.coins = 5000;
-    buyPlayer(s, 'brix');
+    const cost = coachingCost(statsOf(s, 'ren').jump);
     expect(trainingSlots(s)).toBe(2);
-    expect(setDrill(s, 'ren', 'jump')).toBe(false);
-    expect(setDrill(s, 'kenji', 'jump')).toBe(true);
-    expect(setDrill(s, 'tess', 'serve')).toBe(true);
-    expect(setDrill(s, 'brix', 'power')).toBe(false);
-    const before = statsOf(s, 'kenji').jump;
+    expect(startCoaching(s, 'ren', 'jump')).toBe(true);
+    expect(s.coins).toBe(5000 - cost);
+    // Ein Spieler lernt nur eine Sache, und mehr als zwei Plätze gibt es nicht
+    expect(startCoaching(s, 'ren', 'power')).toBe(false);
+    expect(startCoaching(s, HERO, 'serve')).toBe(true);
+    expect(startCoaching(s, 'tess', 'serve')).toBe(false);
+    const before = statsOf(s, 'ren').jump;
     applyResult(s, null, { won: false, sets: [0, 1], points: [5, 15], stats: emptyStats(), league: 1 }, 3);
-    expect(statsOf(s, 'kenji').jump).toBe(before + 1);
-    expect(statsOf(s, 'tess').serve).toBe(3);
-    // Wer eingewechselt wird, hört auf zu trainieren
-    swapIn(s, 0, 'kenji');
-    expect(advanceTraining(s)).toEqual(['Tess: Serve +1']);
+    expect(statsOf(s, 'ren').jump).toBe(before + 1);
+    // Die Einheit ist damit aufgebraucht
+    expect(advanceTraining(s)).toEqual([]);
+    expect(startCoaching(s, 'tess', 'serve')).toBe(true);
+  });
+  it('perfektes aktives Training zählt doppelt bei gleicher Belastung', () => {
+    const s = defaultSave();
+    const before = statsOf(s, 'kenji').jump;
+    expect(trainMember(s, 'kenji', 'jump', 2)).toBe(true);
+    expect(statsOf(s, 'kenji').jump).toBe(before + 2);
+    expect(strain(s, 'kenji')).toBe(32);
   });
   it('Werte der Spieler kommen im Match an', () => {
     const s = defaultSave();

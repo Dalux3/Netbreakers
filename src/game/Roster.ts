@@ -5,7 +5,7 @@ import type { Stats } from '../data/teams';
 import { TEXTS } from '../data/texts';
 import type { SaveData } from '../save/SaveManager';
 import type { Member } from '../sim/types';
-import { ECONOMY } from './Economy';
+import { coachingCost, ECONOMY } from './Economy';
 import { totalStars } from './Unlocks';
 
 import { develop, linkKey, profile, strain, unavailable, value } from './Development';
@@ -88,38 +88,37 @@ export function swapIn(s: SaveData, slot: number, id: string): boolean {
   next[slot] = id;
   if (!next.includes(HERO)) return false;
   s.roster.lineup = next;
-  // Wer spielt, trainiert nicht
-  delete s.roster.drills[id];
   return true;
 }
 
 /** Anzahl Trainingsplätze: 2, dazu je 20 Sterne einer mehr (höchstens 4) */
 export const trainingSlots = (s: SaveData): number => Math.min(4, 2 + Math.floor(totalStars(s) / 20));
 
-export const trainees = (s: SaveData): string[] => bench(s).filter((id) => s.roster.drills[id]);
+export const trainees = (s: SaveData): string[] => squad(s).filter((id) => s.roster.drills[id]);
 
-export function setDrill(s: SaveData, id: string, stat: StatKey | null): boolean {
-  if (!bench(s).includes(id) || id === HERO || (stat && unavailable(s, id))) return false;
-  if (!stat) delete s.roster.drills[id];
-  else {
-    if (!s.roster.drills[id] && trainees(s).length >= trainingSlots(s)) return false;
-    s.roster.drills[id] = stat;
-  }
+/** Trainer bezahlen: +1 auf den Wert nach dem nächsten Match, egal ob Feld oder Bank */
+export function startCoaching(s: SaveData, id: string, stat: StatKey): boolean {
+  if (!squad(s).includes(id) || unavailable(s, id) || s.roster.drills[id]) return false;
+  const level = statsOf(s, id)[stat];
+  const cost = coachingCost(level);
+  if (level >= ECONOMY.maxStat || trainees(s).length >= trainingSlots(s) || s.coins < cost) return false;
+  s.coins -= cost;
+  s.roster.drills[id] = stat;
   return true;
 }
 
-/** Nach jedem beendeten Match: wer auf der Bank trainiert, legt einen Punkt zu */
-export function advanceTraining(s: SaveData, played?: Set<string>): string[] {
+/** Nach jedem beendeten Match: bezahltes Training wird gutgeschrieben und endet */
+export function advanceTraining(s: SaveData): string[] {
   const out: string[] = [];
   for (const id of trainees(s)) {
-    if (played?.has(id)) continue;
     const stat = s.roster.drills[id] as StatKey;
-    if (!(stat in s.training) || statsOf(s, id)[stat] >= ECONOMY.maxStat) continue;
-    if (!develop(s, id, stat, 15, 32)) continue;
-    if (unavailable(s, id)) {
+    if (!(stat in s.training) || statsOf(s, id)[stat] >= ECONOMY.maxStat) {
       delete s.roster.drills[id];
-      out.push(nameOf(id) + ' · Strain · Rest 3 min');
+      continue;
     }
+    // Verletzte holen die bezahlte Einheit nach der Pause nach
+    if (!develop(s, id, stat, 15, 0)) continue;
+    delete s.roster.drills[id];
     out.push(`${nameOf(id)}: ${TEXTS.statNames[stat]} +1`);
   }
   return out;
@@ -186,8 +185,10 @@ export function availableSix(s: SaveData) {
     return pool.shift() ?? `academy-${slot}`;
   });
 }
-export function trainMember(s: SaveData, id: string, key: StatKey) {
+/** Aktives Training: eine Einheit Belastung, bei perfekter Übung zwei Punkte */
+export function trainMember(s: SaveData, id: string, key: StatKey, points = 1) {
   if (!squad(s).includes(id) || statsOf(s, id)[key] >= ECONOMY.maxStat) return false;
+  if (points > 1 && !unavailable(s, id)) develop(s, id, key, 0, 0);
   return develop(s, id, key, 15, 32);
 }
 export function matchGrowth(s: SaveData, played: Set<string>, won: boolean, energy: (id: string) => number) {

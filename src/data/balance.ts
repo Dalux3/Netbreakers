@@ -19,9 +19,21 @@ export const BALANCE = {
     set: { perfect: 0.1, good: 0.45, ok: 1.2 },
     spike: { perfect: 0.25, good: 0.65, ok: 1.5 },
   },
-  spike: { base: 13.5, perPower: 0.52, qual: { perfect: 1.15, good: 1, ok: 0.82 }, netFaultOk: 0.3 },
+  spike: {
+    powerJump: 1.15,
+    base: 13.5,
+    perPower: 0.52,
+    qual: { perfect: 1.15, good: 1, ok: 0.82 },
+    netFaultOk: 0.3,
+  },
   serve: {
     chargeTicks: 66,
+    /** Mensch: Ladezeit, Netzgrenze, Tempo je Ladung, Flattern des Float Serve */
+    humanTicks: 64,
+    short: 0.42,
+    out: 0.9,
+    perPower: 14,
+    float: 3.6,
     sweet: 0.75,
     base: 11.5,
     bonus: { ok: 1.5, good: 4, perfect: 8 },

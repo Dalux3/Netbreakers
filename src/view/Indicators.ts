@@ -42,6 +42,8 @@ export class Indicators {
   private timing = ring(0.93, 1, '#ffffff', 0.95);
   private perfect = ring(0.5, 0.56, '#ffd700', 0.7);
   readonly aim = ring(0.22, 0.3, '#ff5d5d', 0.85);
+  /** Gross und pulsierend, solange der Mensch bewusst zielt */
+  aiming = false;
   private pred = new Prediction();
   private version = -1;
   private computedAt = 0;
@@ -126,7 +128,7 @@ export class Indicators {
       }
     } else {
       this.arrow.scale.setScalar(1);
-      this.aim.scale.setScalar(1);
+      this.aim.scale.setScalar(this.aiming ? 2.2 + 0.3 * Math.sin(time * 9) : 1);
     }
     const next = m.control.preview(m);
     this.next.visible = rally && next >= 0 && next !== p.id;

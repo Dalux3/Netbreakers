@@ -6,7 +6,7 @@ Für den kompletten Saison-Browsertest zuerst `npm run build:smoke`, danach `npm
 
 [Spielanleitung](docs/CLUB_GUIDE.md) · [Spieltest](docs/PLAYTEST.md) · [GitHub Actions](https://github.com/Dalux3/Netbreakers/actions)
 
-In den Menüs mit Pfeiltasten und Enter oder mit Steuerkreuz und A navigieren. Zurück mit Esc oder B. Die Mannschaft findest du unter Team → Squad, Übungen und Fähigkeiten unter Team → Training.
+In den Menüs mit Pfeiltasten und Enter oder mit Steuerkreuz und A navigieren. Zurück mit Esc oder B. Die Mannschaft findest du unter Team → Squad, Übungen, Techniken und Fähigkeiten unter Team → Training, Spieler, Kisten und Kosmetik unter Shop.
 
 Anime-Volleyball (6 gegen 6) für den Browser, Einzelspieler gegen KI-Teams. Vite, TypeScript, Three.js.
 Alle Figuren, Hallen, Effekte und Sounds entstehen im Code.
@@ -42,15 +42,17 @@ Der Smoke-Test startet Chromium mit GPU-Flags für Windows (`--use-angle=d3d11`)
 ## Steuerung
 | Aktion | PC | Handy |
 |---|---|---|
-| Laufen | WASD | Joystick links |
-| Annahme / Zuspiel / Schlag | Leertaste, Linksklick | HIT |
-| Springen (Angriff, Block) | Shift, Rechtsklick | JUMP |
+| Laufen | mit der Maus automatisch, WASD jederzeit | Joystick links |
+| Annahme, Zuspiel, Pass | Linksklick oder Leertaste antippen | HIT antippen |
+| Zielen und Smash | Linksklick halten, zielen, nochmals klicken | HIT halten, Stick zielt, nochmals HIT |
+| Aufschlag | halten und loslassen: länger = härter und weiter | HIT halten |
+| Springen (Angriff, Block) | Rechtsklick, Shift | JUMP |
 | Zielen | Maus auf dem gegnerischen Feld | Joystick-Richtung |
 | Fähigkeiten | 1–4 | runde Knöpfe |
-| Spieler wechseln | Q, Tab | ⇄ |
+| Spieler wechseln | Mausrad-Klick, Q, Tab | ⇄ |
 | Pause | Esc | Pause-Knopf |
 
-Tasten in Settings umbelegen. Beim Block vor dem Absprung seitlich steuern. Beim Angriff antippen für einen Lob, halten für den harten Schlag. Am goldenen Randziel kann der Ball von den Händen ins Aus prallen.
+Tasten in Settings umbelegen. Beim Block vor dem Absprung seitlich steuern. Die Maus ist als Bedienung voreingestellt und empfohlen (Settings → Controls). Schwierigere Techniken wie Sprungaufschlag, Flatteraufschlag und Power Smash bringt der Trainer unter Team → Training → Techniques bei. Am goldenen Randziel kann der Ball von den Händen ins Aus prallen.
 
 Standard-Gamepad im Match mit linkem Stick zum Laufen und rechtem zum Zielen, A für HIT, B für JUMP, X für Wechsel, LB/RB/LT/RT für die vier Fähigkeiten und Start für Pause.
 

@@ -4,21 +4,25 @@ import { badgeBook, claimBadges } from '../../game/ClubGoals';
 import { guide, skillText } from '../Guide';
 import { ABILITIES, type AbilityDef } from '../../data/abilities';
 import { ACHIEVEMENTS } from '../../data/achievements';
-import { COSMETICS } from '../../data/cosmetics';
-import { gym } from './Gym';
+import { gym, selectAthlete, techniques } from './Gym';
 import { reps } from '../../game/Academy';
 import { TEXTS } from '../../data/texts';
 import { abilityPrice, upgradeCost } from '../../game/Economy';
-import { buyAbility, cosmeticState, equip, upgradeAbility, useCosmetic } from '../../game/Shop';
+import { buyAbility, equip, upgradeAbility } from '../../game/Shop';
 import { maxTier, slotUnlocked, totalStars } from '../../game/Unlocks';
 import { checkAchievements } from '../../game/Career';
 import type { App } from '../../game/App';
 import { audio } from '../../audio/AudioManager';
 import { button, h, screen } from '../dom';
 import { cardPreview } from '../CardPreview';
-import { marketTab, rosterTab } from './Roster';
+import { squadTab } from './Squad';
+import { cratesTab, marketTab } from './Market';
+import { styleTab } from './Style';
+import { startTour } from '../Tour';
+import { TOURS } from '../../data/tours';
 
-export type TeamTab = 'roster' | 'market' | 'training' | 'abilities' | 'style' | 'awards';
+export type TeamTab =
+  'roster' | 'training' | 'techniques' | 'abilities' | 'market' | 'crates' | 'style' | 'awards';
 
 let lastTab: TeamTab = 'roster';
 let lastSlot = 0;
@@ -43,9 +47,10 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
     redraw();
   };
   const groups: { title: string; items: TeamTab[] }[] = [
-    { title: 'Squad', items: ['roster', 'market'] },
-    { title: 'Training', items: ['training', 'abilities'] },
-    { title: 'Collection', items: ['style', 'awards'] },
+    { title: 'Squad', items: ['roster'] },
+    { title: 'Training', items: ['training', 'techniques', 'abilities'] },
+    { title: 'Shop', items: ['market', 'crates', 'style'] },
+    { title: 'Awards', items: ['awards'] },
   ];
   if (s.totals.wins < 3) groups.pop();
   const active = groups.find((g) => g.items.includes(tab)) ?? groups[0];
@@ -68,22 +73,29 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
   const sections = h('nav', 'club-sections', ...groups.map((g) => link(g.title, g.items[0], g === active)));
   sections.setAttribute('aria-label', 'Team sections');
   const labels = {
-    roster: 'Roster',
-    market: 'Shop',
+    roster: 'Squad',
     training: 'Gym',
+    techniques: 'Techniques',
     abilities: 'Loadout',
+    market: 'Players',
+    crates: 'Crates',
     style: 'Style',
     awards: 'Awards',
   };
   const pages = h('nav', 'club-pages', ...active.items.map((t) => link(labels[t], t, t === tab)));
-  pages.setAttribute('aria-label', active.title);
-  const tabs = h('div', 'club-nav', sections, pages);
+  pages.setAttribute('aria-label', active.title + ' pages');
+  const tabs = h('div', 'club-nav', sections, active.items.length > 1 ? pages : null);
   let body: HTMLElement;
-  if (tab === 'roster') body = rosterTab(s, act, redraw);
+  if (tab === 'roster')
+    body = squadTab(s, act, redraw, (id) => {
+      selectAthlete(id);
+      app.show(teamScreen(app, 'training', slot));
+    });
   else if (tab === 'market') body = marketTab(s, act, redraw);
-  else if (tab === 'training') {
-    body = gym(app, act, redraw);
-  } else if (tab === 'abilities') {
+  else if (tab === 'crates') body = cratesTab(s, act);
+  else if (tab === 'training') body = gym(app, act, redraw);
+  else if (tab === 'techniques') body = techniques(app, act);
+  else if (tab === 'abilities') {
     const slots = h(
       'div',
       'tabs',
@@ -146,44 +158,8 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
       );
     });
     body = h('div', '', slots, h('div', 'grid', ...cards));
-  } else if (tab === 'style') {
-    const names = { jersey: 'Jerseys', hair: 'Ace Hairstyle', aura: 'Aura', ball: 'Balls' };
-    body = h(
-      'div',
-      '',
-      h('p', '', `★ ${totalStars(s)} stars unlock more items.`),
-      ...(Object.keys(names) as (keyof typeof names)[]).flatMap((kind) => [
-        h('h2', '', names[kind]),
-        h(
-          'div',
-          'grid small',
-          ...COSMETICS.filter((c) => c.kind === kind).map((c) => {
-            const state = cosmeticState(s, c.id);
-            const swatch = h('i', 'swatch');
-            swatch.style.background = `linear-gradient(135deg, ${c.a} 55%, ${c.b} 55%)`;
-            const info =
-              state === 'equipped'
-                ? 'Equipped ✓'
-                : state === 'owned'
-                  ? 'Use'
-                  : state === 'buyable'
-                    ? `🪙 ${c.cost}`
-                    : c.legend
-                      ? 'Legend only'
-                      : `★ ${c.stars}`;
-            const card = button(
-              null,
-              () => act(useCosmetic(s, c.id)),
-              `card cosmetic ${state === 'equipped' ? 'selected' : ''}`,
-              state === 'locked' || (state === 'buyable' && s.coins < c.cost),
-            );
-            card.append(kind === 'hair' ? '' : swatch, h('b', '', c.name), h('small', '', info));
-            return card;
-          }),
-        ),
-      ]),
-    );
-  } else {
+  } else if (tab === 'style') body = styleTab(s, act, redraw);
+  else {
     body = h(
       'div',
       'grid',
@@ -221,16 +197,18 @@ export function teamScreen(app: App, tab: TeamTab = lastTab, slot = lastSlot): H
       ),
     );
   }
-  const intro =
-    tab === 'market'
-      ? guide(app, tab, GUIDES.market.title, GUIDES.market.steps)
-      : tab === 'roster'
-        ? guide(app, tab, GUIDES.roster.title, GUIDES.roster.steps)
-        : tab === 'training'
-          ? guide(app, tab, GUIDES.training.title, GUIDES.training.steps)
-          : tab === 'abilities'
-            ? guide(app, tab, GUIDES.abilities.title, GUIDES.abilities.steps)
-            : null;
+  const steps = TOURS[tab];
+  const intro = steps
+    ? button('▶ Show me how', () => startTour(steps), 'small show-how')
+    : tab === 'abilities'
+      ? guide(app, tab, GUIDES.abilities.title, GUIDES.abilities.steps)
+      : null;
+  // Erster Besuch: der Rundgang startet von selbst
+  if (steps && !s.club.seen.includes('tour/' + tab)) {
+    s.club.seen.push('tour/' + tab);
+    app.save.save();
+    setTimeout(() => startTour(steps));
+  }
   const fresh =
     tab === 'abilities'
       ? ABILITIES.find((a) => a.slot === slot && s.abilities[a.id] && !s.club.seen.includes('skill/' + a.id))

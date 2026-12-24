@@ -1,26 +1,4 @@
 export const GUIDES = {
-  market: {
-    title: 'Sign a player',
-    steps: [
-      'Filter by position and compare stats. Buy adds the selected player to your bench.',
-      'Sell signed reserves in Roster. The offer rises with XP. Your original squad stays with the club.',
-    ],
-  },
-  roster: {
-    title: 'Your starting six',
-    steps: [
-      'Choose a position, then tap Play for… on a reserve. You can also drag a player onto a position.',
-      'S sets, OP attacks opposite the setter, MB blocks, OH attacks and receives. A ✓ means the role fits.',
-      'Pause before serving to swap tired players. Load carries over between games. At 100% a player sits out for three minutes.',
-    ],
-  },
-  training: {
-    title: 'Player growth',
-    steps: [
-      'Select a player and train in the gold zone. Each drill gives +1 skill and 15 XP. A match gives 18–25 XP. Cross a 50 XP mark in a match to raise a skill.',
-      'Each drill adds 32 load. Rest reduces load by 1 every six seconds. Stop before 100 to avoid injury.',
-    ],
-  },
   abilities: {
     title: 'Learn a move',
     steps: [
@@ -40,7 +18,7 @@ export const GUIDES = {
     title: 'Read the court',
     steps: [
       'Gold marks your player. Move toward the mint ring. When the prompt turns gold, use the key shown.',
-      'Receive, set, then jump and hold to smash. Tap in the air for a softer shot. The team winning the point serves.',
+      'Tap hit to receive and pass. To attack, hold hit to aim and hit again to smash. The team winning the point serves.',
       'The cyan ring marks who you control next. Move early and let your teammates cover their zones.',
     ],
   },

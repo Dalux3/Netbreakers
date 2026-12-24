@@ -2,6 +2,7 @@ import { surface } from './Surface';
 import { required } from '../core/required';
 import * as THREE from 'three';
 import { BALANCE } from '../data/balance';
+import { audio } from '../audio/AudioManager';
 import type { TimeScale } from '../core/TimeScale';
 import type { Match } from '../sim/Match';
 import { sideline } from './Sideline';
@@ -18,9 +19,10 @@ import { ScreenFX } from './cinematics/fx/ScreenFX';
 import { blend, capture, type Frame } from './Frame';
 import { Indicators } from './Indicators';
 import { juice } from './Juice';
+import { eyeGlint, impactStar } from './cinematics/fx/AuraFX';
 import { looksFor, type Kit } from './Looks';
 import { Popups } from './Popups';
-import { DURATION, Replay, type Clip, type Impact } from './Replay';
+import { CONTACT, DURATION, FOCUS, Replay, type Clip, type Impact } from './Replay';
 import type { Renderer } from './Renderer';
 
 export interface ViewOptions {
@@ -199,6 +201,37 @@ export class GameView {
     this.popups.clear();
   }
 
+  /** Anime-Moment: Fokuslinien und Aura vor dem Kontakt, danach die Entladung */
+  private replayMoment(r: Replay, before: number): void {
+    const passed = (t: number): boolean => before < t && r.t >= t;
+    const { playerId, team, block } = r.impact;
+    const color =
+      this.cinematics.teamAura && !team ? this.cinematics.teamAura : block ? '#6fd6ff' : '#ffab2e';
+    if (passed(FOCUS[0])) {
+      const life = FOCUS[1] - FOCUS[0];
+      const rig = this.batch.rigs[playerId];
+      this.effects.aura(() => rig.root.position, color, life, 0.9, 0.7, 0.3);
+      this.screen.darken(life);
+      this.screen.speedLines('#ffffff', life);
+      this.screen.flash('#ffffff', 0.05);
+      audio.play('arm');
+    }
+    const glint = FOCUS[0] + 0.45;
+    if (passed(glint)) {
+      eyeGlint(this.effects, this.batch.rigs[playerId].face, color, FOCUS[1] - glint);
+      audio.play('perfect', 0.7);
+    }
+    if (passed(CONTACT)) {
+      const { ball } = r.frames[r.hit];
+      impactStar(this.effects, ball, color, 1.7);
+      this.effects.shockwave(ball.x, ball.z, color, 2, 0.5, ball.y);
+      this.screen.impactFrame('invert', 0.12);
+      this.screen.flash('#ffffff', 0.05);
+      this.screen.speedLines(color, 0.4);
+      audio.play(block ? 'block' : 'spike', 0.8);
+    }
+  }
+
   endReplay(mode: CameraDirector['mode']): void {
     const r = this.replay;
     if (!r) return;
@@ -207,7 +240,8 @@ export class GameView {
     this.renderer.camera.fov = this.liveFov;
     this.renderer.camera.updateProjectionMatrix();
     this.director.mode = mode;
-    this.screen.letterbox(false);
+    this.screen.clear();
+    this.effects.clear();
     this.ball.trail.reset();
     if (this.restoreLooks) {
       this.swapLooks(this.restoreLooks);
@@ -232,7 +266,9 @@ export class GameView {
     const r = this.replay;
     if (r) {
       const previous = r.index;
+      const before = r.t;
       r.t += dt;
+      this.replayMoment(r, before);
       if (r.t >= DURATION) this.endReplay(this.standard);
       else {
         frame = r.sample(this.renderer.camera);
@@ -276,6 +312,8 @@ export class GameView {
     d.orbit = this.clutch ? (this.focusTime - 0.25) * 3.4 : 0.24 * Math.sin(this.focusTime * 3);
     this.surface(dt, this.director.calm || !!this.replay);
     this.players.update(frame, scaled, dt, this.time, this.replay);
+    if (this.replay?.focused)
+      this.replay.closeUp(this.renderer.camera, this.batch.rigs[this.replay.impact.playerId]);
     const decoy = m.decoy;
     const progress = Math.min(1, m.ball.age / 45);
     const b = frame.ball;
@@ -329,7 +367,10 @@ export class GameView {
     const eye = this.renderer.camera.position;
     const nearNet = Math.abs(eye.z) < 2.7 && eye.y < 3.6;
     required(this.arena.group.getObjectByName('net'), "this.arena.group.getObjectByName('net')").visible =
-      (!this.replay || this.replay.landing) && !nearNet && !this.cinematics.frontal && !d.spotlight;
+      this.replay
+        ? // In der Wiederholung gehört das Netz ins Bild, ausser die Linse steckt darin
+          Math.abs(eye.z) > 0.3 || eye.y > 2.7
+        : !nearNet && !this.cinematics.frontal && !d.spotlight;
     this.popups.update(dt, this.renderer.camera);
     this.renderer.camera.updateMatrixWorld();
     this.board(

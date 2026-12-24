@@ -30,6 +30,22 @@ export function keyName(code: string): string {
   return code.replace(/^(Key|Digit)/, '').replace(/^ShiftLeft$/, 'Shift');
 }
 
+/** Beschriftung der Aktionen für das gerade benutzte Gerät */
+export function controlNames(input: {
+  touch: boolean;
+  scheme?: string;
+  bindings: MapKeys;
+  pad: { active: boolean };
+}) {
+  const key = (code: string) => keyName(input.bindings[code] ?? code);
+  if (input.touch) return { action: 'HIT', jump: 'JUMP', switch: '⇄', move: 'Stick' };
+  if (input.pad.active) return { action: 'A', jump: 'B', switch: 'X', move: 'Stick' };
+  const move = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(key).join(' ');
+  if (input.scheme === 'mouse')
+    return { action: 'Left click', jump: 'Right click', switch: 'Wheel click', move };
+  return { action: key('Space'), jump: key('ShiftLeft'), switch: key('KeyQ'), move };
+}
+
 /** Standard-Gamepad: Flanken auch bei länger gehaltenen Tasten nur einmal liefern. */
 export class Pad {
   private held: boolean[] = [];

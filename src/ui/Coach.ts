@@ -1,4 +1,4 @@
-import { keyName } from '../core/Bindings';
+import { controlNames } from '../core/Bindings';
 import type { Input } from '../core/Input';
 import { BALANCE } from '../data/balance';
 import { windowScale } from '../sim/Contacts';
@@ -9,17 +9,19 @@ import { servePower, serveWindow } from '../sim/Serve';
 export function instruction(m: Match, input: Input) {
   const p = m.player(m.control.playerId),
     plan = m.brains[0].plan;
-  const key = (code: string) => keyName(input.bindings[code] ?? code);
-  const hit = input.touch ? 'HIT' : input.pad.active ? 'A' : key('Space');
-  const jump = input.touch ? 'JUMP' : input.pad.active ? 'B' : key('ShiftLeft');
+  const { action: hit, jump } = controlNames(input);
   if (m.phase === 'serve') {
     if (m.secondId === m.serverId) return 'P2 · Hold U · Release in gold';
     if (m.rules.serving) return 'Receive · Watch the server';
     if (m.serverId !== p.id) return 'Team serve';
-    if (m.serveCharge < 0) return 'Hold ' + hit + ' · Release in gold';
+    if (m.serveCharge < 0) return 'Hold ' + hit + ' · Longer = farther & harder';
     return Math.abs(servePower(m) - BALANCE.serve.sweet) <= serveWindow(m)
       ? 'Release now!'
-      : 'Release in gold';
+      : servePower(m) > BALANCE.serve.out
+        ? 'Too hard · Out!'
+        : servePower(m) < BALANCE.serve.short
+          ? 'Too short · Net'
+          : 'Release in gold';
   }
   if (m.phase !== 'rally') return '';
   if (p.stun) return 'Recover';
@@ -31,8 +33,12 @@ export function instruction(m: Match, input: Input) {
     if (Math.abs(p.z) > 1.3 || Math.abs(plan.blockX - p.x) > 1.2) return 'Block · Move to mint ring';
     return plan.blockTick + 7 - m.tick <= apex + 5 ? jump + ' · Block now!' : 'Block · Watch hitter';
   }
+  if (input.aiming) {
+    if (p.y <= 0) return 'Aim at the spot you want';
+    return w && Math.abs(m.tick - w.tick) <= 9 ? hit + ' again · SMASH!' : 'Aim · then ' + hit + ' again';
+  }
   if (plan.kind === 'attack' && plan.primary === p.id && p.y <= 0)
-    return plan.tick - m.tick <= apex + 5 ? jump + ' · Jump now!' : 'Approach the set';
+    return plan.tick - m.tick <= apex + 5 ? jump + ' · Jump now!' : 'Hold ' + hit + ' to aim · Tap to pass';
   if (w && (Math.abs(m.tick - w.tick) * 1000) / 60 <= BALANCE.timing.good * windowScale(m, p))
     return (
       (w.kind === 'spike' ? 'Hold ' + hit + ' · Smash' : hit + (w.kind === 'set' ? ' · Set' : ' · Receive')) +

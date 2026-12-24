@@ -223,15 +223,6 @@ it('Netzgrenze im offiziellen Format erkennt Vorwärtssprung auf beiden Seiten',
   }
 });
 
-it('Ein eingesetzter Bankspieler erhält kein paralleles Training', () => {
-  const { save, m } = fixture();
-  save.roster.drills.tess = 'serve';
-  const b = new Bench(save, m);
-  b.substitute(0, 'tess');
-  expect(applyResult(save, null, victory(), 4, b.played).training).toEqual([]);
-  expect(applyResult(save, null, victory(), 4).training).toHaveLength(1);
-});
-
 it('Vorschau zeigt den Angreifer, manueller Modus bleibt frei', () => {
   const { m } = fixture();
   m.phase = 'rally';

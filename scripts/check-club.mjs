@@ -24,7 +24,12 @@ try {
     if (!localStorage.getItem('spike-awakening-save'))
       localStorage.setItem(
         'spike-awakening-save',
-        JSON.stringify({ version: 4, tutorialDone: true, coins: 12000 }),
+        JSON.stringify({
+          version: 5,
+          tutorialDone: true,
+          coins: 12000,
+          club: { seen: ['tour/roster', 'tour/training', 'tour/market', 'tour/techniques'] },
+        }),
       );
   });
   await p.goto(server.resolvedUrls.local[0]);
@@ -122,8 +127,10 @@ try {
   await p.reload();
   await click('Team');
   await shot('team');
-  assert.equal(await p.locator('.six .headshot').count(), 6);
-  const before = await p.locator('.six').innerText();
+  assert.equal(await p.locator('.court-board .headshot').count(), 6);
+  const before = await p.locator('.court-board').innerText();
+  await p.locator('[data-player="ren"]').click();
+  await p.getByText('More', { exact: true }).click();
   await p.locator('.comparison select').selectOption('brix');
   assert.deepEqual(await p.locator('.skill-row strong').allTextContents(), [
     '+6',
@@ -133,11 +140,12 @@ try {
     '+2',
     '−1',
   ]);
-  assert.equal(await p.locator('.six').innerText(), before);
-  await p.locator('.squad-layout').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  assert.equal(await p.locator('.court-board').innerText(), before);
+  await p.locator('.comparison').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await shot('comparison');
-  assert.equal(await p.locator('.club-sections button').count(), 2);
-  assert.equal(await p.locator('.club-pages button').count(), 2);
+  assert.equal(await p.locator('.club-sections button').count(), 3);
+  await p.locator('[data-player="ren"]').click();
+  await p.locator('[data-player="brix"]').click();
   await p
     .getByRole('button', { name: /^Sell ·/ })
     .first()
@@ -148,22 +156,18 @@ try {
   await click('Setter');
   await click('Buy 🪙 500');
   await click('Join team');
-  await click('Roster');
-  await p
-    .locator('.reserve')
-    .filter({ hasText: 'Mira' })
-    .getByRole('button', { name: 'Play for Ren' })
-    .click();
+  await click('Squad');
+  await p.locator('[data-player="mira"]').click();
+  await p.locator('[data-player="ren"]').click();
   assert.equal(await p.evaluate(() => window.__debug.app.save.data.roster.lineup[0]), 'mira');
   await click('Training');
   await shot('gym');
-  assert.equal(await p.locator('.exercise-grid .stat').count(), 8);
-  assert.equal(await p.locator('.gym-head select').count(), 1);
+  assert.equal(await p.locator('.exercise-grid .stat-card').count(), 8);
+  assert.equal(await p.locator('.face-row .face-tile').count(), 9);
   await p.evaluate(() => {
     window.__debug.app.save.data.totals.wins = 3;
     window.__debug.app.go('team');
   });
-  await click('Collection');
   await click('Awards');
   await shot('badges');
   await click('Training');

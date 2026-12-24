@@ -124,6 +124,16 @@ Datum, Entscheidung, Grund.
 - Die Automatik-Hilfe nach fünf Fehlern hilft beim Laufen, drückt aber nie selbst. So besteht auch dann kein wahlloses Drücken.
 - Ein Sammel-Commit statt eines Commits je Paket, weil die Pakete dieselben Dateien ändern.
 
+## 24.12.2026 · Kisten, Maus, Training
+
+- Kisten sind auf ausdrücklichen Wunsch zurück, nachdem die früheren Packs entfernt wurden. Bezahlt wird nur mit Spielmünzen, die Chancen stehen auf jeder Kiste und ein Test prüft sie. Jeder Spieler bleibt direkt kaufbar. Vor einer Veröffentlichung die Regeln der Plattform zu Zufallskäufen prüfen.
+- Das Ergebnis einer Kiste wird vor der Animation gespeichert. Neuladen ändert nichts.
+- Der Shop steht wieder im Hauptmenü. Der Wegfall am 21.12. hat dazu geführt, dass er nicht gefunden wurde.
+- Mit der Maus läuft die Figur selbst. Sonst bräuchte die empfohlene Bedienung doch die Tastatur.
+- Der Input hört auf mousedown statt pointerdown, weil pointerdown eine zweite Maustaste nicht meldet, solange die erste gehalten wird.
+- Die KI schlägt weiterhin nach dem alten Modell auf. Die neue Kraftregel gilt nur für Menschen, damit die Liga-Balance gleich bleibt.
+- Die Kulisse trägt ihre Farben in den Eckpunkten. So kostet eine ganze Szenerie zwei Zeichenaufrufe.
+
 ## 21.12.2026 · Übersicht vor neuen Funktionen
 
 - Der Menüpunkt «Shop» entfällt, weil er nur den Team-Reiter «Shop» öffnete. Zwei Namen für einen Ort verwirrten mehr, als die Abkürzung half. Die Karriere-Karte behält ihren Knopf «Shop» für das Münzziel.

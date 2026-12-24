@@ -4,13 +4,15 @@ import type { Look } from '../view/CharacterRig';
 import type { Input } from '../core/Input';
 import { BALANCE } from '../data/balance';
 import { instruction } from './Coach';
-import { keyName } from '../core/Bindings';
+import { controlNames, keyName } from '../core/Bindings';
 import { ROLE_NAMES } from '../data/characters';
 import type { Match } from '../sim/Match';
 import { isFrontRow } from '../sim/Formation';
 import { servePower, serveWindow } from '../sim/Serve';
 import { button, h } from './dom';
 import { touchControls } from './TouchControls';
+import { comboRow } from './Combo';
+import type { ComboView } from '../game/TechniqueCoach';
 
 /** Anzeige während des Matches: Punktestand, Spirit, Fähigkeiten, Aufschlagleiste, Hinweise */
 export class Hud {
@@ -29,8 +31,10 @@ export class Hud {
   private hintEl = h('div', 'hint');
   private bannerEl = h('div', 'banner');
   private powerFill = h('i');
+  private net = h('s', 'net', 'NET');
+  private out = h('s', 'out', 'OUT');
   private gold = h('b');
-  private power = h('div', 'power', this.gold, this.powerFill);
+  private power = h('div', 'power', this.net, this.out, this.gold, this.powerFill);
   private abilities: { btn: HTMLButtonElement; label: HTMLElement; cd: HTMLElement }[] = [];
   private bannerTimer = 0;
   private tag = h('div', 'control-tag');
@@ -54,6 +58,21 @@ export class Hud {
     this.coach.classList.toggle('now', !!view.prompt);
     this.root.dataset.prompt = view.prompt ?? '';
   }
+  private comboEl = h('div', 'combo-panel');
+  private comboState = '';
+  /** Tastenkombination des Technik-Trainers; der aktuelle Schritt leuchtet */
+  combo(view: ComboView | null): void {
+    const state = view ? JSON.stringify([view, this.input.touch, this.input.scheme]) : '';
+    if (state === this.comboState) return;
+    this.comboState = state;
+    this.root.classList.toggle('technique', !!view);
+    this.comboEl.classList.toggle('card', !!view?.card);
+    const names = controlNames(this.input);
+    const text = view?.text.replace(/\{(\w+)\}/g, (_, k: keyof typeof names) => names[k]) ?? '';
+    this.comboEl.replaceChildren(
+      ...(view ? [h('b', '', view.title), comboRow(view.keys, this.input), h('p', '', text)] : []),
+    );
+  }
   marker(m: Match, pos: { x: number; y: number }, dt: number) {
     const p = m.player(m.control.playerId);
     if (p.id !== this.lastId) {
@@ -70,9 +89,9 @@ export class Hud {
             ? '✋'
             : '🏐';
     this.tag.hidden = !m.control.human || m.phase !== 'rally';
-    const code = icon === '▦' ? 'ShiftLeft' : 'Space';
+    const names = controlNames(this.input);
     const key =
-      this.input.touch || this.input.pad.active ? '' : ' ' + keyName(this.input.bindings[code] ?? code);
+      this.input.touch || this.input.pad.active ? '' : ' ' + (icon === '▦' ? names.jump : names.action);
     set(this.tag, (this.nameTime > 0 ? p.name + ' ▼ ' : '') + icon + key);
     this.tag.style.left = Math.max(60, Math.min(innerWidth - 60, pos.x)) + 'px';
     this.tag.style.top = Math.max(115, Math.min(innerHeight - 50, pos.y)) + 'px';
@@ -152,6 +171,7 @@ export class Hud {
       bar,
       touchControls(input),
       this.coach,
+      this.comboEl,
     );
     this.coach.hidden = true;
     this.coach.setAttribute('role', 'status');
@@ -320,7 +340,9 @@ export class Hud {
   }
 
   banner(text: string, cls = '', seconds = 1.7): void {
-    this.bannerEl.textContent = text;
+    // Erste Zeile gross, der Rest klein. Der Spielstand bleibt auf einer Zeile
+    const [head, ...rest] = text.replace(/(\d+)–(\d+)/g, '$1\u2060–\u2060$2').split('\n');
+    this.bannerEl.replaceChildren(head, ...rest.map((line) => h('small', '', line)));
     this.bannerEl.className = `banner ${cls}`;
     void this.bannerEl.offsetWidth;
     this.bannerEl.classList.add('on');

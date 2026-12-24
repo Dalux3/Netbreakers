@@ -53,6 +53,16 @@ const OUTLINE = 0.017;
 /** Frisurdaten stammen vom grösseren Würfelkopf: auf den neuen Kopf verkleinern */
 const HAIR_FIT = [0.72, 0.82, 0.76] as const;
 const HEAD_Y = 0.215;
+/** Haarkrone: x, y, z, Breite */
+const CROWN = [
+  [0, 0.352, 0.05, 0.15],
+  [-0.07, 0.336, 0.045, 0.12],
+  [0.07, 0.336, 0.045, 0.12],
+  [0, 0.362, -0.035, 0.17],
+  [-0.08, 0.334, -0.04, 0.12],
+  [0.08, 0.334, -0.04, 0.12],
+  [0, 0.32, -0.115, 0.17],
+] as const;
 const EYE = { y: 0.173, z: 0.13 };
 
 /** Gelenk-Hierarchie eines Spielers. Gezeichnet wird gesammelt über CharacterBatch. */
@@ -119,34 +129,52 @@ export class Rig {
     const neck = joint('neck', spine, 0, 0.6);
     part(neck, 'neck', look.skin, bulk);
     neck.scale.set(0.87 + 0.026 * (seed % 4), 0.92 + 0.018 * (seed % 3), 0.93);
-    const head = part(neck, 'head', look.skin);
-    head.scale.set(traits.width, traits.length, 1);
+    // Alles am Kopf hängt am selben skalierten Schädel, sonst schaut bei breiten Köpfen die Haut durch das Haar
+    const skull = new THREE.Object3D();
+    skull.scale.set(traits.width, traits.length, 1);
+    neck.add(skull);
+    part(skull, 'head', look.skin);
     for (const sign of [-1, 1]) {
-      const ear = part(neck, 'head', look.skin);
+      const ear = part(skull, 'head', look.skin);
       ear.scale.set(0.17, 0.27, 0.18);
       ear.position.set(sign * 0.133, 0.125, -0.008);
       ear.rotation.z = -sign * 0.14;
     }
     // Keil statt Knubbel: kantiger Nasenrücken
-    const nose = part(neck, 'tip', look.skin);
+    const nose = part(skull, 'tip', look.skin);
     nose.scale.set(0.034 * traits.nose, 0.066, 0.042 * traits.nose);
     nose.position.set(0, 0.138, 0.144 * 1.01);
     nose.rotation.x = -0.16;
-    if (look.hair !== 'mohawk') part(neck, 'cap', hair);
-    if (look.hair === 'headband') part(neck, 'band', look.trim);
+    // Beim Irokesen bleibt ein kurz rasierter, dunklerer Ansatz stehen: keine Glatze
+    part(
+      skull,
+      'cap',
+      look.hair === 'mohawk' ? '#' + new THREE.Color(hair).multiplyScalar(0.55).getHexString() : hair,
+    );
+    if (look.hair === 'headband') part(skull, 'band', look.trim);
     for (const h of HAIR_STYLES[look.hair].boxes) {
       // flache Deckel ersetzt die Haarschale
       if (h[3] >= 0.4 && h[4] <= 0.12) continue;
       const tip = h[7] !== undefined;
-      const n = part(neck, tip ? 'tip' : 'tuft', hair);
+      const n = part(skull, tip ? 'tip' : 'tuft', hair);
       const size = [h[3] * HAIR_FIT[0], h[4] * HAIR_FIT[1], h[5] * HAIR_FIT[2]] as const;
       n.position.set(h[0] * HAIR_FIT[0], HEAD_Y + h[1] * HAIR_FIT[1] * 0.84, h[2] * HAIR_FIT[2]);
       n.scale.set(size[0] * 0.78, size[1] * 0.73, size[2] * 0.86);
       n.rotation.set(h[7] ?? 0, h[0] * 0.65, (h[6] ?? 0) - h[0] * 0.19);
     }
+    // Volle Krone: überlappende Schöpfe von der Stirn bis zum Hinterkopf
+    if (look.hair !== 'mohawk' && look.hair !== 'cloud') {
+      const lift = { crop: 0.7, headband: 0.8 }[look.hair] ?? 1;
+      for (const [x, y, z, w] of CROWN) {
+        const lock = part(skull, 'tuft', hair);
+        lock.position.set(x, y, z);
+        lock.scale.set(w, 0.085 * lift, 0.12);
+        lock.rotation.set(-z * 2.4, x * 2, -x * 3.2);
+      }
+    }
     if (['spikes', 'flame', 'mohawk', 'ponytail'].includes(look.hair))
       for (let i = -5; i <= 5; i++) {
-        const strand = part(neck, 'tip', hair);
+        const strand = part(skull, 'tip', hair);
         strand.position.set(
           i * (look.hair === 'mohawk' ? 0.01 : 0.032),
           look.hair === 'ponytail' ? 0.31 : 0.38 - 0.003 * i * i,
@@ -181,7 +209,7 @@ export class Rig {
       fingers.position.y = -0.19;
       const leg = joint(`leg${side}`, body, s * 0.125, -0.05);
       part(leg, 'thigh', look.skin, bulk);
-      part(leg, 'shortsLeg', look.shorts, bulk);
+      part(leg, 'shortsLeg', look.shorts, bulk * 1.08);
       const shin = joint(`shin${side}`, leg, 0, -0.45);
       part(shin, 'shin', look.skin, bulk);
       part(shin, 'kneepad', look.trim, bulk * 1.08);
@@ -197,8 +225,7 @@ export class Rig {
       new THREE.MeshBasicMaterial({ map: faceTexture('neutral', this.faceType), transparent: true }),
     );
     this.face.position.set(0, EYE.y, EYE.z);
-    this.face.scale.set(traits.width, traits.length, 1);
-    neck.add(this.face);
+    skull.add(this.face);
     const back = loft(SHAPES.torso, 12, 10, {
       arc: [Math.PI - 0.8, Math.PI + 0.8],
       height: [0.2, 0.52],

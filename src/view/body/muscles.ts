@@ -82,7 +82,7 @@ export const capGeometry = share(
   loft(SHAPES.head, 28, 10, {
     arc: [-Math.PI, Math.PI],
     height: [0.12, 0.38],
-    lift: 0.014,
+    lift: 0.021,
     bottom: (a) => 0.292 - 0.17 * ((1 - Math.cos(a)) / 2) + 0.018 * Math.abs(Math.sin(a * 6)),
   }).translate(0, 0.006, 0),
 );

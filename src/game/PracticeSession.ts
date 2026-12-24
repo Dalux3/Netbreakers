@@ -5,7 +5,7 @@ import type { Session } from './Session';
 
 /** Nur regelkonforme eigene Aufschläge schreiben Trainingsfortschritt gut. */
 export function bindPractice(
-  session: Pick<Session, 'match' | 'hud' | 'lesson'>,
+  session: Pick<Session, 'match' | 'hud' | 'lesson'> & { coach?: Session['coach'] },
   s: SaveData,
   progress: () => void,
 ) {
@@ -13,6 +13,8 @@ export function bindPractice(
   m.practice = true;
   m.abilities.free = true;
   const credit = (id: string) => {
+    // Der Technik-Trainer zählt selbst
+    if (session.coach) return;
     if (!practice(s, id)) return;
     progress();
     const name = id === 'jumpServe' ? 'Jump Serve' : ability(id).name;
@@ -22,7 +24,9 @@ export function bindPractice(
       session.lesson =
         name +
         ' learned · ' +
-        (id === 'jumpServe' ? 'Jump at half charge' : 'Loadout → Equip · Use before ' + ability(id).trigger);
+        (id === 'jumpServe'
+          ? 'Hold, jump halfway, let go in gold'
+          : 'Loadout → Equip · Use before ' + ability(id).trigger);
   };
   let serveSkill = '';
   m.events.on('serveReady', () => {

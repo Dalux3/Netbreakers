@@ -23,13 +23,7 @@ export function checkAchievements(s: SaveData): string[] {
 }
 
 /** Verbucht ein beendetes Match. teamId = null für Matches ohne Karrierewirkung (Quick Match) */
-export function applyResult(
-  s: SaveData,
-  teamId: string | null,
-  o: Outcome,
-  bestRally: number,
-  played?: Set<string>,
-): Reward {
+export function applyResult(s: SaveData, teamId: string | null, o: Outcome, bestRally: number): Reward {
   if (teamId) {
     const change = !o.won ? -1 : o.points[0] - o.points[1] >= 5 ? 1 : 0;
     s.form =
@@ -69,7 +63,7 @@ export function applyResult(
     stars,
     unlocks,
     achievements: checkAchievements(s),
-    training: advanceTraining(s, played),
+    training: advanceTraining(s),
   };
 }
 

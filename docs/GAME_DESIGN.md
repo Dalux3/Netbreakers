@@ -9,7 +9,7 @@
 
 Unter Career zeigt der Pfad die Siege und Pokale jeder Liga. Viertelfinale, Halbfinale und Finale bleiben bis zum Sieg offen. Die Halbfinals ungerader Ligen finden im Sand statt. Ein Pokal bringt 250 Spielmünzen pro Ligastufe. Nach der Qualifikation folgen fünf WM-Spiele mit einem Beach-Achtelfinale und dem Finale im Crown Stadium. Der Weltmeister erhält 2500 Spielmünzen und kann seinen Titel gegen wechselnde Herausforderer verteidigen. Turnierformate sind fest, Endspiele gehen über zwei Gewinnsätze.
 
-Der Einstieg behält die vier kurzen Lektionen und einen sofort spielbaren Power Spike. In der Halle zeigt der Aufstellungsplan die sechs Startplätze vor der ersten Rotation. Das Profil eines Spielers bleibt bei Positionswechseln erhalten. Für Ausdauer und Erholung trainiert der ganze Kader, die übrigen Übungen im Gym verbessern Ace. Reserven können zusätzlich während abgeschlossener Spiele ein individuelles Trainingsziel verfolgen.
+Der Einstieg behält die vier kurzen Lektionen und einen sofort spielbaren Power Spike. In der Halle zeigt der Aufstellungsplan die sechs Startplätze vor der ersten Rotation. Das Profil eines Spielers bleibt bei Positionswechseln erhalten. Für Ausdauer und Erholung trainiert der ganze Kader, die übrigen Übungen im Gym verbessern den gewählten Spieler. Bezahlte Trainer arbeiten nebenbei bis zum nächsten Match.
 
 Im Trainingsmodus zählt die tatsächliche Auslösung einer Fähigkeit der eigenen Mannschaft. Bei speziellen Aufschlägen zählt nur ein auf das gegnerische Feld gerichteter erfolgreicher Versuch. Die vorhandenen Liga- und Slotfreigaben gelten weiter. Das Training bleibt kostenlos.
 
@@ -100,12 +100,14 @@ Die meisten Aktionen sind **kontextabhängig** auf einer Taste – das Spiel wei
 
 | Aktion | PC | Handy |
 |---|---|---|
-| Laufen | WASD | Virtueller Joystick links |
-| Aktion (Annahme / Zuspiel / Schlag) | Leertaste oder Linksklick | Grosser Button rechts |
-| Springen (Angriff / Block / Sprungaufschlag) | Shift oder Rechtsklick | Button rechts oben |
+| Laufen | mit der Maus automatisch, WASD jederzeit | Virtueller Joystick links |
+| Aktion antippen (Annahme / Zuspiel / Pass) | Linksklick oder Leertaste | Grosser Button rechts |
+| Aktion halten, dann nochmals (Zielen, Smash) | Linksklick oder Leertaste, Zeitlupe beim Zielen | Grosser Button rechts, Stick zielt |
+| Aufschlag | halten: unter 42 % ins Netz, über 90 % ins Aus | Grosser Button rechts |
+| Springen (Angriff / Block / Sprungaufschlag) | Rechtsklick oder Shift | Button rechts oben |
 | Zielen | Maus-Position auf gegnerischem Feld | Joystick-Richtung beim Schlag |
 | Fähigkeiten 1–4 | 1, 2, 3, 4 | 4 runde Buttons über dem Aktions-Button |
-| Spieler wechseln (manuell) | Q / Tab | Wechsel-Button |
+| Spieler wechseln (manuell) | Mausrad-Klick / Q / Tab | Wechsel-Button |
 | Pause | Esc | Pause-Button |
 
 ### §5.2 Timing-System (Skill + Dopamin)
@@ -297,8 +299,10 @@ Jeder Spieler hat 6 Werte, Stufe 1–20: Muscles (Schlagtempo, sichtbare Muskelm
 Speed (Laufen), Defense (Annahme + Timing-Fenster), Setting (Zuspiel).
 - **Kader:** du selbst (immer auf dem Feld) und 7 Startspieler; 6 stehen auf dem Feld, der Rest sitzt auf der Bank.
 - **Shop:** 12 kaufbare Spieler von 400 bis 12000 Münzen, teurer ist immer besser (`data/players.ts`).
-- **Eigener Charakter:** trainiert gegen Münzen, Kosten `80 × 1,35^(Stufe-1)`.
-- **Mitspieler:** trainieren nur auf der Bank, 2 Plätze (+1 je 20 Sterne, max. 4), +1 auf den gewählten Wert je beendetem Match.
+- **Kisten:** Street 350, Arena 900, Champion 2200 Münzen. Chancen stehen auf jeder Kiste (`data/crates.ts`), Doppelte geben 35 % des Marktpreises zurück. Nur Spielmünzen, kein Echtgeld.
+- **Aktives Training (Gym):** Spieler per Gesicht wählen, Übung selbst spielen, sofort +1, perfekt +2. Belastung 32 je Einheit, kostenlos.
+- **Trainer (passiv):** kostet 60 % von `80 × 1,35^(Stufe-1)`, +1 nach dem nächsten Match, 2 Plätze (+1 je 20 Sterne, max. 4), für Feld und Bank.
+- **Techniken:** Tastenkombinationen (`data/techniques.ts`). Der Trainer führt vor, danach drei geführte Versuche mit abnehmender Zeitlupe. Alternativ gegen Münzen.
 Gegner haben feste Werte gemäss §6.3. Fähigkeiten-Upgrades: Stufe 2–5 kosten `150 × Tier × Stufe`.
 
 ### §10.4 Balancing-Ziele
@@ -340,7 +344,7 @@ Publikum in allen Hallen (auch School Gym): instanzierte runde Figuren, die bei 
 ## §13 Feedback und «Juice»
 - Jeder Kontakt: Timing-Label (PERFECT/GOOD/OK), Ton mit passender Tonhöhe, kleiner Partikel-Puff.
 - Spike-Treffer: Hit-Stop 60 ms, Kamera-Ruck, Ball-Trail. Ass/Punkt: Zeitlupe des Bodenkontakts, Staubring.
-- **Highlight-Replay** bei perfektem Abschluss, Fähigkeit, langem Ballwechsel (> 10 Kontakte), Blockpunkt oder Matchgewinn mit aufgezeichnetem Abschluss. 2,85 s Kamerafahrt mit Zeitlupe am Kontakt und Gegenschuss zur Landung. Überspringbar mit Tipp, Klick, Schlag oder Sprung. Entfällt bei Calm oder Cinematics Off.
+- **Highlight-Replay** bei perfektem Abschluss, Fähigkeit, langem Ballwechsel (> 10 Kontakte), Blockpunkt oder Matchgewinn mit aufgezeichnetem Abschluss. 5 s: Anlauf, Grossaufnahme des Gesichts fast im Stillstand (Aura, Fokuslinien), Kontakt mit Impact-Frame, Gegenschuss zur Landung. Das Netz bleibt sichtbar. Überspringbar mit Tipp, Klick, Schlag oder Sprung. Entfällt bei Calm oder Cinematics Off.
 - Punktestand-Anzeige wie TV-Einblendung, «SET POINT!», «MATCH POINT!»-Banner, Spirit-Leiste glüht wenn voll.
 - Spieler reagieren: Abklatschen nach Punkten, Kopf schütteln nach Fehlern.
 

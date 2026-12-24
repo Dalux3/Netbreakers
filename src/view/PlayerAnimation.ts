@@ -3,7 +3,7 @@ import { poseFor } from './Animations';
 import { applyPose } from './Pose';
 import type { Frame } from './Frame';
 import type { GameView } from './GameView';
-import type { Replay } from './Replay';
+import { FOCUS, type Replay } from './Replay';
 export class PlayerAnimation {
   private yaw: number[] = [];
   private wasAir: boolean[] = [];
@@ -159,8 +159,15 @@ export class PlayerAnimation {
         }
       }
       if (replay) {
-        if (replay.impact.playerId === i) replay.reach(rig, frame.ball, rig.look.leftHand);
-        else if (replay.occludes(view.renderer.camera, i, new THREE.Vector3(a.x, a.y + 1.4, a.z)))
+        if (replay.impact.playerId === i) {
+          replay.reach(rig, frame.ball, rig.look.leftHand);
+          if (replay.focused) {
+            // Anspannung: feines Zittern, erst konzentriert, dann brennender Blick
+            const u = (replay.t - FOCUS[0]) / (FOCUS[1] - FOCUS[0]);
+            rig.root.position.x += Math.sin(replay.t * 95) * 0.005 * u;
+            rig.setExpression(u < 0.4 ? 'determined' : 'aura');
+          } else if (replay.t >= FOCUS[1]) rig.setExpression('roar');
+        } else if (replay.occludes(view.renderer.camera, i, new THREE.Vector3(a.x, a.y + 1.4, a.z)))
           rig.root.scale.setScalar(0);
       }
     });

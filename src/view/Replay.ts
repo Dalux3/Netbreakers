@@ -10,19 +10,23 @@ export interface Impact {
   block: boolean;
 }
 
-export const DURATION = 7;
-export const CONTACT = 3.2;
-const SLOW = 2;
-const CUT = 4.2;
-const LANDED = 6.2;
+export const DURATION = 5;
+/** Grossaufnahme vor dem Kontakt: die Figur ist voll im Tunnel */
+export const FOCUS = [1.05, 2.15] as const;
+export const CONTACT = 2.6;
+const CUT = 3.3;
+const LANDED = 4.5;
 
 /** Die Uhr läuft in Sekunden, der Mitschnitt in 60-Hz-Schritten. */
 export function replayIndex(t: number, hit: number, end: number): number {
   // Anlauf fast in Echtzeit, die letzten Schritte vor und nach dem Kontakt in Zeitlupe
   const before = Math.min(12, hit * 0.3);
   const after = Math.min(8, (end - hit) * 0.35);
-  if (t < SLOW) return ((hit - before) * Math.max(0, t)) / SLOW;
-  if (t < CONTACT) return hit - (before * (CONTACT - t)) / (CONTACT - SLOW);
+  const [start, stop] = FOCUS;
+  // Während der Grossaufnahme steht die Zeit fast still
+  if (t < start) return ((hit - before) * Math.max(0, t)) / start;
+  if (t < stop) return hit - before + (before * 0.3 * (t - start)) / (stop - start);
+  if (t < CONTACT) return hit - (before * 0.7 * (CONTACT - t)) / (CONTACT - stop);
   if (t < CUT) return hit + (after * (t - CONTACT)) / (CUT - CONTACT);
   return hit + after + (end - hit - after) * Math.min(1, (t - CUT) / (LANDED - CUT));
 }
@@ -66,6 +70,33 @@ export class Replay {
     return this.t >= CUT;
   }
 
+  get focused(): boolean {
+    return this.t >= FOCUS[0] && this.t < FOCUS[1];
+  }
+
+  /** Blickrichtung aufs Gesicht; läuft nach der Pose, damit Kopfdrehung und Sprung stimmen */
+  closeUp(camera: PerspectiveCamera, rig: Rig): void {
+    const u = (this.t - FOCUS[0]) / (FOCUS[1] - FOCUS[0]);
+    const face = rig.face.getWorldPosition(new Vector3());
+    const ahead = rig.face.getWorldDirection(new Vector3());
+    ahead.y = 0;
+    ahead.normalize();
+    const side = Math.sign(face.x * -ahead.z || 1);
+    const angle = side * (0.5 - 0.22 * u);
+    const portrait = camera.aspect < 0.8;
+    const reach = (portrait ? 1.5 : 1.15) - 0.3 * u;
+    camera.position.set(
+      face.x + (ahead.x * Math.cos(angle) - ahead.z * Math.sin(angle)) * reach,
+      face.y + 0.3 - 0.14 * u,
+      face.z + (ahead.z * Math.cos(angle) + ahead.x * Math.sin(angle)) * reach,
+    );
+    camera.fov = 37;
+    camera.lookAt(face);
+    camera.rotateZ(side * (0.13 - 0.05 * u));
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
+
   get index(): number {
     return replayIndex(this.t, this.hit, this.frames.length - 1);
   }
@@ -74,6 +105,7 @@ export class Replay {
   // ausblenden, wenn sie die Sicht auf den Schlagarm verdecken.
   occludes(camera: PerspectiveCamera, id: number, chest: Vector3): boolean {
     if (this.landing || id === this.impact.playerId) return false;
+    if (this.focused) return chest.distanceTo(camera.position) < 2.6;
     const local = camera.worldToLocal(chest);
     return local.z > -1.85 && Math.abs(local.x) < 1.1;
   }

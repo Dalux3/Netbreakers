@@ -71,7 +71,11 @@ export function holdBall(m: Match): void {
 export const serveWindow = (m: Match): number =>
   m.serveChallenge ? Math.min(0.06, 0.032 + m.player(m.serverId).stats.serve * 0.0014) : 0.05 * m.assist;
 
-const chargeTicks = (m: Match) => (m.serveChallenge && m.isHuman(m.player(m.serverId)) ? 52 : S.chargeTicks);
+const chargeTicks = (m: Match) =>
+  m.serveChallenge && m.isHuman(m.player(m.serverId)) ? S.humanTicks : S.chargeTicks;
+/** Flugweite des menschlichen Aufschlags hinter dem Netz: ab S.out landet er hinter der Grundlinie */
+export const serveDepth = (m: Match, power: number): number =>
+  ((m.beach ? 8 : 9) * (power - 0.3)) / (S.out - 0.3);
 export const servePower = (m: Match): number => Math.max(0, Math.min(1, m.serveCharge / chargeTicks(m)));
 
 export function stepServe(m: Match): void {
@@ -106,7 +110,7 @@ export function stepServe(m: Match): void {
   }
 }
 
-export function releaseServe(m: Match, aim: Point2 | null): void {
+export function releaseServe(m: Match, aim: Point2 | null, float = false): void {
   if (m.phase !== 'serve' || m.serveCharge < 0 || (m.strictServe && m.phaseT > S.autoTicks)) return;
   const p = m.player(m.serverId);
   const power = servePower(m);
@@ -115,7 +119,7 @@ export function releaseServe(m: Match, aim: Point2 | null): void {
   m.phaseT = 0;
   m.serveCharge = -1;
   setAnim(p, 'serve', 24);
-  serveShot(m, p, power, jumped, aim ?? m.brains[p.team].serveAim());
+  serveShot(m, p, power, jumped, aim ?? m.brains[p.team].serveAim(), float && m.floatServe);
 }
 
 export const receivingTeam = (m: Match): TeamId => other(m.rules.serving);

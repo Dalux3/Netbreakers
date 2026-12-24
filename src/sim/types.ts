@@ -50,6 +50,8 @@ export interface PendingContact extends ContactWindow {
   runTick: number;
   aim: Point2 | null;
   released: boolean;
+  /** Power Smash: Absprung selbst getimt */
+  power?: boolean;
   auto?: Quality;
 }
 

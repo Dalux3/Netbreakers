@@ -1,4 +1,4 @@
-import { serveWindow } from './Serve';
+import { serveDepth, serveWindow } from './Serve';
 import { BALANCE } from '../data/balance';
 import { type Kick, solveVelocity, stepBall, copyBall, createBall } from './Ball';
 import { scorePoint } from './Scoring';
@@ -153,8 +153,10 @@ export function performContact(
 
   let s: Shot;
   let shanked = false;
-  if (pc.kind === 'spike') s = spikeShot(m, p, pc.aim, quality, lob);
-  else if (pc.kind === 'set') s = setShot(m, p, pc.aim, quality);
+  if (pc.kind === 'spike') {
+    s = spikeShot(m, p, pc.aim, quality, lob);
+    if (pc.power && !lob) s.speed *= BALANCE.spike.powerJump;
+  } else if (pc.kind === 'set') s = setShot(m, p, pc.aim, quality);
   else ({ s, shanked } = bumpShot(m, p, pc.aim, quality, before, incoming));
 
   m.liberoSet = p.id === m.libero && pc.kind === 'set' && Math.abs(p.z) <= 3;
@@ -349,7 +351,14 @@ function spikeShot(m: Match, p: Player, aim: Point2 | null, q: Quality, lob: boo
   return s;
 }
 
-export function serveShot(m: Match, p: Player, power: number, jumped: boolean, aim: Point2): void {
+export function serveShot(
+  m: Match,
+  p: Player,
+  power: number,
+  jumped: boolean,
+  aim: Point2,
+  float = false,
+): void {
   const S = BALANCE.serve;
   const stats = p.stats;
   const off = Math.abs(power - S.sweet);
@@ -362,17 +371,26 @@ export function serveShot(m: Match, p: Player, power: number, jumped: boolean, a
   m.ball.y = 2.35 + (jumped ? p.y : 0) + (q === 'perfect' ? 0.28 : 0);
   scatter(m, s, { perfect: 0.25, good: 0.65, ok: 1.25 }[q] * (jumped ? 1.5 : 1) * statFactor(stats.serve));
   if (m.serveChallenge && m.isHuman(p)) {
-    if (power > 0.85) s.tz += side * (power - 0.85) * 22;
-    if (power < 0.63) {
+    // Länger gehalten = weiter und härter: zu kurz bleibt im Netz, zu lang fliegt ins Aus
+    s.tz += side * serveDepth(m, power) - aim.z;
+    s.speed += (power - S.sweet) * S.perPower + (q === 'perfect' ? 1.5 : 0);
+    if (power < S.short) {
       s.clearNet = false;
-      s.tz -= side * (0.63 - power) * 32;
+      // Mitten ins Netzband, nicht darunter durch
+      s.tz = side * 0.15;
+      s.ty = NET - 0.45;
+      s.speed = 9 + power * 6;
     }
-    if (q === 'perfect') s.speed += 1.5;
+  } else {
+    if (power > 0.86) s.tz += side * (power - 0.86) * 30;
+    if (power < 0.55 && !m.abilities.isAwakened(p.team)) {
+      s.clearNet = false;
+      s.tz -= side * (0.55 - power) * 14;
+    }
   }
-  if (power > 0.86) s.tz += side * (power - 0.86) * 30;
-  if (power < 0.55 && !m.abilities.isAwakened(p.team)) {
-    s.clearNet = false;
-    s.tz -= side * (0.55 - power) * 14;
+  if (float) {
+    s.flutter = S.float;
+    s.speed *= 0.92;
   }
   m.touches.register(p.team, p.id);
   // Nach dem Aufschlag darf der Gegner dreimal spielen

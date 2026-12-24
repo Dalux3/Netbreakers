@@ -50,6 +50,8 @@ export function matchStars(o: Outcome): number {
 
 export const trainingCost = (level: number): number =>
   Math.round(ECONOMY.trainingBase * ECONOMY.trainingGrowth ** (level - 1));
+/** Trainer: billiger als das alte Sofort-Training, dafür erst nach dem nächsten Match */
+export const coachingCost = (level: number): number => Math.round(trainingCost(level) * 0.6);
 /** Kosten, um eine Fähigkeit auf "level" (2–5) zu bringen */
 export const upgradeCost = (tier: number, level: number): number => 150 * tier * level;
 export const abilityPrice = (tier: number): number => ECONOMY.abilityPrice[tier];

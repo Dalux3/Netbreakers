@@ -20,13 +20,39 @@ export class Input {
   /** Mausposition in normalisierten Gerätekoordinaten. */
   mouseX = 0;
   mouseY = 0;
-  touch = false;
+  private touching = false;
+  /** Meldet den Wechsel zwischen Touch und Maus/Tastatur (blendet die Handy-Tasten ein und aus) */
+  onTouch?: (on: boolean) => void;
+  get touch(): boolean {
+    return this.touching;
+  }
+  set touch(on: boolean) {
+    if (on === this.touching) return;
+    this.touching = on;
+    if (!on) this.stickX = this.stickY = 0;
+    this.onTouch?.(on);
+  }
+  /** Bevorzugte Bedienung: bestimmt Beschriftungen und Laufhilfe */
+  scheme: 'mouse' | 'keyboard' = 'mouse';
+  /** Angriff wird gerade gezielt */
+  aiming = false;
   bindings: Record<string, string> = {};
   pad = new Pad();
 
   attach(target: HTMLElement, playing: () => boolean = () => true): void {
     // Handys zeigen schon vor der ersten Berührung HIT/JUMP statt Tastennamen
     this.touch = matchMedia('(pointer: coarse)').matches;
+    // Geräte ganz ohne Maus bleiben bei den Touch-Tasten
+    const leaveTouch = (): void => {
+      if (matchMedia('(any-pointer: fine)').matches) this.touch = false;
+    };
+    const pointer = (e: PointerEvent): void => {
+      if (e.pointerType === 'touch') {
+        if (e.type === 'pointerdown') this.touch = true;
+      } else if (e.type === 'pointerdown' || e.movementX || e.movementY) leaveTouch();
+    };
+    window.addEventListener('pointerdown', pointer, true);
+    window.addEventListener('pointermove', pointer, true);
     window.addEventListener('keydown', (e) => {
       const code = translate(this.bindings, e.code);
       // In Menüs bleiben Tab, Pfeiltasten und Leertaste beim Browser.
@@ -34,7 +60,7 @@ export class Input {
       if (['Space', 'Tab', 'ShiftLeft', 'ShiftRight'].includes(code)) e.preventDefault();
       if (e.repeat) return;
       this.keys.add(code);
-      this.touch = false;
+      leaveTouch();
       if (code === 'Space') this.press('action');
       if (code.startsWith('Shift')) this.press('jump');
       if (code === 'KeyQ' || code === 'Tab') this.press('switch');
@@ -52,16 +78,24 @@ export class Input {
       this.mouseX = (e.clientX / window.innerWidth) * 2 - 1;
       this.mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
     });
-    target.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch') {
-        this.touch = true;
-        return;
+    // Bewusst mousedown statt pointerdown: Letzteres meldet eine zweite Maustaste nicht, solange die erste hält
+    let held = false;
+    target.addEventListener('mousedown', (e) => {
+      if (this.touch) return;
+      if (e.button === 1) {
+        e.preventDefault();
+        this.press('switch');
       }
-      if (e.button === 0) this.press('action');
+      if (e.button === 0) {
+        held = true;
+        this.press('action');
+      }
       if (e.button === 2) this.press('jump');
     });
-    target.addEventListener('pointerup', (e) => {
-      if (e.pointerType !== 'touch' && e.button === 0) this.release();
+    window.addEventListener('mouseup', (e) => {
+      if (e.button !== 0 || !held) return;
+      held = false;
+      this.release();
     });
   }
 

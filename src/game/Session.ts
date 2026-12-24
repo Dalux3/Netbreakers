@@ -9,12 +9,12 @@ import { bindPractice } from './PracticeSession';
 import { bindFeedback } from './MatchFeedback';
 import { captainLook } from '../view/Portrait';
 import { audio } from '../audio/AudioManager';
-import { keyName } from '../core/Bindings';
+import { controlNames } from '../core/Bindings';
 import type { Input } from '../core/Input';
 import type { TimeScale } from '../core/TimeScale';
 import { BALANCE } from '../data/balance';
 import { cosmetic } from '../data/cosmetics';
-import { TEXTS } from '../data/texts';
+
 import type { SaveData } from '../save/SaveManager';
 import { Match } from '../sim/Match';
 import type { Command } from '../sim/Commands';
@@ -27,6 +27,10 @@ import { commandsFrom } from './Controls';
 import { helpFactor, kitsFor, sidesFor, type MatchConfig } from './Setup';
 import { Bench } from './Bench';
 import { bench, nameOf, trainees } from './Roster';
+import { SmashAim } from './SmashAim';
+import { TechniqueCoach } from './TechniqueCoach';
+import { knows, practice } from './Academy';
+import type { Technique } from '../data/techniques';
 import { Tutorial } from './Tutorial';
 
 export interface SessionDeps {
@@ -40,6 +44,8 @@ export interface SessionDeps {
 
 /** demo = Menü-Hintergrund oder automatisches Testmatch ohne Eingaben */
 export interface SessionHooks {
+  /** Technik im Trainer abgeschlossen */
+  onLearned?(): void;
   onProgress?(): void;
   onPause(): void;
   onFinish(outcome: Outcome, bestRally: number, history: [number, number][]): void;
@@ -65,7 +71,7 @@ export class Session {
   private listeners = new AbortController();
   private deadTime = 0;
   private nextPoint() {
-    if (this.match.guided || this.paused) return;
+    if (this.match.guided || this.coach || this.paused) return;
     if (this.match.phase !== 'point' && this.match.phase !== 'setEnd') return;
     this.replayIn = -1;
     if (this.view.replaying) this.view.endReplay(this.deps.save.settings.camera);
@@ -76,6 +82,20 @@ export class Session {
     this.deadTime = 0;
   }
   private finishIn = -1;
+  private smash = new SmashAim();
+  coach: TechniqueCoach | null = null;
+  private learnedIn = -1;
+  /** Geführter Technik-Trainer statt freiem Training */
+  learn(tech: Technique): void {
+    const s = this.deps.save;
+    this.coach?.dispose();
+    this.learnedIn = -1;
+    this.lesson = '';
+    this.coach = new TechniqueCoach(this.match, tech, this.smash, this.deps.timeScale, () => {
+      practice(s, tech.id);
+      this.hooks?.onProgress?.();
+    });
+  }
   private drillSide: TeamId | null = null;
 
   constructor(
@@ -159,6 +179,8 @@ export class Session {
       const { hair, hairColor, skin } = captainLook(config.opponent);
       Object.assign(m.player(7), { hair, hairColor, skin, name: config.opponent.captain.name });
     }
+    m.floatServe = training || knows(s, 'floatServe');
+    m.powerSmash = training || knows(s, 'powerSmash');
     this.bench = new Bench(
       s,
       m,
@@ -332,7 +354,8 @@ export class Session {
     }
     let commands: Command[] = [];
     if (this.hooks) {
-      const f = this.deps.input.poll();
+      const raw = this.deps.input.poll();
+      const f = this.coach ? this.coach.frame(raw) : raw;
       if (f.actionPressed) this.nextPoint();
       if (f.pausePressed) return this.pause();
       if (
@@ -355,14 +378,24 @@ export class Session {
         if (f.actionPressed) this.view.entrance = 0;
         return;
       }
-      commands = commands.concat(commandsFrom(m, this.view, this.deps.input, f, this.deps.save.settings));
+      commands = commands.concat(
+        commandsFrom(m, this.view, this.deps.input, f, this.deps.save.settings, this.smash),
+      );
     }
+    if (this.coach?.hold) return;
     if (this.duel) commands.push(...this.duel.commands(m));
     if (this.tutorial) {
       commands = this.tutorial.update(commands);
       if (this.tutorial.done && this.finishIn < 0) this.finishIn = 0.01;
       if (this.tutorial.hold) return;
     }
+    // Im Sprung kurz Zeitlupe, damit Zielen und der zweite Schlag machbar sind
+    if (this.smash.aiming && m.player(m.control.playerId).y > 0 && m.secondId < 0)
+      this.deps.timeScale.set(
+        'aim',
+        { easy: 0.4, normal: 0.5, hard: 0.75 }[this.deps.save.settings.difficulty],
+        0.1,
+      );
     m.step(commands);
     this.view.capture();
   }
@@ -397,6 +430,13 @@ export class Session {
     }
     this.hud?.update(this.match, dt);
     this.hud?.tutorial(this.tutorialView());
+    this.hud?.combo(this.coach?.view ?? null);
+    if (this.coach?.done && !this.paused) {
+      if (this.learnedIn < 0) {
+        this.learnedIn = 2.6;
+        audio.play('gong');
+      } else if ((this.learnedIn -= dt) <= 0) return this.hooks?.onLearned?.();
+    }
     this.hud?.hint(
       this.lesson && this.match.phase !== 'rally'
         ? this.lesson
@@ -412,17 +452,7 @@ export class Session {
   private tutorialView() {
     const view = this.tutorial?.view;
     if (!view || this.tutorial?.done) return null;
-    const input = this.deps.input;
-    const label = (code: string) => keyName(input.bindings[code] ?? code);
-    const keys = input.touch
-      ? TEXTS.keys.touch
-      : input.pad.active
-        ? { action: 'A', jump: 'B', move: 'Stick' }
-        : {
-            action: label('Space'),
-            jump: label('ShiftLeft'),
-            move: ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(label).join(' '),
-          };
+    const keys = controlNames(this.deps.input);
     return { ...view, text: view.text.replace(/\{(\w+)\}/g, (_, k: keyof typeof keys) => keys[k]) };
   }
 
@@ -469,6 +499,8 @@ export class Session {
   }
 
   drill(side: TeamId): void {
+    this.coach?.dispose();
+    this.coach = null;
     this.stopContest?.();
     this.stopContest = undefined;
     this.lesson = this.contestResult = '';
@@ -497,6 +529,7 @@ export class Session {
 
   dispose(): void {
     this.stopContest?.();
+    this.coach?.dispose();
     this.listeners.abort();
     this.duel?.dispose();
     this.view.dispose();

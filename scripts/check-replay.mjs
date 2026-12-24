@@ -32,16 +32,21 @@ try {
     if (scenario === 'portrait') await p.setViewportSize({ width: 390, height: 844 });
     const tick = await p.evaluate((reason) => {
       const debug = window.__debug;
-      void debug.autoMatch(1, 6);
-      const s = debug.app.session;
-      const m = s.match;
+      let s;
+      let m;
       let found = false;
-      m.events.on('point', (e) => {
-        found = e.reason === reason && s.replayIn > 0 && !!s.view.clip;
-      });
-      for (let i = 0; i < 60000 && !found && m.phase !== 'over'; i++) {
-        s.step();
-        if (s.view.cinematics.busy) s.view.cinematics.finish();
+      // Nicht jeder Satz enthält einen Blockpunkt: notfalls weitere Matches spielen
+      for (let game = 0; game < 8 && !found; game++) {
+        void debug.autoMatch(1, 6);
+        s = debug.app.session;
+        m = s.match;
+        m.events.on('point', (e) => {
+          found = e.reason === reason && s.replayIn > 0 && !!s.view.clip;
+        });
+        for (let i = 0; i < 60000 && !found && m.phase !== 'over'; i++) {
+          s.step();
+          if (s.view.cinematics.busy) s.view.cinematics.finish();
+        }
       }
       if (!found) throw Error('Missing ' + reason);
       s.render(1.01, 1);
@@ -54,7 +59,7 @@ try {
     }, reason);
     if (process.argv.includes('--video') && scenario !== 'portrait') {
       await p.waitForTimeout(270);
-      for (let frame = 0; frame < 210; frame++) {
+      for (let frame = 0; frame < 150; frame++) {
         await p.evaluate((frame) => {
           const v = window.__debug.app.session.view;
           if (frame === 0) v.replay.t = 0;
@@ -64,15 +69,17 @@ try {
       }
     }
     for (const [t, name] of [
-      [1, 'rise'],
-      [3.2, 'impact'],
-      [5, 'flight'],
-      [6.8, 'floor'],
+      [0.7, 'rise'],
+      [1.9, 'focus'],
+      [2.6, 'impact'],
+      [3.7, 'flight'],
+      [4.8, 'floor'],
     ]) {
       await p.evaluate((t) => {
         const s = window.__debug.app.session;
-        s.view.replay.t = t;
-        s.view.render(0, 1);
+        // Kurz davor beginnen, damit die Effekte des Augenblicks mitlaufen
+        s.view.replay.t = Math.max(0, t - 0.9);
+        for (let i = 0; i < 9; i++) s.view.render(0.1, 1);
       }, t);
       await p.waitForTimeout(280);
       await p.screenshot({ path: 'smoke/' + scenario + '-' + name + '.png' });

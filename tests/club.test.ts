@@ -125,7 +125,7 @@ it('Der Coach berücksichtigt Tastaturbelegung, Touch und goldenen Zeitpunkt', (
   expect(instruction(m, input)).toContain('Hold F');
   input.touch = true;
   expect(instruction(m, input)).toContain('HIT');
-  m.serveCharge = 39;
+  m.serveCharge = 48;
   m.serveChallenge = true;
   expect(instruction(m, input)).toContain('Release');
 });

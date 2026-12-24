@@ -111,7 +111,32 @@ export function settingsPanel(app: App, redraw: () => void): HTMLElement {
       ['official', 'Official (25, best of 5)'],
     ]),
     h('p', 'help', MENU_TEXT.Settings.controller),
-    h('h2', '', 'Keyboard'),
+    h('h2', '', 'Controls'),
+    h('p', 'help', MENU_TEXT.Settings.mouse),
+    choice('Play with', 'controls', [
+      ['mouse', 'Mouse · recommended'],
+      ['keyboard', 'Keyboard'],
+    ]),
+    h(
+      'div',
+      'mouse-map',
+      ...(
+        [
+          ['left', 'Left click', 'Tap to pass. Hold to aim, click again to smash. Hold and let go to serve'],
+          ['right', 'Right click', 'Jump and block'],
+          ['wheel', 'Wheel click', 'Switch player'],
+          ['', 'Move the mouse', 'Aim'],
+        ] as const
+      ).map(([part, name, text]) =>
+        h(
+          'div',
+          '',
+          h('i', 'mouse ' + part, h('u', 'l'), h('u', 'r'), h('u', 'w')),
+          h('span', '', h('b', '', name), h('small', '', text)),
+        ),
+      ),
+    ),
+    h('h2', '', 'Keyboard keys'),
     h(
       'div',
       'row',

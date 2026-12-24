@@ -48,7 +48,17 @@ browser.on('disconnected', () => {
 });
 log('running');
 
-async function open(name, viewport, mobile, save = { version: 2, tutorialDone: true }, query = '') {
+async function open(
+  name,
+  viewport,
+  mobile,
+  save = {
+    version: 5,
+    tutorialDone: true,
+    club: { seen: ['tour/roster', 'tour/training', 'tour/market', 'tour/techniques'] },
+  },
+  query = '',
+) {
   stage = name;
   const context = await browser.newContext({
     viewport,
@@ -218,17 +228,23 @@ async function checkUi(page, name) {
   for (const [button, file] of [
     ['Career', 'career'],
     ['Team', 'team'],
-    [['Team', 'Shop'], 'shop'],
+    ['Shop', 'shop'],
     [['Play', 'How to Play'], 'howto'],
     ['Play', 'quick'],
     ['Settings', 'settings'],
   ]) {
     for (const step of [].concat(button)) await page.getByRole('button', { name: step, exact: true }).click();
     await page.waitForTimeout(600);
+    // Erster Besuch: der Rundgang muss von selbst erscheinen
+    if (['team', 'shop'].includes(file)) {
+      await shot(page, `desktop-tour-${file}`);
+      await page.getByRole('button', { name: 'End tour' }).click();
+    }
     if (file === 'team') {
       await shot(page, 'desktop-roster');
       await checkUi(page, 'roster');
       await page.getByRole('button', { name: 'Training', exact: true }).click();
+      await page.getByRole('button', { name: 'End tour' }).click();
       await shot(page, 'desktop-gym');
       await checkUi(page, 'gym');
       const beforeGym = await page.evaluate(() => window.__debug.app.save.data.training.power);
@@ -244,9 +260,13 @@ async function checkUi(page, name) {
           return true;
         });
       }
-      if ((await page.evaluate(() => window.__debug.app.save.data.training.power)) !== beforeGym + 1)
+      if ((await page.evaluate(() => window.__debug.app.save.data.training.power)) !== beforeGym + 2)
         problems.push('gym');
       await page.getByRole('button', { name: 'Close', exact: true }).click();
+      await page.getByRole('button', { name: 'Techniques', exact: true }).click();
+      await page.getByRole('button', { name: 'End tour' }).click();
+      await shot(page, 'desktop-techniques');
+      await checkUi(page, 'techniques');
       await page.getByRole('button', { name: 'Loadout', exact: true }).click();
       await page.waitForTimeout(900);
     }
@@ -269,6 +289,7 @@ async function checkUi(page, name) {
     window.__debug.app.go('shop');
   });
   await page.getByRole('button', { name: /Buy .*400$/i }).click();
+  await page.waitForTimeout(400);
   await shot(page, 'desktop-signing');
   await page.getByRole('button', { name: 'Join team' }).click();
   if (
@@ -278,6 +299,20 @@ async function checkUi(page, name) {
     ))
   )
     problems.push('signing');
+  await page.evaluate(() => (window.__debug.app.save.data.coins = 2200));
+  await page.getByRole('button', { name: 'Crates', exact: true }).click();
+  await checkUi(page, 'crates');
+  await page.getByRole('button', { name: /^Open.*2200$/i }).click();
+  await page.waitForTimeout(1500);
+  await shot(page, 'desktop-crate');
+  await page.locator('.reveal .primary').click();
+  if (!(await page.evaluate(() => window.__debug.app.save.data.roster.owned.length === 2)))
+    problems.push('crate');
+  await page.getByRole('button', { name: 'Style', exact: true }).click();
+  await page.locator('.cosmetic').nth(4).click();
+  await page.waitForTimeout(500);
+  await shot(page, 'desktop-style');
+  await checkUi(page, 'style');
   await page.getByText('‹ Back').click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('button', { name: 'Training', exact: true }).click();
@@ -298,7 +333,7 @@ async function checkUi(page, name) {
         { type: 'ability', team: 0, slot: 0 },
         { type: 'action', phase: 'press', playerId },
       ]);
-      for (let i = 1; i < 39; i++) m.step(i === 21 ? [{ type: 'jump', playerId }] : []);
+      for (let i = 1; i < 48; i++) m.step(i === 27 ? [{ type: 'jump', playerId }] : []);
       m.step([{ type: 'action', phase: 'release', playerId, aim: { x: 0, z: -6 } }]);
     }
     const saved = JSON.parse(localStorage.getItem('spike-awakening-save'));
@@ -311,7 +346,9 @@ async function checkUi(page, name) {
   await page.locator('.wide').first().click();
   await page.evaluate(() => window.__debug.app.session.pause());
   await page.getByText('Team & tactics').click();
-  await page.locator('.swap-line button:enabled').first().click();
+  await page.locator('.court-row .face-tile').first().click();
+  await shot(page, 'desktop-substitution');
+  await page.locator('.reserve-row .face-tile').first().click();
   if (!(await page.getByText(/5 changes left/i).count())) problems.push('substitution');
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
   await page.waitForTimeout(500);
@@ -457,7 +494,7 @@ for (const [name, width, height, mobile] of [
   await checkUi(page, `${name} menu`);
   for (const [button, file] of [
     ['Team', 'roster'],
-    [['Team', 'Shop'], 'shop'],
+    ['Shop', 'shop'],
     [['Play', 'How to Play'], 'howto'],
   ]) {
     for (const step of [].concat(button)) await page.getByRole('button', { name: step, exact: true }).click();
@@ -493,7 +530,7 @@ for (const [name, width, height, mobile] of [
       const m = window.__debug.app.session.match;
       const playerId = m.serverId;
       m.step([{ type: 'action', phase: 'press', playerId }]);
-      for (let i = 1; i < 39; i++) m.step();
+      for (let i = 1; i < 48; i++) m.step();
       m.step([{ type: 'action', phase: 'release', playerId }]);
     });
     await page.waitForTimeout(360);

@@ -128,7 +128,7 @@ export function qualityFor(errMs: number, scale: number): Quality | null {
   return e <= T.perfect * scale ? 'perfect' : e <= T.good * scale ? 'good' : e <= T.ok * scale ? 'ok' : null;
 }
 
-export function pressAction(m: Match, p: Player, aim: Point2 | null): void {
+export function pressAction(m: Match, p: Player, aim: Point2 | null, power = false): void {
   if (p.whiff > 0 || p.pending || p.stun > 0) return;
   const w = p.window;
   if (!w) {
@@ -150,6 +150,7 @@ export function pressAction(m: Match, p: Player, aim: Point2 | null): void {
       pressTick: m.tick,
       runTick: Math.max(w.tick, m.tick + delay),
       aim,
+      power,
       released: false,
     };
   } else if (err >= 0 || err <= -T.earlyWhiff) {

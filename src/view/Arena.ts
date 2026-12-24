@@ -4,6 +4,7 @@ import { ARENAS, type ArenaDef } from '../data/arenas';
 import { buildCourt } from './Court';
 import { Crowd } from './Crowd';
 import { GeoBuilder } from './GeoBuilder';
+import { surroundings } from './Surroundings';
 import { canvasTexture, glow, toon } from './ToonMaterials';
 
 export interface Arena {
@@ -57,44 +58,21 @@ export function buildArena(id: string, density: number, colors?: string[], stage
       sun.color.set('#ffc596');
       for (let j = -11; j <= 11; j++) {
         const h = 5 + rng.int(9);
-        b.box(j % 2 ? '#323655' : '#454162', 2.5, h, 2, j * 2.7, h / 2, -30);
-        for (let k = 1; k < h; k += 2) b.box('#ffc276', 1.65, 0.36, 0.03, j * 2.7, k, -28.97, 'basic');
+        b.box(j % 2 ? '#323655' : '#454162', 2.5, h, 2, j * 5.4, h / 2, -84);
+        for (let k = 1; k < h; k += 2) b.box('#ffc276', 1.65, 0.36, 0.03, j * 5.4, k, -82.97, 'basic');
       }
     }
-    b.box('#29a7bc', 140, 0.1, 62, 0, -0.12, -46, 'basic');
-    for (let i = 0; i < 45; i++)
-      b.box('#bcf3ed', 1 + (i % 5), 0.025, 0.08, 24 * Math.sin(i * 29), -0.055, -16 - i * 0.54, 'basic');
-    b.box('#f2ca85', 60, 0.1, 34, 0, -0.09, 0);
     const disc = new THREE.Mesh(
       new THREE.SphereGeometry(3, 32, 16),
       new THREE.MeshBasicMaterial({ color: '#fff0ac' }),
     );
-    disc.position.set(-16, 9, -42);
+    disc.position.set(-16, 9, -78);
+    disc.scale.setScalar(1.7);
     scenery.add(disc);
-    for (const side of [-1, 1])
-      for (const i of [0, 1, 2]) {
-        const x = side * (9 + i * 3),
-          z = -9 - i * 3,
-          height = 5 + (i % 2) * 2;
-        b.box('#96613d', 0.34, height, 0.34, x, height / 2, z);
-        for (let j = 0; j < 7; j++) {
-          const a = (j * Math.PI * 2) / 7;
-          const leaf = new THREE.Mesh(
-            new THREE.SphereGeometry(1, 9, 5),
-            new THREE.MeshPhongMaterial({ color: j % 2 ? '#409957' : '#298570' }),
-          );
-          leaf.scale.set(1.6, 0.16, 0.52);
-          leaf.rotation.order = 'YXZ';
-          leaf.rotation.y = -a;
-          leaf.rotation.z = -0.28;
-          leaf.position.set(x + Math.cos(a) * 1.16, height - 0.25, z + Math.sin(a) * 1.16);
-          scenery.add(leaf);
-        }
-      }
   } else if (def.id === 'gym') {
     stands('#9c7447');
     // Von oben bleibt das Dach für die taktische Kamera durchsichtig.
-    b.add(new THREE.PlaneGeometry(26, 34).rotateX(Math.PI / 2).translate(0, 9, 0), '#5b6470', 'basic');
+    b.add(new THREE.PlaneGeometry(26, 43).rotateX(Math.PI / 2).translate(0, 9, 4.5), '#5b6470', 'basic');
     for (let z = -15; z <= 15; z += 5) {
       for (const x of [-8, -4, 0, 4, 8]) {
         b.add(
@@ -106,10 +84,17 @@ export function buildArena(id: string, density: number, colors?: string[], stage
       b.add(new THREE.PlaneGeometry(25, 0.32).rotateX(Math.PI / 2).translate(0, 8.83, z), '#39424e', 'basic');
     }
     b.box('#e7dcc3', 30, 9, 0.5, 0, 4.5, -16);
+    // Rückwand hinter der Spielkamera: Bühne mit Vorhang, sichtbar in Wiederholungen
+    b.box('#e7dcc3', 30, 9, 0.5, 0, 4.5, 26);
+    b.box('#b98248', 25, 0.1, 9, 0, -0.06, 21.5);
+    b.box('#8a6f4d', 14, 1.1, 3, 0, 0.55, 24.3);
+    b.box('#5b2430', 12.4, 5.2, 0.2, 0, 3.7, 25.5);
+    for (let x = -6; x <= 6; x += 0.8) b.box('#c0392b', 0.4, 5.2, 0.3, x, 3.7, 25.35);
+    b.box('#8a6f4d', 13.6, 0.7, 0.6, 0, 6.5, 25.3);
     b.box('#a8855a', 30, 1.4, 0.55, 0, 0.7, -15.95);
     for (const s of [-1, 1]) {
-      b.box('#ddd0b4', 0.5, 9, 34, s * 12.5, 4.5, 0);
-      for (let z = -12; z <= 8; z += 5) b.box('#cfe3ee', 0.1, 2.6, 3, s * 12.2, 6, z, 'basic');
+      b.box('#ddd0b4', 0.5, 9, 43, s * 12.5, 4.5, 4.5);
+      for (let z = -12; z <= 23; z += 5) b.box('#cfe3ee', 0.1, 2.6, 3, s * 12.2, 6, z, 'basic');
     }
     for (let x = -10; x <= 10; x += 4) {
       b.box('#8a6f4d', 3, 2.6, 0.1, x, 6.3, -15.69);
@@ -340,11 +325,12 @@ export function buildArena(id: string, density: number, colors?: string[], stage
     fans.frustumCulled = false;
     scenery.add(fans);
   }
+  animated.push(surroundings(def.id, scenery, rng, stage));
   b.build(scenery);
   const dimmed: [THREE.Color, THREE.Color][] = [];
   scenery.traverse((o) => {
     if (o instanceof THREE.Mesh && o.material.color) {
-      const c = o.material.color.multiplyScalar(id === 'beach' ? 1 : 0.34);
+      const c = o.material.color.multiplyScalar(id === 'beach' ? 1 : o.userData.bright ? 0.62 : 0.34);
       dimmed.push([c, c.clone()]);
     }
   });

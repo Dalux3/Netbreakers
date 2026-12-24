@@ -17,7 +17,7 @@ Automatisiert. Der Test-Spieler liest Zielring und Ansage direkt aus dem Spiel; 
 | desktop | Kein Punktestand und keine Einblendungen | ja |  |
 | desktop | Wahlloses Drücken besteht keine Übung | ja | 1/3 · 🏐 Receive |
 | desktop | Tutorial abgeschlossen | ja |  |
-| desktop | Tutorial unter 2,5 Minuten (inkl. 20 s Fehler) | ja | 55 s |
+| desktop | Tutorial unter 2,5 Minuten (inkl. 20 s Fehler) | ja | 48 s |
 | desktop | Alle Spieltasten im Bild und unverdeckt | ja |  |
 | desktop | Erstes Match erreicht 5 Punkte | ja |  |
 | desktop | 0 Konsolenfehler | ja |  |

@@ -15,33 +15,37 @@ export const TEXTS = {
   howTo: [
     [
       'Move',
-      'PC: WASD · Touch: stick',
-      'Run to the circle on the floor. If you are too far away, a teammate takes the ball for you.',
+      'Mouse: automatic · Keys: WASD · Touch: stick',
+      'With the mouse your player runs to the ball alone. WASD still lets you take over at any time.',
     ],
     [
       'Defend (bump)',
-      'PC: SPACE / left click · Touch: HIT',
-      'Press as the ball reaches your arms. Better timing gives a cleaner pass to your setter.',
+      'Left click · SPACE · Touch: HIT',
+      'Tap as the ball reaches your arms. Better timing gives a cleaner pass to your setter.',
     ],
-    ['Set', 'PC: SPACE · Touch: HIT', 'The second hit. Aim left, middle or right with the mouse or stick.'],
+    [
+      'Set',
+      'Left click · SPACE · Touch: HIT',
+      'The second hit. Aim left, middle or right with the mouse or stick.',
+    ],
     [
       'Attack (spike)',
-      'Jump: SHIFT / right click · then SPACE',
-      'Jump into the set ball and hit it. The mouse or stick aims. A quick tap makes a soft tip.',
+      'Tap = pass · Hold = aim · Hit again = smash',
+      'Hold hit: your player runs up and jumps, time slows and the target follows your mouse. Hit again to smash. A single tap keeps the ball safe.',
     ],
     [
       'Block',
-      'SHIFT / right click · Touch: JUMP',
+      'Right click · SHIFT · Touch: JUMP',
       'Stand at the net and jump when the opponent hits. Only front-row players may block.',
     ],
     [
       'Serve',
-      'Hold SPACE or HIT, release on gold',
-      'Better timing gives you a faster serve. Releasing too late can send the ball out.',
+      'Hold and let go',
+      'The longer you hold, the harder and deeper you serve. Too short drops into the net, too long flies out.',
     ],
     [
       'Switch player',
-      'PC: Q · Touch: ⇄',
+      'Wheel click · Q · Touch: ⇄',
       'Control follows the ball automatically. You can also switch yourself.',
     ],
     [
@@ -65,7 +69,11 @@ export const TEXTS = {
       '',
       'Short format: sets to 15. Official format (Settings): sets to 25, best of 5, deciding set to 15. Always 2 points ahead.',
     ],
-    ['Your team', '', 'Buy players in the Shop. Bench players train while the others play.'],
+    [
+      'Your team',
+      '',
+      'Sign players in the Shop or pull them from crates. Train them yourself in the Gym or pay the coach.',
+    ],
   ],
   keys: {
     pc: { action: 'SPACE', jump: 'SHIFT', move: 'WASD' },
@@ -115,26 +123,25 @@ export const MENU_TEXT = {
     recovery: 'Extra recovery during timeouts and set breaks',
     injury: 'Next individual drill risks a 3-minute injury. Change player or rest.',
     load: 'Individual drill · +1 skill / +15 XP / +32 load. Stamina and energy benefit everyone.',
-    serve:
-      'Charge, jump halfway and release in gold. Land three jump serves. Find float serves, feints and smashes in Loadout.',
+    serve: 'Hold hit, jump halfway and let go in gold.',
   },
   HowTo: {
     movement: 'You have a gold arrow. Cyan marks the next player. Hit when the two rings meet.',
     block:
-      'Aim at the gold edge and hold hit to deflect off the block. On defense, move left or right at takeoff to reach that way.',
+      'Aim at the gold edge of the block to deflect off it. On defense, move left or right at takeoff to reach that way.',
     serve:
-      'Release in gold. Too early hits the net, too late goes long. Your teammates cannot rescue a serve.',
+      'Hold longer to serve harder and deeper. Gold is the sweet spot. Too short hits the net, too long goes out.',
     squad:
       'S sets, OP attacks opposite the setter, OH hits outside, MB blocks in the middle. Pause before serving to swap tired players.',
     training:
-      'Team → Training → Gym for strength and jump serves. Open Loadout to practise moves. Arm the skill and trigger it repeatedly. Win league finals to access higher tiers.',
+      'Team → Training. The Gym raises skills, Techniques teaches button combos step by step, Loadout holds special moves.',
     beach:
       'Quick Match → Play beach. Both players can attack and block. Cover more ground by starting early on sand.',
   },
   InMatch: {
-    keys: 'WASD move · Space hit · Shift jump · Mouse aim · 1–4 abilities · Q switch',
+    keys: 'Left click hit · Right click jump · Mouse aim · Wheel click switch · 1–4 abilities · Keys: Space, Shift, WASD, Q',
     practice:
-      'Land 3 jump serves to learn the jump serve. Arm a skill and use it in practice to learn it within your career tier. Serve skills must land in.',
+      'Arm a skill and use it in practice to learn it within your career tier. Serve skills must land in.',
     subs: 'Pause before serving to make substitutions or call a timeout.',
     remaining: ' changes left · Timeout restores energy · ✓ role match',
   },
@@ -151,14 +158,13 @@ export const MENU_TEXT = {
   },
   Roster: {
     sale: ' coins. This removes this player, their XP, gains and saved lineups using them.',
-    role: 'Select a face to compare. ✓ Trained role · On-court ratings include role penalties.',
     chemistry: '% · Shared matches save up to 10% energy · ★ Captain saves 6%.',
-    bench: 'One bench drill per match: +1 skill, +15 XP, +32 load.',
   },
   Settings: {
     menu: 'Menus · Arrows / D-pad to move · Enter / A to select · Esc / B to go back · Left / right to change values',
     light:
       'Photosensitivity warning · Impact frames and flashes may affect sensitive players. Turn on reduced effects and disable cinematics before playing.',
+    mouse: 'The mouse gives you the best aim and one-hand control. The keyboard always works as well.',
     controller:
       'Gamepad · Left stick move · Right stick aim · A hit · B jump · X switch · LB / RB / LT / RT abilities · Start pause',
   },

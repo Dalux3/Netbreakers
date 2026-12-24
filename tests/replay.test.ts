@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { CONTACT, DURATION, Replay, replayIndex } from '../src/view/Replay';
+import { CONTACT, DURATION, FOCUS, Replay, replayIndex } from '../src/view/Replay';
 import type { Frame } from '../src/view/Frame';
 
 it('Zeitlupe trifft exakt den Kontakt und hält am Boden', () => {
@@ -19,6 +19,12 @@ it('Zeitlupe trifft exakt den Kontakt und hält am Boden', () => {
       prev = index;
     }
   }
+});
+
+it('Grossaufnahme liegt vor dem Kontakt und steht fast still', () => {
+  expect(FOCUS[1]).toBeLessThan(CONTACT);
+  const moved = replayIndex(FOCUS[1], 40, 80) - replayIndex(FOCUS[0], 40, 80);
+  expect(moved).toBeLessThan((FOCUS[1] - FOCUS[0]) * 60 * 0.1);
 });
 
 it('Ball bleibt bei Seitenwechsel und Hochformat zwischen den Kinobalken', () => {
@@ -47,6 +53,8 @@ it('Ball bleibt bei Seitenwechsel und Hochformat zwischen den Kinobalken', () =>
         () => {},
       );
       for (; r.t < DURATION; r.t += 0.025) {
+        // In der Grossaufnahme führt das Gesicht, nicht der Ball
+        if (r.t >= FOCUS[0] && r.t < FOCUS[1]) continue;
         const screen = new Vector3().copy(r.sample(camera).ball).project(camera);
         expect(Math.abs(screen.x)).toBeLessThan(0.96);
         expect(Math.abs(screen.y)).toBeLessThan(0.82);

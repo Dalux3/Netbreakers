@@ -1,9 +1,11 @@
 import { strategy } from './Strategy';
 import { MENU_TEXT } from '../../data/texts';
-import { reps, learnedJump } from '../../game/Academy';
+import { reps } from '../../game/Academy';
 import { maxTier } from '../../game/Unlocks';
-import { ROLE_NAMES, ROSTER } from '../../data/characters';
+import { ROSTER } from '../../data/characters';
 import { fits, specialty, nameOf } from '../../game/Roster';
+import { TECHNIQUES } from '../../data/techniques';
+import { faceTile } from './Squad';
 import { ABILITIES } from '../../data/abilities';
 import { TEXTS } from '../../data/texts';
 import type { App } from '../../game/App';
@@ -110,12 +112,18 @@ function trainingPanel(app: App, session: Session): HTMLElement {
   return h(
     'div',
     'list',
+    h('h2', '', 'Techniques · guided'),
     h(
-      'h2',
-      '',
-      'Drills · Jump serve ' +
-        (learnedJump(app.save.data) ? '✓' : (app.save.data.practice.jumpServe ?? 0) + '/3'),
+      'div',
+      'row',
+      ...TECHNIQUES.map((t) =>
+        button(t.name, () => {
+          session.learn(t);
+          session.resume();
+        }),
+      ),
     ),
+    h('h2', '', 'Free drills'),
     h('p', 'help', MENU_TEXT.InMatch.practice),
     button('Gym & skill training', () => {
       app.quitMatch();
@@ -132,6 +140,9 @@ function trainingPanel(app: App, session: Session): HTMLElement {
     ...selects,
   );
 }
+
+/** Position, die gerade ausgewechselt wird (-1 = keine) */
+let leaving = -1;
 
 function tactics(app: App, s: Session): HTMLElement {
   const b = s.bench;
@@ -165,49 +176,37 @@ function tactics(app: App, s: Session): HTMLElement {
     '',
     !b.breaks,
   );
-  const rows = b.ids.map((id, slot) => {
-    const energy = Math.round(b.remaining(id));
-    const choices = b.choices(slot).filter((id) => b.remaining(id) > 0);
-    const select = h(
-      'select',
-      '',
-      ...choices.map((incoming) =>
-        Object.assign(
-          h(
-            'option',
-            '',
-            nameOf(incoming) +
-              ' · ' +
-              specialty(incoming) +
-              ' · ' +
-              Math.round(b.remaining(incoming)) +
-              '%' +
-              (fits(incoming, slot) ? ' ✓' : ' (off role)'),
-          ),
-          { value: incoming },
-        ),
-      ),
+  const refresh = () => app.show(teamPause(app, s));
+  const save = app.save.data;
+  const choices = leaving < 0 ? [] : b.choices(leaving).filter((id) => b.remaining(id) > 0);
+  const energy = (id: string) => Math.round(b.remaining(id));
+  const court = b.ids.map((id, slot) =>
+    faceTile(
+      save,
+      id,
+      () => {
+        leaving = leaving === slot ? -1 : slot;
+        refresh();
+      },
+      { selected: leaving === slot, badge: ROSTER[slot], note: `⚡ ${energy(id)}%` },
+    ),
+  );
+  const reserves = choices.map((id) => {
+    const tile = faceTile(
+      save,
+      id,
+      () => {
+        if (!b.substitute(leaving, id)) return;
+        leaving = -1;
+        refresh();
+      },
+      {
+        badge: specialty(id) + (fits(id, leaving) ? ' ✓' : ' !'),
+        note: `⚡ ${energy(id)}%`,
+      },
     );
-    return h(
-      'div',
-      'swap-line',
-      h(
-        'b',
-        energy < 30 ? 'tired' : '',
-        nameOf(id) + ' · ' + ROLE_NAMES[ROSTER[slot]] + ' · ' + energy + '%',
-      ),
-      choices.length
-        ? select
-        : h('small', '', id === 'you' && energy > 25 ? 'Ace · swap below 26%' : 'No rested reserve'),
-      button(
-        'Swap',
-        () => {
-          if (b.substitute(slot, select.value)) app.show(teamPause(app, s));
-        },
-        'small',
-        !choices.length,
-      ),
-    );
+    tile.classList.add('target');
+    return tile;
   });
   return h(
     'div',
@@ -231,6 +230,19 @@ function tactics(app: App, s: Session): HTMLElement {
             }),
           ),
         ),
-    ...rows,
+    h('h2', '', '1 · Who leaves the court?'),
+    h('div', 'face-row court-row', ...court),
+    h('h2', '', '2 · Who comes in?'),
+    leaving < 0
+      ? h('p', 'help', 'Tap a player above first.')
+      : reserves.length
+        ? h('div', 'face-row reserve-row', ...reserves)
+        : h(
+            'p',
+            'help',
+            b.ids[leaving] === 'you' && energy('you') > 25
+              ? 'Ace can only be swapped below 26 % energy.'
+              : 'No rested reserve available.',
+          ),
   );
 }

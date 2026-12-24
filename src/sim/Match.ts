@@ -133,6 +133,8 @@ export class Match {
   readonly beach: boolean;
   readonly size: number;
   jumpServe = true;
+  floatServe = false;
+  powerSmash = false;
   serveChallenge = false;
 
   constructor(opts: MatchOptions) {
@@ -295,9 +297,9 @@ export class Match {
           this.serveCharge = 0;
           setAnim(p, 'serveHold');
         }
-      } else releaseServe(this, c.aim ?? null);
+      } else releaseServe(this, c.aim ?? null, c.float);
     } else if (this.phase === 'rally') {
-      if (c.phase === 'press') pressAction(this, p, c.aim ?? null);
+      if (c.phase === 'press') pressAction(this, p, c.aim ?? null, c.power && this.powerSmash);
       else releaseAction(p);
     }
   }

@@ -9,6 +9,7 @@ export interface Settings {
   difficulty: 'easy' | 'normal' | 'hard';
   calm: boolean;
   contrast: boolean;
+  controls: 'mouse' | 'keyboard';
   keys: Record<string, string>;
   music: number;
   sfx: number;
@@ -144,6 +145,7 @@ export const defaultSave = (): SaveData => ({
     difficulty: 'normal',
     calm: false,
     contrast: false,
+    controls: 'mouse',
     keys: {},
     music: 0.6,
     sfx: 0.8,
