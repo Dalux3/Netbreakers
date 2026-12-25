@@ -125,7 +125,7 @@ Fenster werden durch Team-Training (§10.3) etwas grösser.
 - **Angriff (Spike):** Anlauf automatisch, wenn Zuspiel kommt; Springen drücken, dann Aktion am höchsten Punkt (Timing). Zielen bestimmt die Richtung.
   Optional: Aktion **antippen** statt halten = Lob/Finte (weicher Ball über den Block).
 - **Block:** Wenn der Gegner angreift, springen am Netz. Timing bestimmt, ob der Block den Ball zurückwirft, abfälscht oder verfehlt.
-- **Aufschlag:** Zielen + Aktion halten = Kraftleiste, loslassen. Zu viel Kraft = Risiko Aus. Sprung + Aufschlag = Sprungaufschlag (stärker, riskanter).
+- **Aufschlag:** Zielen + Aktion halten = Kraftleiste, loslassen. Zu viel Kraft = Risiko Aus. Kürzer als 0,2 s gehalten = Fehlklick, kein Aufschlag. Sprung + Aufschlag = Sprungaufschlag (stärker, riskanter).
 
 ### §5.3a Einsteigerhilfe
 - **Balltempo je Liga** 68 / 76 / 84 / 91 / 96 % (Tutorial 60 %): gleiche Flugbahn, mehr Zeit. Bot-Simulation läuft mit 100 %.

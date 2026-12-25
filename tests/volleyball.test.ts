@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../src/data/balance';
 import { TEAMS } from '../src/data/teams';
 import { TimeScale } from '../src/core/TimeScale';
-import { Tutorial } from '../src/game/Tutorial';
+import { Tutorial, ZONE } from '../src/game/Tutorial';
+import { SmashAim } from '../src/game/SmashAim';
+import type { InputFrame } from '../src/core/Input';
 import { createBall, launchBall, solveVelocity } from '../src/sim/Ball';
 import { Prediction } from '../src/sim/BallPredictor';
 import { checkBlock } from '../src/sim/Block';
@@ -183,11 +185,31 @@ describe('Einsteiger', () => {
     expect(saves).toBeGreaterThan(3);
   });
 
-  const drill = (input: (t: Tutorial, m: Match, i: number) => Command[], steps: number) => {
+  const IDLE: InputFrame = {
+    moveX: 0,
+    moveY: 0,
+    actionPressed: false,
+    actionReleased: false,
+    jumpPressed: false,
+    switchPressed: false,
+    pausePressed: false,
+    ability: -1,
+  };
+  const drill = (
+    input: (t: Tutorial, m: Match, i: number) => Command[],
+    steps: number,
+    frame: (t: Tutorial) => Partial<InputFrame> = () => ({}),
+  ) => {
+    const smash = new SmashAim();
     const m = match({ human: true });
     const t = new Tutorial(m, new TimeScale());
     for (let i = 0; i < steps && !t.done; i++) {
-      const out = t.update(input(t, m, i));
+      const playerId = m.control.playerId;
+      const act = smash.update(m, { ...IDLE, ...frame(t) });
+      const cmds = input(t, m, i);
+      if (act.jump) cmds.push({ type: 'jump', playerId });
+      if (act.press) cmds.push({ type: 'action', playerId, phase: 'press', aim: ZONE });
+      const out = t.update(cmds, smash.aiming);
       if (!t.hold) m.step(out);
     }
     return { m, t };
@@ -208,17 +230,43 @@ describe('Einsteiger', () => {
   });
 
   it('Tutorial: hinlaufen und auf Ansage drücken besteht alle drei Übungen', () => {
-    const { m, t } = drill((t, m) => {
-      const playerId = m.control.playerId;
-      const p = m.player(playerId);
-      const out: Command[] = [];
-      if (m.guideSpot) out.push({ type: 'move', playerId, ...steer(p, m.guideSpot.x, m.guideSpot.z) });
-      if (t.view.prompt === 'jump') out.push({ type: 'jump', playerId });
-      if (t.view.prompt === 'hit') out.push({ type: 'action', playerId, phase: 'press' });
-      return out;
-    }, 4000);
+    let held = false;
+    const { m, t } = drill(
+      (t, m) => {
+        const playerId = m.control.playerId;
+        const p = m.player(playerId);
+        const out: Command[] = [];
+        if (m.guideSpot) out.push({ type: 'move', playerId, ...steer(p, m.guideSpot.x, m.guideSpot.z) });
+        if (t.view.prompt === 'hit') out.push({ type: 'action', playerId, phase: 'press' });
+        if (t.index === 2) return out.filter((c) => c.type === 'move');
+        return out;
+      },
+      4000,
+      (t) => {
+        if (t.view.prompt === 'hold' && !held) return { actionPressed: (held = true) };
+        return { actionPressed: t.index === 2 && t.view.text.includes('AGAIN') };
+      },
+    );
     expect([t.done, t.misses]).toEqual([true, 0]);
     expect(m.rules.points).toEqual([0, 0]);
+  });
+
+  it('Tutorial: halten zum Zielen und nochmals drücken schmettert', () => {
+    let held = false;
+    const { t } = drill(
+      (t, m) => {
+        t.autoRun = true;
+        const playerId = m.control.playerId;
+        if (t.index < 2 && t.view.prompt === 'hit') return [{ type: 'action', playerId, phase: 'press' }];
+        return [];
+      },
+      4000,
+      (t) => {
+        if (t.view.prompt === 'hold' && !held) return { actionPressed: (held = true) };
+        return { actionPressed: t.index === 2 && t.view.text.includes('AGAIN') };
+      },
+    );
+    expect([t.done, t.misses]).toEqual([true, 0]);
   });
 
   it('Tutorial: mit der Maus läuft die Figur selbst, ohne sie nicht', () => {
@@ -227,7 +275,6 @@ describe('Einsteiger', () => {
         t.autoRun = autoRun;
         const playerId = m.control.playerId;
         const out: Command[] = [{ type: 'move', playerId, dx: 0, dz: 0 }];
-        if (t.view.prompt === 'jump') out.push({ type: 'jump', playerId });
         if (t.view.prompt === 'hit') out.push({ type: 'action', playerId, phase: 'press' });
         return out;
       }, 700);

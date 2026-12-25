@@ -30,6 +30,8 @@ export const BALANCE = {
     chargeTicks: 66,
     /** Mensch: Ladezeit, Netzgrenze, Tempo je Ladung, Flattern des Float Serve */
     humanTicks: 64,
+    /** Mensch: kürzer gehalten zählt als Fehlklick, kein Aufschlag */
+    tapTicks: 12,
     short: 0.42,
     out: 0.9,
     perPower: 14,

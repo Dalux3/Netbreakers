@@ -41,7 +41,7 @@ export const TEXTS = {
     [
       'Serve',
       'Hold and let go',
-      'The longer you hold, the harder and deeper you serve. Too short drops into the net, too long flies out.',
+      'The longer you hold, the harder and deeper you serve. Too short drops into the net, too long flies out. A quick tap does nothing.',
     ],
     [
       'Switch player',

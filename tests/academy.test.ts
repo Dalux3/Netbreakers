@@ -14,12 +14,20 @@ import { servePower, serveWindow } from '../src/sim/Serve';
 import { scorePoint } from '../src/sim/Scoring';
 import { startServe } from '../src/sim/Serve';
 
+it('ein kurzer Klick schlägt nicht auf', () => {
+  const m = game();
+  m.step([{ type: 'action', phase: 'press', playerId: 0 }]);
+  m.step([{ type: 'action', phase: 'release', playerId: 0 }]);
+  expect([m.phase, m.serveCharge]).toEqual(['serve', -1]);
+});
+
 const game = (s = defaultSave()) =>
   new Match({ sides: [playerSide(s), sideOf(TEAMS[0])], human: true, seed: 8 });
 
 it('verhindert eine zweite Aufschlagberührung und wertet den Netzfehler sofort', () => {
   const m = game();
   m.step([{ type: 'action', phase: 'press', playerId: 0 }]);
+  for (let i = 0; i < 40; i++) m.step();
   m.step([{ type: 'action', phase: 'release', playerId: 0 }]);
   expect(m.teamPlayers(0).every((p) => !canPlay(m, p))).toBe(true);
   Object.assign(m.ball, { x: 0, y: 2, z: 0.01, vx: 0, vy: 0, vz: -8 });

@@ -66,10 +66,8 @@ for (const [device, viewport, mobile] of [
   await page.screenshot({ path: `smoke/ux/${device}-1-receive.png` });
 
   // Handy: Tasten der Anzeige direkt bedienen, eine echte Tastatur würde sie ausblenden
-  const press = (jump) =>
-    mobile
-      ? page.evaluate((what) => window.__debug.app.input.press(what), jump ? 'jump' : 'action')
-      : page.keyboard.press(jump ? 'ShiftLeft' : 'Space');
+  const press = () =>
+    mobile ? page.evaluate(() => window.__debug.app.input.press('action')) : page.keyboard.press('Space');
   // Wahllos drücken: darf keine Übung bestehen
   const until = Date.now() + 20000;
   while (Date.now() < until) {
@@ -121,7 +119,17 @@ for (const [device, viewport, mobile] of [
         shots.add(s.prompt);
         await page.screenshot({ path: `smoke/ux/${device}-3-prompt-${s.prompt}.png` });
       }
-      await press(s.prompt === 'jump');
+      // «hold»: halten = zielen
+      if (s.prompt !== 'hold') await press();
+      else if (mobile) {
+        await page.evaluate(() => window.__debug.app.input.press('action'));
+        await page.waitForTimeout(700);
+        await page.evaluate(() => window.__debug.app.input.release());
+      } else {
+        await page.keyboard.down('Space');
+        await page.waitForTimeout(700);
+        await page.keyboard.up('Space');
+      }
     }
     pressed = s.prompt;
     await page.waitForTimeout(40);

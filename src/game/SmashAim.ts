@@ -38,7 +38,7 @@ export class SmashAim {
   private canAttack(m: Match): boolean {
     const id = m.control.playerId;
     const plan = m.brains[0].plan;
-    return m.phase === 'rally' && !m.guided && plan.kind === 'attack' && plan.primary === id;
+    return m.phase === 'rally' && plan.kind === 'attack' && plan.primary === id;
   }
 
   update(m: Match, f: InputFrame): SmashOutput {

@@ -381,7 +381,7 @@ export class Session {
     if (this.tutorial) {
       const { input, save } = this.deps;
       this.tutorial.autoRun = save.settings.controls === 'mouse' && !input.touch && !input.pad.active;
-      commands = this.tutorial.update(commands);
+      commands = this.tutorial.update(commands, this.smash.aiming);
       if (this.tutorial.done && this.finishIn < 0) this.finishIn = 0.01;
       if (this.tutorial.hold) return this.view.capture();
     }
@@ -460,7 +460,15 @@ export class Session {
     const keys = controlNames(input);
     const mouse = save.settings.controls === 'mouse' && !input.touch && !input.pad.active;
     const call = view.text.replace(/^TAP /, input.touch ? 'TAP ' : mouse ? '' : 'PRESS ');
-    return { ...view, text: call.replace(/\{(\w+)\}/g, (_, k: keyof typeof keys) => keys[k]) };
+    const aim = input.touch
+      ? 'the stick'
+      : input.pad.active
+        ? 'the right stick'
+        : mouse
+          ? 'the mouse'
+          : keys.move;
+    const names = { ...keys, aim };
+    return { ...view, text: call.replace(/\{(\w+)\}/g, (_, k: keyof typeof names) => names[k]) };
   }
 
   pause(): void {

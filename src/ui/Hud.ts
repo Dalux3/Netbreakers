@@ -93,7 +93,7 @@ export class Hud {
       // Tutorial: nur im richtigen Moment und mit der richtigen Taste
       const prompt = this.root.dataset.prompt;
       this.tag.hidden = !prompt;
-      set(this.tag, prompt === 'jump' ? names.jump : names.action);
+      set(this.tag, names.action);
       this.place(pos);
       return;
     }

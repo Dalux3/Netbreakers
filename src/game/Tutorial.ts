@@ -51,16 +51,16 @@ const OTHERS = [
 const TEXT = [
   'The rival serves. {move} into the mint ring, then {action} when told.',
   'Now you are the setter. {move} under the ball, {action} when told.',
-  'Now you are the spiker. {move} under the ball, {jump}, then {action}.',
+  'Now you are the spiker. {move} under the ball. Hold {action} to aim, then hit again to smash.',
 ];
 /** Mit der Maus läuft die Figur selbst, der Spieler achtet nur auf den Moment */
 const TEXT_AUTO = [
   'The rival serves. Your player runs to the ball. {action} when told.',
   'Now you are the setter. {action} when told.',
-  'Now you are the spiker. {jump}, then {action} when told.',
+  'Now you are the spiker. Hold {action} to aim, then {action} again to smash.',
 ];
 /** Zielzone des Angriffs im Gegnerfeld */
-export const ZONE = { x: -2.4, z: -6, radius: 2.4 };
+export const ZONE = { x: -2.4, z: -6 };
 const RING = 1.0;
 /** So viele Schritte fliegt der Ball weiter, bevor die nächste Karte ihn anhält */
 const RELAY = 16;
@@ -70,7 +70,7 @@ export interface TutorialView {
   title: string;
   text: string;
   /** Jetzt drücken */
-  prompt: 'hit' | 'jump' | null;
+  prompt: 'hit' | 'hold' | null;
   card: boolean;
 }
 
@@ -89,6 +89,9 @@ export class Tutorial {
   /** Ballposition beim letzten Kontakt: Ein neuer Versuch beginnt genau dort */
   private from = [0, 0, 0];
   private tossed = false;
+  /** Angriff wird gezielt (halten), bzw. wurde in diesem Versuch gezielt */
+  private aiming = false;
+  private aimed = false;
   constructor(
     private m: Match,
     private timeScale: TimeScale,
@@ -110,8 +113,9 @@ export class Tutorial {
     });
     m.events.on('land', (e) => {
       if (this.phase !== 'flight') return;
-      if (Math.hypot(e.x - ZONE.x, e.z - ZONE.z) <= ZONE.radius) this.learned();
-      else this.miss('Almost! Land it in the gold zone.');
+      // Links im Gegnerfeld genügt: Die genaue Stelle wählt der Spieler selbst
+      if (e.inside && e.x < 0 && e.z < 0) this.learned();
+      else this.miss('Almost! Land it on the left half.');
     });
     this.place();
     this.to('intro', 170);
@@ -145,7 +149,9 @@ export class Tutorial {
     if (this.phase === 'retry') return { title: n, text: this.message, prompt: null, card };
     let text: string = (this.autoRun ? TEXT_AUTO : TEXT)[this.index];
     if (this.demo) text = 'Watch once. Then it is your turn.';
-    else if (this.prompt) text = this.prompt === 'jump' ? 'TAP {jump} NOW' : 'TAP {action} NOW';
+    else if (this.prompt === 'hold') text = 'HOLD {action} to aim';
+    else if (this.prompt) text = this.aimed ? 'TAP {action} AGAIN: SMASH' : 'TAP {action} NOW';
+    else if (this.aiming && this.phase === 'drill') text = 'Aim left with {aim}. Wait for the signal…';
     return { title: n, text, prompt: this.prompt, card };
   }
 
@@ -265,9 +271,22 @@ export class Tutorial {
     return left <= apex + 4 && left >= apex - 10;
   }
 
-  /** Filtert die Eingaben eines Sim-Schritts. */
-  update(input: Command[] = []): Command[] {
+  private planAttack() {
     const m = this.m;
+    const spot = m.pred.descendTo(STEPS[2].spot[1], 1);
+    if (!spot) return;
+    const { x, z } = required(m.guideSpot, 'guideSpot');
+    const tick = m.pred.startTick + spot.i;
+    Object.assign(m.brains[0].plan, { kind: 'attack', primary: m.control.playerId, x, z, tick });
+  }
+
+  /** Filtert die Eingaben eines Sim-Schritts. */
+  update(input: Command[] = [], aiming = false): Command[] {
+    const m = this.m;
+    this.aiming = aiming;
+    // Die KI plant im Tutorial nicht: Nur der Angriff meldet einen Plan, damit SmashAim zielen kann
+    const plan = m.brains[0].plan;
+    plan.kind = 'none';
     if (this.phase === 'done') return [];
     if (this.hold) {
       this.timeScale.remove('tutorial');
@@ -277,6 +296,7 @@ export class Tutorial {
         return [];
       }
       if (this.phase === 'retry') this.again();
+      this.aimed = false;
       this.to('drill', 0);
       return [];
     }
@@ -302,15 +322,19 @@ export class Tutorial {
       if (this.demo) {
         this.misses++;
         this.again();
-      } else this.miss(this.inRing() ? 'Almost! Press when told.' : 'Almost! Move into the ring first ➜');
+      } else if (this.index === 2) this.miss('Hold {action} a little earlier.');
+      else this.miss(this.inRing() ? 'Almost! Press when told.' : 'Almost! Move into the ring first ➜');
       return [];
     }
     const id = m.control.playerId;
     const p = m.player(id);
     const hit = this.hitNow(),
       jump = this.jumpNow();
-    this.prompt = this.demo ? null : hit ? 'hit' : jump ? 'jump' : null;
-    this.timeScale.set('tutorial', this.prompt ? 0.15 : 0.5, 0.5);
+    if (this.index === 2) this.planAttack();
+    this.aimed ||= aiming;
+    const hold = this.index === 2 && !this.aimed && p.y <= 0;
+    this.prompt = this.demo ? null : hit ? 'hit' : hold ? 'hold' : null;
+    this.timeScale.set('tutorial', this.prompt === 'hit' ? 0.15 : 0.5, 0.5);
     const out: Command[] = [];
     let moved = false;
     for (const c of this.demo ? [] : input) {
@@ -318,6 +342,8 @@ export class Tutorial {
         moved ||= !!(c.dx || c.dz);
         out.push(c);
       } else if (c.type === 'jump' && this.index === 2 && p.y <= 0) {
+        // Beim Zielen springt die Figur selbst: zu frühe Sprünge warten, statt als Fehler zu zählen
+        if (!jump && this.aimed) continue;
         if (!jump) return (this.miss(this.inRing() ? 'Jump later.' : 'Move under the ball first ➜'), []);
         out.push(c);
       } else if (c.type === 'action' && c.phase === 'press') {
@@ -326,15 +352,19 @@ export class Tutorial {
           this.miss(
             this.index < 2 && !this.inRing()
               ? 'Almost! Move into the ring first ➜'
-              : 'Too early. Wait for the signal.',
+              : this.index === 2 && p.y <= 0
+                ? 'Hold {action}, do not just tap.'
+                : 'Too early. Wait for the signal.',
           );
           return [];
         }
-        // Angriff immer hart und in die Zone: Antippen reicht, Loslassen wird ignoriert
-        out.push(this.index === 2 ? { ...c, aim: ZONE } : c);
+        // Gezielt: eigenes Ziel. Sonst und mit Hilfe geht der Angriff in die Zone
+        const own = this.aimed && !this.assisted && c.aim;
+        out.push(this.index === 2 && !own ? { ...c, aim: ZONE } : c);
       }
     }
-    if (this.demo || (this.assisted && !this.inRing()) || ((this.assisted || this.autoRun) && !moved)) {
+    const walk = this.assisted || this.autoRun;
+    if (this.demo || aiming || (this.assisted && !this.inRing()) || (walk && !moved)) {
       const s = required(m.guideSpot, 'guideSpot');
       out.push({ type: 'move', playerId: id, ...steer(p, s.x, s.z) });
     }

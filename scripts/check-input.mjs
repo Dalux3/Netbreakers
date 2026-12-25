@@ -20,6 +20,7 @@ try {
     p.setDefaultTimeout(60000);
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
+    p.on('console', (m) => m.text().startsWith('miss') && console.log(m.text()));
     await p.goto(server.resolvedUrls.local[0]);
     await p.waitForFunction(() => window.__debug?.app);
     const touch = () => p.evaluate(() => document.body.classList.contains('touch'));
@@ -100,6 +101,8 @@ try {
           const r = e.getBoundingClientRect();
           return r.width && ball.x > r.left && ball.x < r.right && ball.y > r.top && ball.y < r.bottom;
         });
+        if (t && t.phase === 'retry' && window.miss !== t.message)
+          console.log('miss: ' + (window.miss = t.message));
         return t && { covered, lesson: t.lesson, prompt: t.prompt, misses: t.misses, done: t.done };
       });
       if (!s || s.done) break;
@@ -114,7 +117,14 @@ try {
       }
       if (s.prompt) {
         if (shots) await p.screenshot({ path: `${shots}/tut-${hasTouch}-${s.lesson}-${s.prompt}.png` });
-        await p.mouse.click(700, 250, { button: s.prompt === 'jump' ? 'right' : 'left' });
+        // Halten = zielen, loslassen, in der Luft nochmals klicken = Smash. Maus links neben die Mitte
+        await p.mouse.move(520, 250);
+        if (s.prompt === 'hold') {
+          await p.mouse.down();
+          await p.waitForTimeout(900);
+          if (shots) await p.screenshot({ path: `${shots}/aim-${hasTouch}.png` });
+          await p.mouse.up();
+        } else await p.mouse.click(520, 250);
       }
       await p.waitForTimeout(16);
     }

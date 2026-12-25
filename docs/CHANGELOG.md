@@ -1,5 +1,10 @@
 # Changelog – SPIKE AWAKENING
 
+## 25.12.2026 · Zielen im Tutorial, Aufschlag ohne Fehlklick
+
+- Der gezielte Smash (halten = zielen, nochmals drücken = Smash) ist jetzt der dritte Tutorial-Schritt, mit Maus, Tasten und Touch. Vorher war er im Tutorial abgeschaltet.
+- Ein kurzer Klick (unter 0,2 s) löst beim Aufschlag nichts mehr aus.
+
 ## 24.12.2026 · Tutorial als Ballwechsel
 
 - Das Tutorial ist ein durchgehender Ballwechsel mit einem Ball: Der Gegner schlägt auf, du nimmst an, stellst zu und schmetterst. Vorher waren es drei lose Übungen, der Ball tauchte jedes Mal neu in der Luft auf.

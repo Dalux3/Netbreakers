@@ -113,6 +113,11 @@ export function stepServe(m: Match): void {
 export function releaseServe(m: Match, aim: Point2 | null, float = false): void {
   if (m.phase !== 'serve' || m.serveCharge < 0 || (m.strictServe && m.phaseT > S.autoTicks)) return;
   const p = m.player(m.serverId);
+  if (m.isHuman(p) && m.serveCharge < S.tapTicks) {
+    m.serveCharge = -1;
+    setAnim(p, 'idle');
+    return;
+  }
   const power = servePower(m);
   const jumped = p.y > 0.15;
   m.phase = 'rally';

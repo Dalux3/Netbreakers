@@ -119,7 +119,9 @@ export class Indicators {
     if (m.guided && m.guideSpot) {
       this.destination.visible = true;
       this.destination.position.set(m.guideSpot.x, 0.04, m.guideSpot.z);
-      if (m.touches.count === 2) {
+      // Beim Zielen zeigt der Ring das eigene Ziel, sonst die Goldzone
+      if (this.aiming) this.aim.scale.setScalar(2.5);
+      else if (m.touches.count === 2) {
         this.aim.visible = true;
         this.aim.scale.setScalar(3);
         this.aim.position.set(-2.4, 0.03, -6);
